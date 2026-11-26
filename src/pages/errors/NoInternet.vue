@@ -1,12 +1,13 @@
 <script setup lang="ts">
-  import { ExceptionState } from '@/components';
-  import { useNetwork } from '@/composables';
-
-  const { tryAgain } = useNetwork();
+  import { ErrorPlaceholder } from '@/components';
+  import { TEST_IDS } from '@/lib/testIds';
+  import { tryAgain } from '@/router/offline';
 </script>
 
 <template>
-  <ExceptionState
+  <ErrorPlaceholder
+    full-page
+    :test-id="TEST_IDS.errorPage.action"
     icon="hugeicons--wifi-disconnected-01"
     title="Oops! It seems like your internet connection is slow or not working at all."
     description="Please check your connection or try again."

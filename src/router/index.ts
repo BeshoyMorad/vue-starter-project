@@ -3,7 +3,7 @@ import { paths } from './paths';
 import { authGuard } from './guards';
 import { authRoutes } from '@/modules/auth/auth.routes';
 import { componentsRoutes } from '@/modules/doc/components/components.routes';
-import { handleOffline } from '@/composables/useNetwork';
+import { handleOffline } from './offline';
 import { formsRoutes } from '@/modules/doc/forms/forms.routes';
 import { composablesRoutes } from '@/modules/doc/composables/composables.routes';
 import { docRoutes } from '@/modules/doc/documentation/doc.routes';

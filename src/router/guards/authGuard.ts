@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/stores/auth';
 import type { NavigationGuardReturn, RouteLocationNormalized } from 'vue-router';
 import { paths } from '@/router/paths';
-import { useAuthRedirect } from '@/composables';
+import { useAuthRedirect } from '@/composables/useAuthRedirect';
 
 export const authGuard = (to: RouteLocationNormalized): NavigationGuardReturn => {
   const authStore = useAuthStore();

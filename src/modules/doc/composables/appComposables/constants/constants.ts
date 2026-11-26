@@ -17,13 +17,12 @@ const OVERVIEW_ITEMS = [
   {
     name: 'useMultiStepForm',
     description:
-      'Wizard forms with per-step validation and persistence. See Forms > Multi Step Form.',
+      'Wizard forms with per-step validation and persistence. It lives with MultiStepForm: import it from @/components/form. See Forms > Multi Step Form.',
   },
   { name: 'useDarkTheme', description: 'Theme choice with device fallback. See its page.' },
   { name: 'useDialog', description: 'Open / close boolean for dialogs.' },
-  { name: 'useCan', description: 'Permission check helper.' },
   { name: 'useAuthRedirect', description: 'Remember the page to return to after login.' },
-  { name: 'useNetwork', description: 'Offline detection and the no-internet page.' },
+  { name: 'useNetwork', description: 'Connection state with onOffline and onOnline hooks.' },
   { name: 'useVirtualScroll', description: 'Render only the visible rows of a very long list.' },
 ] as const;
 
@@ -36,39 +35,33 @@ const { isOpen, openDialog, closeDialog, toggleDialog } = useDialog();      // u
 // v-if on the dialog makes its form composable start fresh every time it opens.
 // Use it for any dialog flag. The helper module already calls it as useDialog.`;
 
-const CAN_CODE = `import { useCan } from '@/composables/useCan';   // not exported from the barrel
-
-const { can } = useCan();            // same as usePermissionStore().can
-
-// <Button v-if="can('assets.create')">Add</Button>
-can('assets.update');                        // 'resource.action' string
-can(['a.list', 'b.list'], 'and');            // several permissions, default operator is 'or'
-
-// A hidden button is not protection. Add a route guard too (permissions rule).
-// Permission names are typed from src/types/permissions.d.ts (AppPermissions).`;
-
 const AUTH_CODE = `import { useAuthRedirect } from '@/composables';
 
 const { saveRedirectUrl, handleRedirect } = useAuthRedirect();
 
 // before sending a guest to login (auth guard)
-saveRedirectUrl(to.fullPath);            // ignores urls that contain /auth/
+saveRedirectUrl(to.fullPath);
 
 // after a successful login (useLoginMutation)
 handleRedirect();                        // goes to the saved url, or to the dashboard
 handleRedirect(paths.dashboard.starter); // other fallback route name
-// stored in sessionStorage under redirect_url; getRedirectUrl() / clearRedirectUrl() also exist`;
+// the url is kept in sessionStorage, so it survives a reload on the login page`;
 
 const NETWORK_CODE = `import { useNetwork } from '@/composables';
+import { handleOffline, handleOnline } from '@/router/offline';
 
-// called once in App.vue
-const { initListeners } = useNetwork();
-initListeners();                         // adds online / offline listeners, redirects on offline
+// called once in App.vue: connection state plus your own reaction
+const { isOnline, initListeners } = useNetwork({
+  onOffline: () => handleOffline(),   // the starter shows the no-internet page; use a toast or a banner instead if you prefer
+  onOnline: handleOnline,             // the starter goes back to the page in ?redirect=
+});
+initListeners();                      // adds online / offline listeners
 
-const { isOnline, tryAgain } = useNetwork();   // on the no-internet page
-// offline -> saves the current route, pushes paths.errors.noInternet
-// online  -> returns to the saved route
-// The api client also calls handleOffline when a request fails with no response and navigator.onLine is false.`;
+// on the no-internet page
+import { tryAgain } from '@/router/offline';
+
+// useNetwork itself only keeps isOnline and calls your callbacks. The no-internet page flow
+// lives in src/router/offline.ts, which is yours to edit or delete.`;
 
 const VIRTUAL_CODE = `const container = ref<HTMLElement | null>(null);
 
@@ -90,14 +83,16 @@ const { visibleItems, totalHeight, offsetTop } = useVirtualScroll({
 const INFINITE_CODE = `// Same options and return shape as useDataTable, but pages are appended
 const { data, isLoading, isFetchingNextPage, hasMore, fetchNextPage, search, setFilters } =
   useDataInfiniteScroll<Asset, { networkId?: number }>({
-    queryKey: QUERY_KEYS.assets.allAssets(),
+    queryKey: queryKeys.assets.allAssets.queryKey,
     endpoint: apiRoute('assets.all'),
   });
 // <InfiniteScrollTable :value="data" :has-more="hasMore" :is-fetching-next-page="isFetchingNextPage"
 //   @load-more="fetchNextPage" />
 // Use it for selection lists, dropdown data and mobile feeds; use useDataTable for pages with page numbers.`;
 
-const MULTI_CODE = `const { form, currentStep, isFirstStep, isLastStep, progress, next, back, goTo,
+const MULTI_CODE = `import { useMultiStepForm } from '@/components/form';
+
+const { form, currentStep, isFirstStep, isLastStep, progress, next, back, goTo,
         submit, handleApiError, clearStorage } = useMultiStepForm(options);
 
 await next();                                   // validates the current step only
@@ -108,7 +103,7 @@ const SECTIONS: readonly DocSection[] = [
   {
     title: 'All composables at a glance',
     description:
-      'Everything in src/composables. The barrel @/composables exports all of them except useCan and useTableState, which you import from their own file. Search here before you write a new one.',
+      'Everything in src/composables. The barrel @/composables exports all of them except useTableState, which you import from its own file. Permission checks are a util: can() from @/utils/permissions. Search here before you write a new one.',
     items: OVERVIEW_ITEMS,
   },
   {
@@ -118,12 +113,6 @@ const SECTIONS: readonly DocSection[] = [
     header: 'useDialog',
   },
   {
-    title: 'useCan',
-    description: 'Show or hide UI by permission.',
-    code: CAN_CODE,
-    header: 'useCan',
-  },
-  {
     title: 'useAuthRedirect',
     description: 'Return the user to where they were after login.',
     code: AUTH_CODE,
@@ -131,7 +120,7 @@ const SECTIONS: readonly DocSection[] = [
   },
   {
     title: 'useNetwork',
-    description: 'Offline handling.',
+    description: 'Connection state, with the offline reaction left to you.',
     code: NETWORK_CODE,
     header: 'useNetwork',
   },

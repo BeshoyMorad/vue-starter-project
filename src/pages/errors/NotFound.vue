@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { ExceptionState } from '@/components';
+  import { ErrorPlaceholder } from '@/components';
+  import { TEST_IDS } from '@/lib/testIds';
   import { useRouter } from 'vue-router';
   import { paths } from '@/router/paths';
 
@@ -8,7 +9,9 @@
 </script>
 
 <template>
-  <ExceptionState
+  <ErrorPlaceholder
+    full-page
+    :test-id="TEST_IDS.errorPage.action"
     icon="hugeicons--alert-02"
     title="Oops! We can't find that page."
     description="The page you’re looking for doesn’t exist or has been removed. Please go back to the home page."

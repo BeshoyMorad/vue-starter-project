@@ -9,7 +9,6 @@ paths:
 
 - **Pinia** holds client, session, and UI state only:
   - Auth in `src/stores/auth.ts`: access and refresh tokens and the user, all persisted with `useLocalStorage` from `@vueuse/core`.
-  - Permissions in `src/stores/permissions.ts`.
   - Module UI state, for example `modules/starter/stores/starterStore.ts`.
 - **Vue Query** owns all API-backed state: lists, details, mutations, and infinite queries. Caching, refetch, and staleness belong there.
 - Do not copy API entity data into Pinia. Read it through a query in a composable.

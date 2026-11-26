@@ -16,7 +16,7 @@ paths:
 - Layouts survive 200% zoom and 320px width. Touch targets are at least 24x24 CSS px (prefer 44). Headings do not skip levels; each page has one `h1` inside `PageWrapper`.
 
 ## UX
-- Every async view has loading (skeleton), empty (`EmptyPlaceholder`), error with retry (`TableErrorState` / `ExceptionState`) and success states. Lists tell "no data", "no search results" and "no results for filters" apart.
+- Every async view has loading (skeleton), empty (`EmptyPlaceholder`), error with retry (`ErrorPlaceholder`; `full-page` for a whole error page) and success states. Lists tell "no data", "no search results" and "no results for filters" apart.
 - Triggers show a pending state and are disabled while pending. Success and failure always give feedback.
 - Destructive actions use `ConfirmDialog` and name the affected item.
 - Correct input types and `autocomplete`/`inputmode`; validation errors in plain language next to the field; focus moves to the first invalid field.

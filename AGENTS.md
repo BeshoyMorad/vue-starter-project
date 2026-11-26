@@ -25,11 +25,11 @@ Before creating any component, composable, or util, search for an existing one (
 
 ## Where things live (don't search for these, use them)
 
-- Query keys: `src/lib/query-keys.ts` · Endpoints: `src/lib/api/endpoints.ts` (`apiRoute()`) · API client: `src/lib/api/client.ts` · Table fetch: `src/lib/api/table.ts`
-- Test IDs: `src/lib/test-ids.ts` · Env validation: `src/config/env.ts` · Query client: `src/lib/query-client.ts`
-- Validation: `src/lib/yup/` (`setupYupLocale`, methods) · Errors: `src/utils/apiError.ts` · Toasts: `src/utils/toast.ts`
-- Formatters: `src/utils/formatter.ts`, `formatText.ts`, `formatStatus.ts` · Class merge: `cn()` from `@/utils`
-- Stores: `src/stores/auth.ts`, `src/stores/permissions.ts` · Router: `src/router/index.ts`, `src/router/paths.ts`, `src/router/guards/`
+- Query keys: per-module `src/modules/<module>/<module>.keys.ts` (`createQueryKeys`), merged in `src/lib/queryKeys.ts` (`queryKeys`) · Endpoints: `src/lib/api/endpoints.ts` (`apiRoute()`) · API client: `src/lib/api/client.ts` · Table fetch and backend contract: `src/lib/api/table.ts`, `configureTable` in `src/main.ts`
+- Test IDs: `src/lib/testIds.ts` · Env validation: `src/config/env.ts` · Query client: `src/lib/queryClient.ts`
+- Language setup: `setupI18n()` in `src/locales/index.ts` (messages, yup errors, formatter locale, toast titles) · Validation: `src/lib/yup/` · Errors: `src/utils/apiError.ts` · Toasts: `src/utils/toast.ts` (no setup)
+- Formatters: `src/utils/format/` (import from `@/utils/format`) · Class merge: `cn()` from `@/utils`
+- Stores: `src/stores/auth.ts` · Permissions: `can()` in `src/utils/permissions.ts` · Router: `src/router/index.ts`, `src/router/paths.ts`, `src/router/guards/`
 - Design tokens: `src/css/token.css` · Shared components: exported from `src/components/index.ts`
 - Translations: `src/locales/{en,ar}/<namespace>.json` · i18n wiring: `src/locales/index.ts`, `messages.ts`
 
@@ -37,9 +37,9 @@ Before creating any component, composable, or util, search for an existing one (
 
 - **RTL-first.** Logical Tailwind classes only (`ms-* me-* ps-* pe-* start-* end-* text-start text-end`). Never `ml- mr- pl- pr- left- right- text-left text-right`.
 - **No hard-coded UI strings.** Every label goes in `en` and `ar` JSON, used through `t()`.
-- **Registries, not literals.** Query keys from `QUERY_KEYS`, URLs from `apiRoute()`, test ids from `TEST_IDS` (`data-test-id`), colors from the token file, route names from `paths`.
+- **Registries, not literals.** Query keys from `queryKeys`, URLs from `apiRoute()`, test ids from `TEST_IDS` (`data-test-id`), colors from the token file, route names from `paths`.
 - **Server state in Vue Query, client state in Pinia.** Never copy API data into a store. No manual `try/catch` toasts.
-- **One API contract.** Response types come from `src/types/global.d.ts` (`ApiResponse`, `Meta`, ...). A different backend means editing that file and fixing type-check, never a mapping layer.
+- **One API contract.** Response types come from `src/types/api.ts` (`ApiResponse`, `Meta`, ...). A different backend means editing that file and fixing type-check, never a mapping layer.
 - **One upload pipeline.** Forms use `Field.ImageUpload` / `Field.FileUpload` + `useFormMedia`; only `useUploadImage` talks to the backend for uploads.
 - **Accessible and safe by default.** Native elements, labels and alt text, visible focus, loading/empty/error states, no `v-html` without sanitizing.
 - **Forms bind by `name`.** `v-model` only for search/filter inputs and where the component must read or change the value.
@@ -51,12 +51,12 @@ Detailed rules live in `.claude/rules/`. Claude Code and Cursor (through the stu
 
 - `.claude/rules/accessibility-and-ux.md`: `**/*.vue`, `src/css/**`
 - `.claude/rules/api-contract.md`: `src/types/**`, `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/*.vue`, `tests/**`
-- `.claude/rules/data-fetching.md`: `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/api/**/*.ts`, `**/*.vue`, `src/lib/query-keys.ts`
+- `.claude/rules/data-fetching.md`: `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/api/**/*.ts`, `**/*.vue`, `src/lib/queryKeys.ts`, `src/modules/*/*.keys.ts`
 - `.claude/rules/forms-and-validation.md`: `**/schemas/**/*.ts`, `**/*.vue`, `src/components/form/**`
 - `.claude/rules/graphify.md`: always relevant
 - `.claude/rules/i18n.md`: `src/locales/**`, `**/*.vue`
 - `.claude/rules/module-structure.md`: `src/modules/**`
-- `.claude/rules/permissions.md`: `src/stores/permissions.ts`, `src/composables/useCan.ts`, `src/router/guards/**`, `**/*.vue`
+- `.claude/rules/permissions.md`: `src/utils/permissions.ts`, `src/router/guards/**`, `**/*.vue`
 - `.claude/rules/project-conventions.md`: always relevant
 - `.claude/rules/routing.md`: `src/router/**`, `src/modules/**/*.routes.ts`, `src/modules/**/*.paths.ts`
 - `.claude/rules/security.md`: `**/*.vue`, `**/*.ts`

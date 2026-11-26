@@ -1,6 +1,6 @@
 ---
 description: Permissions. Mirrors .claude/rules/permissions.md
-globs: src/stores/permissions.ts, src/composables/useCan.ts, src/router/guards/**, **/*.vue
+globs: src/utils/permissions.ts, src/router/guards/**, **/*.vue
 alwaysApply: false
 ---
 

@@ -14,7 +14,7 @@ paths:
 - Base primitives live in `src/components/ui/` (reka-ui based): Accordion, Avatar, Button, Calendar, Card, Combobox, Dialog, DropdownMenu, Popover, Table, Tooltip, Sidebar, and others. Use them. Do not hand-roll them.
 - Form controls come from `@/components/form`.
 - Overlays and feedback: `ConfirmDialog` and `FormDialog` from `@/components`, and toasts from `@/utils/toast`. Do not create new modal wrappers.
-- States: `EmptyPlaceholder`, `TableErrorState`, `ExceptionState`, `StatusBadge`.
+- States: `EmptyPlaceholder`, `ErrorPlaceholder` (`full-page` for a whole error page), `StatusBadge`.
 - Shared components go in `src/components/` only when more than one module uses them, and must be exported from `src/components/index.ts`. Feature components stay in `modules/<feature>/components/`.
 - Components use **reka-ui and Tailwind**. Do not add PrimeVue.
 
@@ -32,7 +32,7 @@ paths:
 - See the styling rule for tokens and `cn()`.
 
 ## Test hooks & formatting
-- Interactive elements and critical boundaries get `data-test-id`, with the value taken from `TEST_IDS` in `src/lib/test-ids.ts`. Add new keys there. Do not use string literals.
+- Interactive elements and critical boundaries get `data-test-id`, with the value taken from `TEST_IDS` in `src/lib/testIds.ts`. Add new keys there. Do not use string literals.
 - Format dates, currency, and status with `@/utils/formatter`, `formatText`, and `formatStatus`. No inline formatting.
 
 ## Browser state

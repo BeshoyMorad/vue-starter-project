@@ -13,7 +13,7 @@ export const API_STRUCTURE_DOM = {
   endpoints: {
     title: 'API Endpoints',
     description:
-      'The endpoints.ts file contains the registered API routes used by the application. Routes are defined with Ziggy and exposed through apiRoute(), so API URLs do not need to be hard-coded throughout the application.',
+      'The endpoints.ts file contains the registered API routes used by the application. Each route has a name, a uri with {param} placeholders ({param?} when optional) and a method. apiRoute(name, params) builds the URL (other params become the query string) and apiEndpoint(name, params) returns { url, method }. TypeScript knows the params each route needs.',
     filePath: 'src/lib/api/endpoints.ts',
     howToUse:
       'Add or find the API route inside endpoints.ts, then use apiRoute() wherever the application needs to generate the endpoint URL.',
@@ -22,10 +22,10 @@ export const API_STRUCTURE_DOM = {
   queryKeys: {
     title: 'Query Keys',
     description:
-      'The queryKeys.ts file is the global registry for TanStack Query keys. Keeping query keys in one place prevents typos and ensures that queries and invalidations target the same key.',
-    filePath: 'src/lib/api/queryKeys.ts',
+      'Query keys are built with @lukemorales/query-key-factory. Every module declares its own keys in <module>.keys.ts, and src/lib/queryKeys.ts merges them into one typed queryKeys object. This prevents typos, gives autocomplete, and makes queries and invalidations target the same key.',
+    filePath: 'src/lib/queryKeys.ts',
     howToUse:
-      'Find the required key inside QUERY_KEYS and use the corresponding function when creating queries, mutations, or invalidations.',
+      'Define keys in the <module>.keys.ts file of the module with createQueryKeys, register them in src/lib/queryKeys.ts, then read them as queryKeys.<module>.<key>.queryKey (or queryKeys.<module>.<key>(param).queryKey for keys with params). Use queryKeys.<module>._def to invalidate a whole module.',
   },
   services: {
     title: 'API Services',
@@ -41,71 +41,34 @@ export const API_STRUCTURE_DOM = {
 } as const;
 
 export const API_STRUCTURE_IMPORT_CODE = `import { apiRoute } from '@/lib/api/endpoints';
-import { QUERY_KEYS } from '@/lib/queryKeys';`;
+import { queryKeys } from '@/lib/queryKeys';`;
 
 export const API_PROJECT_STRUCTURE = `📁 src/
-└── 📁 lib/
-    ├── 📁 api/
-    │   │
-    │   └── 📄 endpoints.ts
-    └── 📄 query-keys.ts`;
+├── 📁 lib/
+│   ├── 📁 api/
+│   │   └── 📄 endpoints.ts
+│   └── 📄 queryKeys.ts       (merges module keys)
+└── 📁 modules/
+    └── 📁 users/
+        └── 📄 users.keys.ts  (createQueryKeys)`;
 
-export const API_ENDPOINTS_CODE = `import { route as ziggyRoute } from 'ziggy-js';
-import type { Config, RouteParams } from 'ziggy-js';
+export const API_ENDPOINTS_CODE = `import { createRoutes } from './routeBuilder';
 
-const apiBaseUrl = '';
-
-const routes = {
+export const { routes, route: apiRoute, endpoint: apiEndpoint } = createRoutes({
   // USERS
-  'users.list': { uri: 'users', methods: ['GET'] },
-  'users.create': { uri: 'users', methods: ['POST'] },
-  'users.detail': { uri: 'users/{id}', methods: ['GET'] },
-  'users.edit': { uri: 'users/{id}', methods: ['PATCH'] },
-  'users.delete': { uri: 'users/{id}', methods: ['DELETE'] },
-
-  // AUTH
-  'auth.login': { uri: 'login', methods: ['POST'] },
-  'auth.logout': { uri: 'logout', methods: ['POST'] },
-  'auth.refresh-token': { uri: 'refresh-token', methods: ['POST'] },
-  'auth.profile': { uri: 'profile', methods: ['GET'] },
-
-  // STARTER
-  'starter.profile': {
-    uri: 'starter/profile',
-    methods: ['GET'],
-  },
-
-  // STORAGE
-  'storage.presigned-url': {
-    uri: 'storage/presigned-url',
-    methods: ['POST'],
-  },
+  'users.list': { uri: 'users', method: 'GET' },
+  'users.create': { uri: 'users', method: 'POST' },
+  'users.detail': { uri: 'users/{id}', method: 'GET' },
+  'users.edit': { uri: 'users/{id}', method: 'PATCH' },
+  'users.delete': { uri: 'users/{id}', method: 'DELETE' },
 
   /* <-- ... Add new endpoints routes here --> */
-  
-} as const satisfies Config['routes'];
+});
 
-export const Ziggy: Config = {
-  url: apiBaseUrl,
-  port: null,
-  defaults: {},
-  routes,
-};
-
-type ApiRoutes = typeof routes;
-
-export function apiRoute<T extends keyof ApiRoutes = keyof ApiRoutes>(
-  name: T,
-  params?: RouteParams<T>,
-  absolute?: boolean
-): string {
-  return ziggyRoute(
-    name,
-    params,
-    absolute ?? true,
-    Ziggy
-  ) as string;
-}`;
+apiRoute('users.list', { page: 2 });            // '/users?page=2'
+apiRoute('users.detail', { id: 7 });            // '/users/7'
+apiEndpoint('users.edit', { id: 7 });           // { url: '/users/7', method: 'PATCH' }
+apiRoute('users.detail');                       // type error: id is required`;
 
 export const API_ROUTE_USAGE_CODE = `import { api } from '@/lib/api/client';
 import { apiRoute } from '@/lib/api/endpoints';
@@ -127,51 +90,42 @@ export const usersServices = {
   },
 };`;
 
-export const API_QUERY_KEYS_CODE = `/**
- * Global registry for all Tanstack Query Keys.
- * Use these constants/functions to avoid typos
- * and ensure invalidations target the exact query.
- */
-export const QUERY_KEYS = {
-users: {
-  all: () => ['users'] as const,
-  list: () => [...QUERY_KEYS.users.all(), 'list'] as const,
-  details: (id: number | string) =>
-    [
-      ...QUERY_KEYS.users.all(),
-      'details',
-      id.toString(),
-    ] as const,
-}
-networks: {
-    all: () => ['networks'] as const,
-    list: () => [...QUERY_KEYS.networks.all(), 'list'] as const,
-    allNetworks: () => [...QUERY_KEYS.networks.all(), 'all-networks'] as const,
-    vaultNetworks: (id: number) => [...QUERY_KEYS.networks.all(), 'vault', id] as const,
-  },
-  starter: {
-    all: () => ['starter'] as const,
-    profile: () =>
-      [...QUERY_KEYS.starter.all(), 'profile'] as const,
-  },
-} as const;
-... 
-`;
+export const API_QUERY_KEYS_CODE = `// src/modules/users/users.keys.ts  (each module owns its keys)
+import { createQueryKeys } from '@lukemorales/query-key-factory';
+
+export const usersKeys = createQueryKeys('users', {
+  list: null,                                  // ['users', 'list']
+  details: (id: number | string) => [id],      // ['users', 'details', id]
+  search: (filters: { q: string }) => [{ filters }],
+});
+
+// src/lib/queryKeys.ts  (only merges, never defines keys)
+import { mergeQueryKeys } from '@lukemorales/query-key-factory';
+import { authKeys } from '@/modules/auth/auth.keys';
+import { starterKeys } from '@/modules/starter/starter.keys';
+import { usersKeys } from '@/modules/users/users.keys';
+
+export const queryKeys = mergeQueryKeys(authKeys, starterKeys, usersKeys);
+
+// Cheat sheet
+// queryKeys.users.list.queryKey          -> ['users', 'list']
+// queryKeys.users.details(7).queryKey    -> ['users', 'details', 7]
+// queryKeys.users._def                   -> ['users']  (whole module, for invalidation)`;
 
 export const API_QUERY_KEYS_USAGE_CODE = `import { useQuery } from '@tanstack/vue-query';
 import { usersServices } from '@/modules/users/services';
-import { QUERY_KEYS } from '@/lib/query-keys';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function useUser() {
 
 return useQuery({
-  queryKey: QUERY_KEYS.users.list(),
+  queryKey: queryKeys.users.list.queryKey,
   queryFn: usersServices.getUsers,
 });`;
 
 export const API_QUERY_KEYS_USAGE_CODE_MUTATION = `import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { usersServices } from '@/modules/users/services';
-import { QUERY_KEYS } from '@/lib/query-keys';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function useCreateUser() {
   const queryClient = useQueryClient();
@@ -182,7 +136,7 @@ export function useCreateUser() {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.users.list(),
+        queryKey: queryKeys.users.list.queryKey,
       });
     },
   });

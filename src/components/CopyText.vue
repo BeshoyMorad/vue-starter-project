@@ -16,7 +16,8 @@
   const isCopied = ref(false);
 
   async function copy() {
-    copyToClipboard(props.text);
+    // The tick shows only when the copy really worked.
+    if (!(await copyToClipboard(props.text))) return;
 
     isCopied.value = true;
     setTimeout(() => {

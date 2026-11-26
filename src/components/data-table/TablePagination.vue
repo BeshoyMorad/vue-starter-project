@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { useI18n } from 'vue-i18n';
   import { Button, Icon } from '@/components';
   import {
     Pagination,
@@ -16,18 +15,32 @@
     DropdownMenuContent,
     DropdownMenuItem,
   } from '@/components';
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { TEST_IDS } from '@/lib/testIds';
+  import type { TablePagination } from '@/lib/table';
+  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { defaultTableLabels, type TableLabels } from './labels';
+
+  // The table footer. It shows the controls the backend can support:
+  // - numbered pages when the number of pages is known (`totalPages`, or `total`),
+  // - previous and next otherwise (cursor lists, or a backend that only says "there is more").
+  // The rows-per-page menu stays visible whenever there is pagination, so a bigger page that
+  // fits every row can be made smaller again.
 
   interface Props {
-    meta: Meta | CursorMeta | null | undefined;
+    /** From `useDataTable` (always complete), or built by hand for static rows. */
+    pagination?: TablePagination | null;
     limitOptions?: number[];
+    /** Button text; defaults are English. */
+    labels?: Partial<TableLabels>;
   }
 
   const props = withDefaults(defineProps<Props>(), {
+    pagination: null,
     limitOptions: () => [10, 20, 30],
+    labels: undefined,
   });
 
-  const { t } = useI18n();
+  const text = computed(() => mergeLabels(defaultTableLabels, props.labels));
 
   const emit = defineEmits<{
     (e: 'pageChange', page: number): void;
@@ -36,111 +49,76 @@
     (e: 'prev'): void;
   }>();
 
-  const paginationType = computed(() => {
-    if (!props.meta) return 'offset';
-    if ('nextCursor' in props.meta || 'previousCursor' in props.meta) {
-      return 'cursor';
-    }
-    return 'offset';
-  });
-
-  const hasNext = computed(() => {
-    if (!props.meta) return false;
-    if ('nextCursor' in props.meta) {
-      return props.meta.nextCursor !== null;
-    }
-    return (props.meta as Meta).hasNextPage;
-  });
-
-  const hasPrev = computed(() => {
-    if (!props.meta) return false;
-    if ('previousCursor' in props.meta) {
-      return props.meta.previousCursor !== null;
-    }
-    return (props.meta as Meta).hasPreviousPage;
-  });
-
-  const showPagination = computed(() => hasNext.value || hasPrev.value);
-
-  const totalItems = computed(() => {
-    if (!props.meta || paginationType.value === 'cursor') return 0;
-    return (props.meta as Meta).totalItems;
-  });
-
-  const limit = computed(() => {
-    if (!props.meta) return 10;
-    if ('limit' in props.meta) return props.meta.limit;
-    return (props.meta as Meta).itemsPerPage ?? 10;
-  });
-
-  const currentPage = computed(() => {
-    if (!props.meta || paginationType.value === 'cursor') return 1;
-    return (props.meta as Meta).currentPage;
+  const numbered = computed(
+    () => props.pagination?.kind === 'offset' && props.pagination.totalPages !== undefined
+  );
+  const hasPages = computed(() => {
+    const p = props.pagination;
+    if (!p) return false;
+    return p.hasNext || p.hasPrev || (p.totalPages ?? 1) > 1;
   });
 </script>
 
 <template>
-  <div v-if="showPagination" class="mt-4 flex w-full items-center justify-between p-3">
-    <!-- Navigation controls -->
-    <div v-if="paginationType === 'cursor'" class="flex items-center gap-2">
+  <div v-if="pagination" class="mt-4 flex w-full items-center justify-between gap-4 p-3">
+    <Pagination
+      v-if="numbered && hasPages"
+      v-slot="{ page }"
+      :total="(pagination.totalPages ?? 1) * pagination.limit"
+      :items-per-page="pagination.limit"
+      :sibling-count="1"
+      :show-edges="true"
+      :page="pagination.page"
+      @update:page="emit('pageChange', $event)"
+    >
+      <PaginationContent v-slot="{ items }">
+        <PaginationFirst :aria-label="text.firstPage" />
+        <PaginationPrevious :aria-label="text.previousPage" />
+
+        <template v-for="(item, index) in items">
+          <PaginationItem
+            v-if="item.type === 'page'"
+            :key="index"
+            :value="item.value"
+            :is-active="item.value === page"
+            :aria-label="fillLabel(text.page, { page: item.value })"
+          >
+            {{ item.value }}
+          </PaginationItem>
+          <PaginationEllipsis v-else :key="item.type" :index="index" />
+        </template>
+
+        <PaginationNext :aria-label="text.nextPage" />
+        <PaginationLast :aria-label="text.lastPage" />
+      </PaginationContent>
+    </Pagination>
+
+    <div v-else-if="hasPages" class="flex items-center gap-2">
       <Button
         :test-id="TEST_IDS.table.pagination.previous"
         variant="ghost"
         size="sm"
-        :disabled="!hasPrev"
+        :disabled="!pagination.hasPrev"
         @click="emit('prev')"
       >
         <Icon icon="hugeicons--arrow-left-01" class="me-1 size-4 rtl:rotate-180" />
-        {{ t('common.previous') }}
+        {{ text.previous }}
       </Button>
 
       <Button
         :test-id="TEST_IDS.table.pagination.next"
         variant="ghost"
         size="sm"
-        :disabled="!hasNext"
+        :disabled="!pagination.hasNext"
         @click="emit('next')"
       >
-        {{ t('common.next') }}
+        {{ text.next }}
         <Icon icon="hugeicons--arrow-right-01" class="ms-1 size-4 rtl:rotate-180" />
       </Button>
     </div>
 
-    <div v-else-if="paginationType === 'offset' && totalItems > 0">
-      <Pagination
-        v-slot="{ page }"
-        :total="totalItems"
-        :items-per-page="limit"
-        :sibling-count="1"
-        :show-edges="true"
-        :page="currentPage"
-        @update:page="emit('pageChange', $event)"
-      >
-        <PaginationContent v-slot="{ items }">
-          <PaginationFirst />
-          <PaginationPrevious />
-
-          <template v-for="(item, index) in items">
-            <PaginationItem
-              v-if="item.type === 'page'"
-              :key="index"
-              :value="item.value"
-              :is-active="item.value === page"
-            >
-              {{ item.value }}
-            </PaginationItem>
-            <PaginationEllipsis v-else :key="item.type" :index="index" />
-          </template>
-
-          <PaginationNext />
-          <PaginationLast />
-        </PaginationContent>
-      </Pagination>
-    </div>
-
-    <!-- Limit Selector -->
-    <div class="text-text-default flex items-center gap-2 text-sm">
-      <span>{{ t('common.rowsPerPage') }}</span>
+    <div class="text-text-default ms-auto flex items-center gap-2 text-sm">
+      <span>{{ text.rowsPerPage }}</span>
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
           <Button
@@ -149,7 +127,7 @@
             size="sm"
             class="flex items-center gap-1"
           >
-            <span>{{ limit }}</span>
+            <span>{{ pagination.limit }}</span>
             <Icon icon="hugeicons--arrow-down-01" class="size-4" />
           </Button>
         </DropdownMenuTrigger>

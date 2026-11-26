@@ -7,12 +7,12 @@ TData     row type            useDataTable<AssetVault, AssetFilter>(...)
 TFilters  shape of filters    { networkId?: number; status?: AssetStatus }
 
 options (from src/composables/types.ts)
-  queryKey        required  QUERY_KEYS.assets.list()      (never an inline array)
+  queryKey        required  queryKeys.assets.list.queryKey      (never an inline array)
   endpoint        required  apiRoute('assets.list')
   paginationType  'offset' (default) | 'cursor' | 'none'
   limit           page size, default 10
   initialSearch / searchDebounce (default 500 ms)
-  initialFilters / flatFilters   (flatFilters: send status=x instead of filters[status]=x)
+  initialFilters
   initialSort     { sortKey, order: 'ASC' | 'DESC' }
   query           extra params (ref / getter) merged into every request, e.g. a parent id
   extractData     (data) => rows    when the list is nested inside data
@@ -20,12 +20,12 @@ options (from src/composables/types.ts)
 
 const REAL_CODE = `// src/modules/helper/pages/Index.vue
 const {
-  data, meta, isLoading, isError, refetch,
+  data, pagination, isLoading, isError, refetch,
   isEmpty, isSearchEmpty, isFilteredEmpty,
   search, goToPage, goToNext, goToPrev, changeLimit,
   filters, setFilters, clearFilters, sort,
 } = useDataTable<AssetVault, AssetFilter>({
-  queryKey: QUERY_KEYS.assets.list(),
+  queryKey: queryKeys.assets.list.queryKey,
   endpoint: apiRoute('assets.list'),
 });
 
@@ -33,7 +33,7 @@ const {
 //   :columns="assetColumns" :value="data" :loading="isLoading"
 //   :is-error="isError" :error-action="refetch"
 //   :is-search-empty="isSearchEmpty" :is-filtered-empty="isFilteredEmpty"
-//   :meta="meta"
+//   :pagination="pagination"
 //   @page-change="goToPage" @next="goToNext" @prev="goToPrev"
 //   @limit-change="changeLimit" @sort="sort" />`;
 
@@ -47,14 +47,14 @@ sort state, empty states, and cache keys.
         |
  useQuery -> fetchTableData(endpoint, params)   -> api.get(endpoint, { params })
         |
- data / meta / tableState / empty flags         (computed from the response)
+ data / pagination / tableState / empty flags   (computed from the response)
 
 Changing search, filters, limit or sort resets page to 1 (or cursor to null).
 keepPreviousData keeps the old rows visible while the next page loads.`;
 
 const REQUEST_CODE = `GET /assets?page=2&limit=10&search=eth&sortKey=id&order=DESC&filters[networkId]=3
 
-// with flatFilters: true
+// with createContract({ request: { filters: 'flat' } }) in configureTable
 GET /assets?page=2&limit=10&networkId=3
 
 // cursor
@@ -89,9 +89,9 @@ const RULES_ITEMS = [
       'Rule data-fetching.md: no manual pagination, no watch on page. For infinite lists use useDataInfiniteScroll (same options).',
   },
   {
-    name: 'queryKey from QUERY_KEYS',
+    name: 'queryKey from queryKeys',
     description:
-      'The composable appends the params itself, so invalidateQueries({ queryKey: QUERY_KEYS.assets.list() }) refreshes every page, search and filter combination.',
+      'The composable appends the params itself, so invalidateQueries({ queryKey: queryKeys.assets.list.queryKey }) refreshes every page, search and filter combination.',
   },
   {
     name: 'endpoint from apiRoute',
@@ -106,7 +106,7 @@ const RULES_ITEMS = [
   {
     name: 'Contract',
     description:
-      'The response must be { data: T[], meta } (API Contract page). If not, map it in fetchTableData, not in pages.',
+      'Describe your backend once with configureTable (main.ts): param names and response shape in a contract, the HTTP client in a fetcher. Pages never map responses.',
   },
   {
     name: 'Columns',
@@ -116,8 +116,8 @@ const RULES_ITEMS = [
 ] as const;
 
 const CURSOR_CODE = `// Cursor pagination (CursorPaginatedResponse): hasNextPage / nextCursor / previousCursor
-const { data, meta, goToNext, goToPrev } = useDataTable<Row>({
-  queryKey: QUERY_KEYS.logs.list(),
+const { data, pagination, goToNext, goToPrev } = useDataTable<Row>({
+  queryKey: queryKeys.logs.list.queryKey,
   endpoint: apiRoute('logs.list'),
   paginationType: 'cursor',
 });
@@ -125,18 +125,45 @@ const { data, meta, goToNext, goToPrev } = useDataTable<Row>({
 
 // Nested rows, extra params, conditional fetch
 useDataTable<Wallet>({
-  queryKey: QUERY_KEYS.users.wallets(id),
+  queryKey: queryKeys.users.wallets(id).queryKey,
   endpoint: apiRoute('users.wallets', { id }),
   query: () => ({ includeArchived: showArchived.value }),
   extractData: (d) => (d as { wallets: Wallet[] }).wallets,
   queryOptions: { enabled: computed(() => !!id.value) },
 });`;
 
-const TYPES_CODE = `// Edit these when the contract changes
-src/composables/types.ts        TableParams, TableStateOptions, return types, DataTableState
-src/composables/useTableState.ts   param names: page, limit, search, sortKey, order, cursor
-src/composables/useDataTable.ts    reads rawResponse.data / .meta
-src/lib/api/table.ts               fetchTableData (single place to translate the body)`;
+const TYPES_CODE = `// Edit these when the backend changes
+src/main.ts                        configureTable({ fetcher, contract? })  <- the one place
+src/lib/table/contract.ts          createContract: param names and response paths (defaults: the starter backend)
+src/lib/api/table.ts               fetchTableData, the Axios fetcher (swap it for ofetch or fetch)
+src/composables/types.ts           TableParams, TableStateOptions, return types, DataTableState`;
+
+const CONFIG_CODE = `// main.ts: once per project
+import { configureTable, createContract } from '@/lib/table';
+
+configureTable({
+  fetcher: myFetcher,                 // (endpoint, params) => Promise<unknown>: Axios, ofetch, fetch...
+  contract: createContract({          // a Django REST style backend, described as data
+    request: { search: 'q', limit: 'per_page', filters: 'flat', order: false },
+    response: { items: 'results', total: 'count', hasNext: 'next', hasPrev: 'previous' },
+  }),
+});
+
+// The starter's own backend needs no contract: createContract() with no mapping is the default.
+configureTable({ fetcher: fetchTableData });
+
+// A table with a different backend passes its own, which wins:
+useDataTable({ endpoint, queryKey, contract: otherContract });
+
+// Map only what your backend sends: total, totalPages, page, limit, hasNext, hasPrev, cursors.
+// The rest is worked out (resolvePagination): totalPages from total / limit, hasNext from a full page.
+// Paths with dots ('meta.total') or alternatives (['meta.limit', 'meta.itemsPerPage']), sort values
+// (orderValues: { asc: 'asc', desc: 'desc' }), computed params (extra: (state) => ({ ... })).
+// Anything else: write a TableContract by hand (toParams and fromResponse).
+
+// Errors follow the same idea: tell apiError how your client reports a body.
+import { setApiErrorReader } from '@/utils/apiError';
+setApiErrorReader((err) => (err instanceof MyError ? { body: err.payload } : undefined));`;
 
 const SECTIONS: readonly DocSection[] = [
   {
@@ -182,6 +209,13 @@ const SECTIONS: readonly DocSection[] = [
     description: 'Less common options.',
     code: CURSOR_CODE,
     header: 'advanced',
+  },
+  {
+    title: 'Configure your backend once',
+    description:
+      'Which backend every table talks to is a project setting: set it with configureTable at startup. Without it useDataTable throws a message that says so.',
+    code: CONFIG_CODE,
+    header: 'main.ts',
   },
   {
     title: 'Where to edit it',

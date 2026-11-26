@@ -1,12 +1,11 @@
 import { computed, ref } from 'vue';
+import { resolvePagination } from '@/lib/table';
 
 import { allUsers } from '../constants/constants';
 
 export function useTablePagination() {
   const currentPage = ref(1);
   const itemsPerPage = ref(5);
-
-  const totalPages = computed(() => Math.ceil(allUsers.length / itemsPerPage.value));
 
   const users = computed(() => {
     const start = (currentPage.value - 1) * itemsPerPage.value;
@@ -15,14 +14,18 @@ export function useTablePagination() {
     return allUsers.slice(start, end);
   });
 
-  const meta = computed(() => ({
-    currentPage: currentPage.value,
-    itemsPerPage: itemsPerPage.value,
-    totalItems: allUsers.length,
-    totalPages: totalPages.value,
-    hasPreviousPage: currentPage.value > 1,
-    hasNextPage: currentPage.value < totalPages.value,
-  }));
+  // Static rows report only the total; resolvePagination works out the pages and the buttons.
+  const pagination = computed(() =>
+    resolvePagination(
+      { total: allUsers.length },
+      {
+        kind: 'offset',
+        page: currentPage.value,
+        limit: itemsPerPage.value,
+        itemCount: users.value.length,
+      }
+    )
+  );
 
   function handlePageChange(page: number) {
     currentPage.value = page;
@@ -35,7 +38,7 @@ export function useTablePagination() {
 
   return {
     users,
-    meta,
+    pagination,
     handlePageChange,
     handleLimitChange,
   };

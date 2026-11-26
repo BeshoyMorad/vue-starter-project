@@ -1,7 +1,10 @@
 <script setup lang="ts" generic="TRow">
+  import { computed } from 'vue';
   import { cn } from '@/utils';
+  import { mergeLabels } from '@/lib/labels';
+  import { defaultTableLabels, type TableLabels } from './labels';
   import { type ColumnDef } from '@tanstack/vue-table';
-  import { Skeleton, EmptyPlaceholder, TableErrorState } from '@/components';
+  import { Skeleton, EmptyPlaceholder, ErrorPlaceholder } from '@/components';
   import {
     Table,
     TableHeader,
@@ -14,22 +17,27 @@
   import TablePagination from './TablePagination.vue';
   import { useTableRowClick } from './useTableRowClick';
   import { useDataTableState } from './useDataTableState';
+  import type { TablePagination as TablePaginationState } from '@/lib/table';
 
   interface Props {
     columns: ColumnDef<TRow, unknown>[];
     value: TRow[];
     loading?: boolean;
     skeletonRows?: number;
-    meta?: Meta | CursorMeta | null;
+    /** From `useDataTable`. Leave it out for a table without pagination. */
+    pagination?: TablePaginationState | null;
     limitOptions?: number[];
     clickable?: boolean;
     isFilteredEmpty?: boolean;
     isSearchEmpty?: boolean;
     isError?: boolean;
+    /** Empty-state text; defaults are English. */
+    labels?: Partial<TableLabels>;
     errorAction?: () => void;
   }
 
   const props = defineProps<Props>();
+  const text = computed(() => mergeLabels(defaultTableLabels, props.labels));
   const emit = defineEmits<{
     (e: 'sort', sorting: { sortKey?: string; order?: 'ASC' | 'DESC' }): void;
     (e: 'pageChange', page: number): void;
@@ -60,7 +68,12 @@
     <TableBody>
       <UITableRow v-if="isError">
         <TableCell :colspan="columns.length">
-          <TableErrorState :button-action="errorAction" />
+          <ErrorPlaceholder
+            :title="text.errorTitle"
+            :description="text.errorDescription"
+            :button-label="text.retry"
+            :button-action="errorAction"
+          />
         </TableCell>
       </UITableRow>
 
@@ -89,15 +102,15 @@
             <EmptyPlaceholder
               v-if="isSearchEmpty"
               icon="hugeicons--search-remove"
-              title="No Results Found"
-              description="No data matches your current search."
+              :title="text.noResultsTitle"
+              :description="text.noSearchResults"
             />
 
             <EmptyPlaceholder
               v-else-if="isFilteredEmpty"
               icon="hugeicons--search-remove"
-              title="No Results Found"
-              description="No data matches your current filters."
+              :title="text.noResultsTitle"
+              :description="text.noFilterResults"
             />
 
             <EmptyPlaceholder v-else icon="hugeicons--search-remove" />
@@ -108,8 +121,9 @@
 
     <template v-if="!isError" #footer>
       <TablePagination
-        :meta="meta"
+        :pagination="pagination"
         :limit-options="limitOptions"
+        :labels="text"
         @page-change="emit('pageChange', $event)"
         @limit-change="emit('limitChange', $event)"
         @next="emit('next')"

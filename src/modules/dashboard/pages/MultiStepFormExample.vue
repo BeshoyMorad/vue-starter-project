@@ -3,7 +3,7 @@
   import { MultiStepForm, Field, Button, PageWrapper } from '@/components';
   import { paths } from '@/router/paths';
   import { success } from '@/utils/toast';
-  import { phoneSchema } from '@/lib/yup';
+  import { rules } from '@/lib/yup';
   import * as yup from 'yup';
   import type { StepDefinition } from '@/components';
   import type { GenericObject } from 'vee-validate';
@@ -48,9 +48,7 @@
           .string()
           .required('Email is required')
           .email('Please enter a valid email address'),
-        phone: phoneSchema('Please enter a valid phone number').required(
-          'Phone number is required'
-        ),
+        phone: rules.phone({ label: 'Phone number' }),
       }),
     },
   ];

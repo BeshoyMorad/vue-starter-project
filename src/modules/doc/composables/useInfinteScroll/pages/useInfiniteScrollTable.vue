@@ -7,6 +7,9 @@
   import InfiniteScrollTable from '@/components/data-table/InfiniteScrollTable.vue';
   import type { ColumnDef } from '@tanstack/vue-table';
 
+  import { useTableLabels } from '@/composables/useTableLabels';
+
+  const tableLabels = useTableLabels();
   const columns: ColumnDef<MockUser, unknown>[] = [
     {
       accessorKey: 'id',
@@ -56,6 +59,7 @@
   >
     <template #preview>
       <InfiniteScrollTable
+        :labels="tableLabels"
         :columns="columns"
         :value="data"
         :loading="isLoading"

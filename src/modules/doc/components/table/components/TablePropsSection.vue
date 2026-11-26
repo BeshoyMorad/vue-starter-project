@@ -4,6 +4,9 @@
   import { useI18n } from 'vue-i18n';
   import { TABLE_PROPS } from '../constants/constants';
 
+  import { useTableLabels } from '@/composables/useTableLabels';
+
+  const tableLabels = useTableLabels();
   const { t } = useI18n();
 
   const propsColumns = [
@@ -42,7 +45,7 @@
 
     <div>
       <div class="overflow-x-auto">
-        <Table :columns="propsColumns" :value="propsValue" />
+        <Table :labels="tableLabels" :columns="propsColumns" :value="propsValue" />
       </div>
     </div>
   </section>

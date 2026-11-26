@@ -7,13 +7,13 @@ export const TABLE_GUIDE_RETURN_SECTIONS: DocSection[] = [
     items: [
       { name: 'data', description: 'Rows (TData[]). Empty array while loading.' },
       {
-        name: 'meta',
+        name: 'pagination',
         description:
-          'Meta or CursorMeta, null before the first response. Cast to Meta for totalItems.',
+          'Complete pagination for Table: kind, page, limit, hasNext, hasPrev, cursors, and total / totalPages when the backend sends them. Null before the first response. Whatever subset the backend reports, the gaps are filled in (resolvePagination).',
       },
       {
         name: 'extraData',
-        description: 'The raw response data, for extra fields next to the rows.',
+        description: 'The response payload the rows came from, for extra fields next to the rows.',
       },
       {
         name: 'isLoading / isError / isFetching / refetch',
@@ -54,11 +54,13 @@ export const TABLE_GUIDE_RETURN_SECTIONS: DocSection[] = [
       },
       {
         name: 'page / goToPage / goToNext / goToPrev',
-        description: 'Offset navigation. goToNext checks meta.hasNextPage first.',
+        description:
+          'Offset navigation. goToNext and goToPrev do nothing when pagination says there is no next or previous page.',
       },
       {
         name: 'cursor',
-        description: 'Current cursor in cursor mode. goToNext and goToPrev use the meta cursors.',
+        description:
+          'Current cursor in cursor mode. goToNext and goToPrev follow pagination.nextCursor and prevCursor.',
       },
       {
         name: 'itemsPerPage / changeLimit',

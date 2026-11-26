@@ -4,6 +4,9 @@
   import { useI18n } from 'vue-i18n';
   import { TABLE_EVENTS } from '../constants/constants';
 
+  import { useTableLabels } from '@/composables/useTableLabels';
+
+  const tableLabels = useTableLabels();
   const { t } = useI18n();
 
   const eventsColumns = [
@@ -42,7 +45,7 @@
 
     <div>
       <div class="overflow-x-auto">
-        <Table :columns="eventsColumns" :value="eventsValue" />
+        <Table :labels="tableLabels" :columns="eventsColumns" :value="eventsValue" />
       </div>
     </div>
   </section>

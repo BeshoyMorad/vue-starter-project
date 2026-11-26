@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { TablePagination } from '@/lib/table';
   /* eslint-disable max-lines */
   import {
     Button,
@@ -12,7 +13,7 @@
   } from '@/components';
   import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
-  import { formatDate } from '@/utils/formatter';
+  import { formatDate } from '@/utils/format';
   import type { ColumnDef } from '@tanstack/vue-table';
   import { h } from 'vue';
   import { Form } from 'vee-validate';
@@ -24,8 +25,11 @@
   import { ref } from 'vue';
   import type { MediaValue } from '@/types/media';
   import { paths } from '@/router/paths';
-  import { phoneSchema } from '@/lib/yup';
+  import { rules } from '@/lib/yup';
 
+  import { useTableLabels } from '@/composables/useTableLabels';
+
+  const tableLabels = useTableLabels();
   /* prettier-ignore */
   const columns: ColumnDef<{ id: number; name: string; createdAt: Date }, unknown>[] = [
     { accessorKey: 'id', header: 'Id', enableSorting: true, cell: ({ row }) => h('p', {}, row.original.id) },
@@ -40,9 +44,9 @@
     { id: 3, name: 'name 3', createdAt: new Date() },
   ];
   /* prettier-ignore */
-  const meta: Meta = { currentPage: 1, totalItems: 50, totalPages: 5, itemsPerPage: 10, hasNextPage: true, hasPreviousPage: false };
+  const pagination: TablePagination = { kind: 'offset', page: 1, limit: 10, total: 50, totalPages: 5, hasNext: true, hasPrev: false, nextCursor: null, prevCursor: null };
   /* prettier-ignore */
-  const cursorMeta: CursorMeta = { hasNextPage: true, hasPreviousPage: false, limit: 10, nextCursor: 'sdffdsdfs', previousCursor: null };
+  const cursorPagination: TablePagination = { kind: 'cursor', page: 1, limit: 10, hasNext: true, hasPrev: false, nextCursor: 'next-cursor', prevCursor: null };
 
   /* prettier-ignore */
   const roles = [{ value: 'admin', label: 'Admin' }, { value: 'editor', label: 'Editor' }, { value: 'viewer', label: 'Viewer', disabled: true }];
@@ -82,7 +86,7 @@
       gender: yup.string().required('Gender is required'),
       country: yup.string().required('Country is required'),
       userId: yup.number().required('User is required'),
-      phone: phoneSchema('phone').required('Phone number is required'),
+      phone: rules.phone({ label: 'Phone number' }),
       logo: yup
         .mixed<MediaValue>()
         .required('Logo is required')
@@ -109,7 +113,7 @@
 
   const onFormSubmit = async (values: Record<string, unknown>) => {
     // 1. Upload any new/changed files in parallel
-    await uploadFormMedia(values, 'PHOTO');
+    await uploadFormMedia(values, { serviceType: 'PHOTO' });
 
     // 2. Extract media payloads
     const payload = extractMediaPayload(values);
@@ -202,9 +206,27 @@
       <h1 class="mb-2 text-3xl font-bold">Tables</h1>
 
       <div class="space-y-5">
-        <Table :columns="columns" :value="data" :loading="false" :meta="meta" />
-        <Table :columns="columns" :value="data" :loading="false" :meta="cursorMeta" />
-        <InfiniteScrollTable :columns="columns" :value="data" :loading="true" :skeleton-rows="3" />
+        <Table
+          :labels="tableLabels"
+          :columns="columns"
+          :value="data"
+          :loading="false"
+          :pagination="pagination"
+        />
+        <Table
+          :labels="tableLabels"
+          :columns="columns"
+          :value="data"
+          :loading="false"
+          :pagination="cursorPagination"
+        />
+        <InfiniteScrollTable
+          :labels="tableLabels"
+          :columns="columns"
+          :value="data"
+          :loading="true"
+          :skeleton-rows="3"
+        />
       </div>
     </div>
 

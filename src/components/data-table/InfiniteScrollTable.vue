@@ -4,7 +4,9 @@
   import { useInfiniteScroll } from '@vueuse/core';
   import { type ColumnDef } from '@tanstack/vue-table';
   import { cn } from '@/utils';
-  import { Icon, Skeleton, EmptyPlaceholder, TableErrorState } from '@/components';
+  import { mergeLabels } from '@/lib/labels';
+  import { defaultTableLabels, type TableLabels } from './labels';
+  import { Icon, Skeleton, EmptyPlaceholder, ErrorPlaceholder } from '@/components';
   import {
     Table,
     TableHeader,
@@ -35,6 +37,8 @@
     isFilteredEmpty?: boolean;
     isSearchEmpty?: boolean;
     isError?: boolean;
+    /** Empty-state text; defaults are English. */
+    labels?: Partial<TableLabels>;
     errorAction?: () => void;
   }
 
@@ -46,7 +50,9 @@
     clickable: false,
     isError: false,
     errorAction: undefined,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultTableLabels, props.labels));
   const emit = defineEmits<{
     (e: 'load-more'): void;
     (e: 'sort', sorting: { sortKey?: string; order?: 'ASC' | 'DESC' }): void;
@@ -119,7 +125,12 @@
     <TableBody>
       <UITableRow v-if="isError && !table.getRowModel().rows?.length">
         <TableCell :colspan="columns.length">
-          <TableErrorState :button-action="errorAction" />
+          <ErrorPlaceholder
+            :title="text.errorTitle"
+            :description="text.errorDescription"
+            :button-label="text.retry"
+            :button-action="errorAction"
+          />
         </TableCell>
       </UITableRow>
 
@@ -148,15 +159,15 @@
             <EmptyPlaceholder
               v-if="isSearchEmpty"
               icon="hugeicons--search-remove"
-              title="No Results Found"
-              description="No data matches your current search."
+              :title="text.noResultsTitle"
+              :description="text.noSearchResults"
             />
 
             <EmptyPlaceholder
               v-else-if="isFilteredEmpty"
               icon="hugeicons--search-remove"
-              title="No Results Found"
-              description="No data matches your current filters."
+              :title="text.noResultsTitle"
+              :description="text.noFilterResults"
             />
 
             <EmptyPlaceholder v-else icon="hugeicons--search-remove" />

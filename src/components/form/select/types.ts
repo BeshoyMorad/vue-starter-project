@@ -14,6 +14,8 @@ export interface SelectProps<
     | ((data: Option) => Value),
 >
   extends BaseFormFieldProps, FormFieldValidationProps {
+  modelValue?: IsMultiple extends true ? Value[] : Value;
+  defaultValue?: IsMultiple extends true ? Value[] : Value;
   options: Option[];
   optionLabel: string;
   optionValue: TOptionValue | ((data: Option) => TOptionValue);
@@ -26,6 +28,8 @@ export interface SelectProps<
   showClear?: boolean;
   searchable?: boolean;
   emptyMessage?: string;
+  clearLabel?: string;
+  removeLabel?: string;
   maxSelectedLabels?: number;
   selectedItemsLabel?: string;
   loading?: boolean;

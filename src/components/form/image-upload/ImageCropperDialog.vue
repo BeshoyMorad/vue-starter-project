@@ -3,19 +3,23 @@
   import { Cropper } from 'vue-advanced-cropper';
   import 'vue-advanced-cropper/dist/style.css';
   import { Button, Dialog } from '@/components';
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { TEST_IDS } from '@/lib/testIds';
 
   interface Props {
     image: string | null;
     aspectRatio?: number;
     header?: string;
     mimeType?: string;
+    cancelLabel?: string;
+    applyLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     aspectRatio: undefined,
     header: 'Crop Image',
     mimeType: 'image/jpeg',
+    cancelLabel: 'Cancel',
+    applyLabel: 'Apply Crop',
   });
 
   const emit = defineEmits<{
@@ -73,7 +77,7 @@
           type="button"
           @click="handleCancel"
         >
-          Cancel
+          {{ cancelLabel }}
         </Button>
 
         <Button
@@ -83,7 +87,7 @@
           type="button"
           @click="handleCrop"
         >
-          Apply Crop
+          {{ applyLabel }}
         </Button>
       </div>
     </template>

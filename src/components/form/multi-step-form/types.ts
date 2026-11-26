@@ -46,6 +46,8 @@ export interface MultiStepFormProps {
   nextLabel?: string;
   backLabel?: string;
   submitLabel?: string;
+  stepsLabel?: string;
+  stepLabel?: string;
   loading?: boolean;
   showStepper?: boolean;
   /** CSS class applied to the form body area. */

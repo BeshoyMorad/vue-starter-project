@@ -2,6 +2,7 @@
   import { ref } from 'vue';
   import { Icon } from '@/components';
   import CustomColorPicker from './CustomColorPicker.vue';
+  import type { InputColorLabels } from './labels';
 
   withDefaults(
     defineProps<{
@@ -14,6 +15,7 @@
       hasEyeDropper?: boolean;
       testId: string;
       isCopied: boolean;
+      labels: InputColorLabels;
     }>(),
     {
       presets: () => [],
@@ -55,7 +57,7 @@
       <button
         type="button"
         class="text-text-secondary hover:text-text-default flex size-7 items-center justify-center rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800"
-        title="Copy Color"
+        :title="labels.copyColor"
         @click="emit('copyColor')"
       >
         <Icon :icon="isCopied ? 'hugeicons--tick-01' : 'hugeicons--copy-01'" class="size-4" />
@@ -65,7 +67,7 @@
     <!-- Color Presets ("array of colors") -->
     <div v-if="showPresets && presets?.length" class="space-y-1.5">
       <label class="text-text-secondary text-[11px] font-medium tracking-wider uppercase">
-        Presets
+        {{ labels.presets }}
       </label>
       <div class="grid grid-cols-6 gap-1.5">
         <button
@@ -100,7 +102,7 @@
           @click="isPickerExpanded = !isPickerExpanded"
         >
           <Icon icon="hugeicons--color-picker" class="size-3.5" />
-          <span>Custom Picker</span>
+          <span>{{ labels.customPicker }}</span>
           <Icon
             :icon="isPickerExpanded ? 'hugeicons--arrow-up-01' : 'hugeicons--arrow-down-01'"
             class="size-3 text-neutral-400"
@@ -112,11 +114,11 @@
           type="button"
           :data-test-id="`${testId}-eyedropper-btn`"
           class="text-text-secondary hover:text-text-default flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
-          title="Pick from Screen"
+          :title="labels.pickFromScreen"
           @click="emit('openEyeDropper')"
         >
           <Icon icon="hugeicons--dropper" class="size-3.5" />
-          <span>Eye Dropper</span>
+          <span>{{ labels.eyeDropper }}</span>
         </button>
       </div>
 
@@ -125,6 +127,7 @@
         v-if="isPickerExpanded"
         :model-value="color"
         :test-id="testId"
+        :labels="labels"
         @update:model-value="emit('selectPreset', $event)"
       />
     </div>

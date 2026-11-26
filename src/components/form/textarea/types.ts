@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'vue';
 import type { BaseFormFieldProps, FormFieldValidationProps } from '@/components/form/types';
+import type { FileUploadLabels } from '@/components/form/file-upload/labels';
 
 export interface BaseTextareaProps extends BaseFormFieldProps {
   modelValue?: string | number;
@@ -19,4 +20,6 @@ export interface TextAreaWithMediaProps extends BaseFormFieldProps {
   bordered?: boolean;
   hideAttachmentButton?: boolean;
   hideSaveButton?: boolean;
+  /** UI text for attachments; defaults are English. */
+  labels?: Partial<FileUploadLabels>;
 }

@@ -30,6 +30,7 @@
     inputClass: undefined,
     triggerClass: undefined,
     wheelClass: undefined,
+    labels: undefined,
     name: undefined,
     label: undefined,
     description: undefined,
@@ -40,7 +41,7 @@
     (e: 'update:modelValue', value: string): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits);
+  const { value: modelValue, bindings, error: fieldError } = useFieldModel(props, emits);
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
   const baseSlots = useBaseSlots();
@@ -59,10 +60,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField, errorMessage: fieldError }">
+    <template #default="shell">
       <BaseInputColor
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :test-id="testId"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -83,6 +84,7 @@
         :input-class="inputClass"
         :trigger-class="triggerClass"
         :wheel-class="wheelClass"
+        :labels="labels"
       >
         <template v-for="slotName in baseSlots" :key="slotName" #[slotName]="slotProps">
           <slot :name="slotName" v-bind="slotProps ?? {}" />

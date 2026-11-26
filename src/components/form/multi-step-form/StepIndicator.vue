@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { Icon } from '@/components';
   import { cn } from '@/utils';
+  import { fillLabel } from '@/lib/labels';
 
   interface Props {
     testId: string;
@@ -10,9 +11,16 @@
     currentStep: number;
     /** Indices of steps that have been validated successfully. */
     completedSteps: Set<number>;
+    /** Accessible name of the stepper navigation. */
+    stepsLabel?: string;
+    /** `{number}` is the 1-based step and `{title}` its title. */
+    stepLabel?: string;
   }
 
-  const props = defineProps<Props>();
+  const props = withDefaults(defineProps<Props>(), {
+    stepsLabel: 'Form steps',
+    stepLabel: 'Step {number}: {title}',
+  });
 
   const emit = defineEmits<{
     (e: 'go-to', step: number): void;
@@ -26,7 +34,7 @@
 </script>
 
 <template>
-  <nav :data-test-id="`${testId}-step-indicator`" class="w-full" aria-label="Form steps">
+  <nav :data-test-id="`${testId}-step-indicator`" class="w-full" :aria-label="stepsLabel">
     <ol class="flex items-center">
       <li
         v-for="(step, index) in steps"
@@ -40,7 +48,7 @@
           :data-test-id="`${testId}-step-${index}`"
           class="group flex shrink-0 cursor-pointer items-center gap-3 outline-none"
           :aria-current="index === currentStep ? 'step' : undefined"
-          :aria-label="`Step ${index + 1}: ${step.title}`"
+          :aria-label="fillLabel(stepLabel, { number: index + 1, title: step.title })"
           @click="emit('go-to', index)"
         >
           <!-- Circle -->

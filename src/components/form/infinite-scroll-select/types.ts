@@ -31,6 +31,8 @@ export interface BaseInfiniteScrollSelectProps<
   class?: HTMLAttributes['class'];
   multiple?: IsMultiple;
   maxSelectedLabels?: number;
+  clearLabel?: string;
+  removeLabel?: string;
   initialOptions?: Option[] | Option;
   excludeValues?: Value[];
 }
@@ -43,4 +45,7 @@ export type InfiniteScrollSelectProps<
     | keyof Option
     | ((data: Option) => Value),
 > = BaseInfiniteScrollSelectProps<IsMultiple, Option, Value, OptionValue> &
-  FormFieldValidationProps;
+  FormFieldValidationProps & {
+    modelValue?: IsMultiple extends true ? Value[] : Value;
+    defaultValue?: IsMultiple extends true ? Value[] : Value;
+  };

@@ -1,23 +1,14 @@
 <script setup lang="ts">
-  import {
-    validateFile,
-    iconForFile,
-    previewSrc,
-    displayName,
-    useObjectUrls,
-  } from '@/components/form/shared';
+  import { allowedTypesLabel, validateFile, useObjectUrls } from '@/components/form/shared';
   import type { MediaValue } from '@/types/media';
   import { ref, computed, watch } from 'vue';
-  import { cn } from '@/utils';
-  import { Icon, Button } from '@/components';
+  import { Button } from '@/components';
   import { error } from '@/utils/toast';
-  import {
-    DEFAULT_ALLOWED_FILE_TYPES,
-    MIME_TO_EXTENSION,
-    isImageMimeType,
-  } from '@/constants/file-upload';
-  import { formatFileSize } from '@/utils/formatter';
-  import { createMediaValueList } from '@/composables';
+  import { DEFAULT_ALLOWED_FILE_TYPES, isImageMimeType } from '@/components/form/shared/fileTypes';
+  import { createMediaValueList } from '@/utils/media';
+  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { defaultFileUploadLabels } from './labels';
+  import FileUploadItem from './FileUploadItem.vue';
   import type { BaseFileUploadProps } from './types';
 
   defineOptions({
@@ -35,7 +26,9 @@
     maxSizeMb: 10,
     hasDisplayHint: true,
     hasPlaceholder: true,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultFileUploadLabels, props.labels));
 
   const emits = defineEmits<{
     (e: 'update:modelValue', value: MediaValue[]): void;
@@ -67,14 +60,8 @@
   );
 
   const displayHint = computed(() => {
-    const types = props.allowedTypes || DEFAULT_ALLOWED_FILE_TYPES;
-    const extensions = types.map((t) => MIME_TO_EXTENSION[t] || t.split('/')[1] || t);
-    if (extensions.length === 0) return '';
-    const base =
-      extensions.length === 1
-        ? `Allowed file type: ${extensions[0]}.`
-        : `Allowed file types: ${extensions.slice(0, -1).join(', ')}, and ${extensions[extensions.length - 1]}.`;
-    return `${base} Max ${props.maxSizeMb}MB per file.`;
+    const hint = allowedTypesLabel(props.allowedTypes || DEFAULT_ALLOWED_FILE_TYPES, text.value);
+    return hint && `${hint} ${fillLabel(text.value.maxSizePerFile, { max: props.maxSizeMb })}`;
   });
 
   const acceptAttribute = computed(() =>
@@ -90,6 +77,7 @@
     validateFile(file, {
       maxSizeMb: props.maxSizeMb,
       allowedTypes: props.allowedTypes || DEFAULT_ALLOWED_FILE_TYPES,
+      messages: text.value,
     });
 
   // Handlers
@@ -106,13 +94,13 @@
       : selectedFiles.length;
 
     if (remainingSlots <= 0) {
-      error(`You can only upload up to ${props.maxFiles} files.`);
+      error(fillLabel(text.value.maxFiles, { max: props.maxFiles ?? 0 }));
       return;
     }
 
     const filesToProcess = selectedFiles.slice(0, remainingSlots);
     if (selectedFiles.length > filesToProcess.length) {
-      error(`Only ${remainingSlots} more file(s) can be added.`);
+      error(fillLabel(text.value.remainingSlots, { count: remainingSlots }));
     }
 
     const newItems: MediaValue[] = [];
@@ -254,52 +242,17 @@
         <!-- TODO: MOVE THIS TO CUSTOM ATTACHMENTS -->
         <!-- File rows -->
         <div v-if="visibleFiles.length" class="flex w-full items-center gap-2">
-          <div
+          <FileUploadItem
             v-for="{ mediaVal, index } in visibleFiles"
             :key="`${index}-${mediaVal.fileName || mediaVal.initialUrl}`"
-            :data-test-id="`${testId}-item-${index}`"
-            :class="
-              cn(
-                'bg-background flex items-center gap-3 rounded-lg p-2',
-                props.ariaInvalid && 'border-border-danger'
-              )
-            "
-          >
-            <!-- Thumbnail / Icon -->
-            <div
-              class="relative flex h-10 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md"
-            >
-              <img
-                v-if="previewSrc(mediaVal)"
-                :src="previewSrc(mediaVal) || ''"
-                alt="File preview"
-                class="size-full object-cover select-none"
-              />
-              <Icon v-else :icon="iconForFile(mediaVal)" class="size-5" />
-            </div>
-
-            <!-- Name / Size -->
-            <div class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-xs font-medium">
-                {{ displayName(mediaVal) }}
-              </span>
-              <span v-if="mediaVal.file" class="text-foreground-caption text-xs">
-                {{ formatFileSize(mediaVal.file.size) }}
-              </span>
-            </div>
-
-            <!-- Remove Button -->
-            <button
-              type="button"
-              aria-label="Remove file"
-              :data-test-id="`${testId}-remove-${index}`"
-              :disabled="disabled"
-              class="hover:bg-default-hovered flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50"
-              @click="removeFile(index)"
-            >
-              <Icon icon="hugeicons--cancel-01" class="size-4" />
-            </button>
-          </div>
+            :media-val="mediaVal"
+            :index="index"
+            :test-id="testId"
+            :disabled="disabled"
+            :invalid="props.ariaInvalid"
+            :labels="text"
+            @remove="removeFile"
+          />
         </div>
 
         <span v-else-if="hasPlaceholder" class="text-foreground-caption text-xs">

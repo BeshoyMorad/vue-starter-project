@@ -8,7 +8,7 @@
     OptionValue extends keyof Option | ((data: Option) => Value)
   "
 >
-  import { useDataInfiniteScroll } from '@/composables';
+  import { useDataInfiniteScroll } from '@/composables/useDataInfiniteScroll';
   import { computed } from 'vue';
   import { Icon, InfiniteScroll } from '@/components';
   import { type AcceptableValue } from 'reka-ui';
@@ -35,6 +35,8 @@
       searchable: false,
       initialOptions: () => [],
       maxSelectedLabels: 4,
+      clearLabel: undefined,
+      removeLabel: undefined,
       excludeValues: () => [],
     }
   );
@@ -107,6 +109,8 @@
     :loading="isPending"
     :class="props.class"
     :max-selected-labels="props.maxSelectedLabels"
+    :clear-label="props.clearLabel"
+    :remove-label="props.removeLabel"
     :searchable="searchable"
     :ignore-filter="true"
     @selected="emits('selected', $event)"

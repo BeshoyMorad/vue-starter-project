@@ -1,18 +1,15 @@
 <script setup lang="ts">
-  /* eslint-disable max-lines */
-  import { validateFile, useObjectUrls } from '@/components/form/shared';
+  import { allowedTypesLabel, validateFile, useObjectUrls } from '@/components/form/shared';
   import type { MediaValue } from '@/types/media';
   import { ref, computed, watch } from 'vue';
-  import { cn } from '@/utils';
-  import { Icon, Button } from '@/components';
-  import { createMediaValue } from '@/composables/useFormMedia';
+  import { createMediaValue } from '@/utils/media';
   import { error } from '@/utils/toast';
-  import {
-    DEFAULT_ALLOWED_IMAGE_TYPES,
-    MIME_TO_EXTENSION,
-    isImageMimeType,
-  } from '@/constants/file-upload';
+  import { DEFAULT_ALLOWED_IMAGE_TYPES, isImageMimeType } from '@/components/form/shared/fileTypes';
   import ImageCropperDialog from './ImageCropperDialog.vue';
+  import ImageUploadBlock from './ImageUploadBlock.vue';
+  import ImageUploadHorizontal from './ImageUploadHorizontal.vue';
+  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { defaultImageUploadLabels } from './labels';
   import type { BaseImageUploadProps } from './types';
 
   defineOptions({
@@ -29,7 +26,9 @@
     crop: false,
     cropAspectRatio: undefined,
     maxSizeMb: 10,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultImageUploadLabels, props.labels));
 
   const emits = defineEmits<{
     (e: 'update:modelValue', value: MediaValue | null): void;
@@ -72,11 +71,10 @@
 
   const displayHint = computed(() => {
     const types = props.allowedTypes || DEFAULT_ALLOWED_IMAGE_TYPES;
-    const extensions = types.map((t) => MIME_TO_EXTENSION[t] || t.split('/')[1] || t);
-    if (extensions.length === 0) return '';
-    if (extensions.length === 1) return `Allowed file type: ${extensions[0]}.`;
-    const allButLast = extensions.slice(0, -1).join(', ');
-    return `Allowed file types: ${allButLast}, and ${extensions[extensions.length - 1]}. Max ${props.maxSizeMb}MB.`;
+    const hint = allowedTypesLabel(types, text.value);
+    return types.length > 1
+      ? `${hint} ${fillLabel(text.value.maxSize, { max: props.maxSizeMb })}`
+      : hint;
   });
 
   const acceptAttribute = computed(() =>
@@ -106,11 +104,42 @@
     default: 'w-full h-40',
   } as const;
 
+  const layoutProps = computed(() => ({
+    previewUrl: previewUrl.value,
+    hasMedia: hasMedia.value,
+    disabled: props.disabled,
+    invalid: props.ariaInvalid,
+    displayHint: displayHint.value,
+    testId: props.testId,
+    labels: text.value,
+  }));
+
   // Handlers
   const triggerFileInput = () => {
     if (props.disabled) return;
     fileInputRef.value?.click();
   };
+
+  /** Revokes the previous temporary url, then stores and emits the media. */
+  const commitMedia = (media: MediaValue) => {
+    if (localMedia.value.tempUrl) {
+      objectUrls.revoke(localMedia.value.tempUrl);
+    }
+    localMedia.value = media;
+    emits('update:modelValue', media);
+  };
+
+  /** A new file re-uploads (`mediaId` reset) and marks any initial url for removal. */
+  const commitFile = (file: File) =>
+    commitMedia({
+      file,
+      tempUrl: objectUrls.create(file),
+      fileName: file.name,
+      mediaId: null,
+      initialUrl: localMedia.value.initialUrl,
+      isChanged: true,
+      wasRemoved: true,
+    });
 
   const processFile = (file: File) => {
     if (props.disabled) return;
@@ -135,23 +164,7 @@
       return;
     }
 
-    // Revoke old temp URL to prevent memory leaks
-    if (localMedia.value.tempUrl) {
-      objectUrls.revoke(localMedia.value.tempUrl);
-    }
-
-    const updatedMedia: MediaValue = {
-      file,
-      tempUrl: objectUrls.create(file),
-      mediaId: null, // Reset mediaId so it re-uploads
-      initialUrl: localMedia.value.initialUrl,
-      isChanged: true,
-      wasRemoved: true, // Mark initialUrl as needing removal since it's replaced
-      fileName: file.name,
-    };
-
-    localMedia.value = updatedMedia;
-    emits('update:modelValue', updatedMedia);
+    commitFile(file);
   };
 
   const handleFileSelection = (event: Event) => {
@@ -191,22 +204,7 @@
       type: selectedFileMeta.value.type,
     });
 
-    if (localMedia.value.tempUrl) {
-      objectUrls.revoke(localMedia.value.tempUrl);
-    }
-
-    const updatedMedia: MediaValue = {
-      file,
-      tempUrl: objectUrls.create(file),
-      fileName: file.name,
-      mediaId: null,
-      initialUrl: localMedia.value.initialUrl,
-      isChanged: true,
-      wasRemoved: true,
-    };
-
-    localMedia.value = updatedMedia;
-    emits('update:modelValue', updatedMedia);
+    commitFile(file);
 
     selectedImage.value = null;
     selectedFileMeta.value = null;
@@ -221,21 +219,14 @@
     event.stopPropagation();
     if (props.disabled) return;
 
-    if (localMedia.value.tempUrl) {
-      objectUrls.revoke(localMedia.value.tempUrl);
-    }
-
-    const updatedMedia: MediaValue = {
+    commitMedia({
       file: null,
       tempUrl: '',
       mediaId: null,
       initialUrl: localMedia.value.initialUrl,
       isChanged: true,
       wasRemoved: true,
-    };
-
-    localMedia.value = updatedMedia;
-    emits('update:modelValue', updatedMedia);
+    });
   };
 </script>
 
@@ -270,150 +261,22 @@
       :handle-drop="handleDrop"
       :clear-media="clearMedia"
     >
-      <!-- Default Preset: Horizontal Layout -->
-      <div v-if="props.sizePreset === 'default'" class="group relative flex items-center gap-4">
-        <div class="relative size-24 shrink-0">
-          <div
-            :class="
-              cn(
-                'relative flex size-full items-center justify-center overflow-hidden rounded-full border-[1.5px] transition-all duration-300',
-                hasMedia
-                  ? 'bg-background-surface'
-                  : 'hover:bg-default-hovered cursor-pointer border-dashed bg-transparent',
-                props.ariaInvalid
-                  ? 'border-border-danger'
-                  : hasMedia
-                    ? 'border-border'
-                    : 'border-border hover:border-border-primary',
-                {
-                  'pointer-events-none cursor-not-allowed opacity-50': disabled,
-                }
-              )
-            "
-            @click="triggerFileInput"
-          >
-            <template v-if="hasMedia">
-              <!-- Image Preview -->
-              <img
-                :src="previewUrl || ''"
-                alt="Upload preview"
-                class="size-full object-cover select-none"
-              />
+      <ImageUploadHorizontal
+        v-if="props.sizePreset === 'default'"
+        v-bind="layoutProps"
+        @trigger="triggerFileInput"
+        @clear="clearMedia"
+      />
 
-              <!-- Hover Overlay -->
-              <div
-                class="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              >
-                <Icon icon="hugeicons--pencil-edit-02" class="size-5 text-white" />
-              </div>
-            </template>
-
-            <template v-else>
-              <!-- Circular Placeholder Icon -->
-              <Icon icon="hugeicons--image-add-01" class="text-foreground-disabled size-8" />
-            </template>
-          </div>
-
-          <!-- Remove Button for Default Preset -->
-          <button
-            v-if="hasMedia"
-            type="button"
-            aria-label="Remove image"
-            :data-test-id="`${testId}-remove`"
-            class="absolute -top-1 -right-1 z-10 flex size-6 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-all duration-200 hover:scale-105 hover:bg-black/80"
-            @click="clearMedia"
-          >
-            <Icon icon="hugeicons--cancel-01" class="size-4" />
-          </button>
-        </div>
-
-        <div class="flex flex-col items-start gap-1.5">
-          <Button
-            type="button"
-            variant="ghost"
-            :disabled="disabled"
-            icon="hugeicons--upload-01"
-            icon-size="sm"
-            size="sm"
-            :test-id="`${testId}-upload-btn`"
-            class="cursor-pointer font-semibold"
-            @click="triggerFileInput"
-          >
-            Upload Photo
-          </Button>
-          <span v-if="displayHint" class="text-foreground-caption text-xs">
-            {{ displayHint }}
-          </span>
-        </div>
-      </div>
-
-      <!-- Other Presets: Block Layout -->
-      <div v-else :class="cn('group relative', sizeClasses[props.sizePreset])">
-        <div
-          :class="
-            cn(
-              'relative flex size-full items-center justify-center overflow-hidden border-[1.5px] transition-all duration-300',
-              props.sizePreset === 'avatar' ? 'rounded-full' : 'rounded-lg',
-              hasMedia
-                ? 'bg-background-surface'
-                : 'bg-background hover:bg-default-hovered cursor-pointer border-dashed',
-              props.ariaInvalid
-                ? 'border-border-danger'
-                : hasMedia
-                  ? 'border-border-disabled'
-                  : 'border-border-disabled hover:border-border-primary',
-              {
-                'pointer-events-none cursor-not-allowed opacity-50': disabled,
-              }
-            )
-          "
-          @click="triggerFileInput"
-        >
-          <template v-if="hasMedia">
-            <!-- Image Preview -->
-            <img
-              :src="previewUrl || ''"
-              alt="Upload preview"
-              class="size-full object-cover select-none"
-            />
-
-            <!-- Hover Overlay -->
-            <div
-              class="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            >
-              <div class="flex flex-col items-center gap-1 text-xs font-semibold text-white">
-                <Icon icon="hugeicons--pencil-edit-02" class="size-5" />
-                <span>Change</span>
-              </div>
-            </div>
-          </template>
-
-          <template v-else>
-            <!-- Placeholder / Drag & Drop view -->
-            <div class="flex flex-col items-center justify-center p-4 text-center select-none">
-              <Icon icon="hugeicons--image-upload" class="text-foreground-disabled mb-2 size-6" />
-              <span class="text-foreground text-xs font-medium">{{ placeholder }}</span>
-            </div>
-          </template>
-        </div>
-
-        <!-- Remove/Delete Button -->
-        <button
-          v-if="hasMedia"
-          type="button"
-          aria-label="Remove image"
-          :data-test-id="`${testId}-remove`"
-          :class="
-            cn(
-              'absolute z-10 flex size-6 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-all duration-200 hover:scale-105 hover:bg-black/80',
-              props.sizePreset === 'avatar' ? '-top-1 -right-1' : 'top-1.5 right-1.5'
-            )
-          "
-          @click="clearMedia"
-        >
-          <Icon icon="hugeicons--cancel-01" class="size-4" />
-        </button>
-      </div>
+      <ImageUploadBlock
+        v-else
+        v-bind="layoutProps"
+        :placeholder="placeholder"
+        :size-preset="props.sizePreset"
+        :size-class="sizeClasses[props.sizePreset]"
+        @trigger="triggerFileInput"
+        @clear="clearMedia"
+      />
     </slot>
 
     <ImageCropperDialog
@@ -421,6 +284,9 @@
       :image="selectedImage"
       :aspect-ratio="computedAspectRatio"
       :mime-type="selectedFileMeta?.type || undefined"
+      :header="text.cropTitle"
+      :cancel-label="text.cropCancel"
+      :apply-label="text.cropApply"
       @crop="handleCrop"
       @cancel="handleCropCancel"
     />

@@ -12,6 +12,8 @@
   const props = withDefaults(defineProps<BaseInputPasswordProps>(), {
     modelValue: undefined,
     defaultValue: undefined,
+    showLabel: 'Show password',
+    hideLabel: 'Hide password',
   });
 
   const emits = defineEmits<{
@@ -33,7 +35,7 @@
       <button
         type="button"
         class="text-text-disabled hover:text-text-default flex cursor-pointer items-center justify-center focus:outline-none"
-        :aria-label="showPassword ? 'Hide password' : 'Show password'"
+        :aria-label="showPassword ? hideLabel : showLabel"
         :aria-pressed="showPassword"
         :data-test-id="`${testId}-toggle`"
         @click="showPassword = !showPassword"

@@ -2,7 +2,7 @@
   import { useId } from 'vue';
   import { Button } from '@/components';
   import { cn } from '@/utils';
-  import { useMultiStepForm } from '@/composables/useMultiStepForm';
+  import { useMultiStepForm } from './useMultiStepForm';
   import StepIndicator from './StepIndicator.vue';
   import type {
     MultiStepFormProps,
@@ -20,6 +20,8 @@
     nextLabel = 'Next',
     backLabel = 'Back',
     submitLabel = 'Submit',
+    stepsLabel = 'Form steps',
+    stepLabel = 'Step {number}: {title}',
     loading = false,
     showStepper = true,
     bodyClass = '',
@@ -123,6 +125,8 @@
         :steps="steps"
         :current-step="currentStep"
         :completed-steps="completedSteps"
+        :steps-label="stepsLabel"
+        :step-label="stepLabel"
         @go-to="goTo"
       />
     </slot>

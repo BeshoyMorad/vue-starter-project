@@ -2,28 +2,33 @@
   import { ref, computed } from 'vue';
   import type { Editor } from '@tiptap/vue-3';
   import { Button, Tooltip, Icon } from '@/components';
-  import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+  import { PopoverRoot, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
   import { Input } from '@/components/ui/input';
   import { cn } from '@/utils';
+  import { mergeLabels } from '@/lib/labels';
+  import { defaultEditorToolbarLabels, type EditorToolbarLabels } from './labels';
   import {
     type ToolbarItem,
     getHistoryGroup,
     getHeadingsGroup,
     getMarksGroup,
     getBlocksGroup,
-  } from './toolbar-items';
+  } from './toolbarItems';
 
   const props = withDefaults(
     defineProps<{
       editor?: Editor;
       disabled?: boolean;
       testId: string;
+      labels?: Partial<EditorToolbarLabels>;
     }>(),
     {
       editor: undefined,
       disabled: false,
+      labels: undefined,
     }
   );
+  const text = computed(() => mergeLabels(defaultEditorToolbarLabels, props.labels));
 
   const isLinkOpen = ref(false);
   const linkUrl = ref('');
@@ -91,7 +96,7 @@
               <Icon :icon="item.icon" />
             </Button>
           </template>
-          {{ item.label }}
+          {{ text[item.id] }}
         </Tooltip>
       </div>
 
@@ -100,7 +105,7 @@
 
     <!-- Link & Clear Formatting -->
     <div class="flex items-center gap-0.5">
-      <Popover v-model:open="isLinkOpen">
+      <PopoverRoot v-model:open="isLinkOpen">
         <PopoverTrigger as-child>
           <div>
             <Tooltip>
@@ -123,14 +128,14 @@
                   <Icon icon="hugeicons--link-01" />
                 </Button>
               </template>
-              Link
+              {{ text.link }}
             </Tooltip>
           </div>
         </PopoverTrigger>
 
         <PopoverContent class="w-80 p-3" align="start">
           <div class="space-y-3">
-            <div class="text-foreground text-xs font-semibold">Insert or Edit Link</div>
+            <div class="text-foreground text-xs font-semibold">{{ text.linkTitle }}</div>
             <Input
               v-model="linkUrl"
               placeholder="https://example.com"
@@ -148,7 +153,7 @@
                 class="h-7 px-2 text-xs"
                 @click="removeLink"
               >
-                Remove
+                {{ text.linkRemove }}
               </Button>
               <Button
                 type="button"
@@ -158,12 +163,12 @@
                 class="h-7 px-3 text-xs"
                 @click="applyLink"
               >
-                Apply
+                {{ text.linkApply }}
               </Button>
             </div>
           </div>
         </PopoverContent>
-      </Popover>
+      </PopoverRoot>
 
       <Tooltip>
         <template #trigger>
@@ -179,7 +184,7 @@
             <Icon icon="hugeicons--text-clear" />
           </Button>
         </template>
-        Clear Formatting
+        {{ text.clearFormatting }}
       </Tooltip>
     </div>
   </div>

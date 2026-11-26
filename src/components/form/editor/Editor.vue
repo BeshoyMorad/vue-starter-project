@@ -21,6 +21,7 @@
     description: undefined,
     class: undefined,
     containerClass: undefined,
+    toolbarLabels: undefined,
   });
 
   const emits = defineEmits<{
@@ -29,7 +30,7 @@
     (e: 'focus', event: Event): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits);
+  const { value: modelValue, bindings, error: fieldError } = useFieldModel(props, emits);
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
 </script>
@@ -46,10 +47,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField, errorMessage: fieldError }">
+    <template #default="shell">
       <BaseEditor
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :class="props.class"
         :disabled="disabled"
         :invalid="!!fieldError"
@@ -57,6 +58,7 @@
         :min-height="minHeight"
         :placeholder="placeholder"
         :readonly="readonly"
+        :toolbar-labels="toolbarLabels"
         :test-id="testId"
         @blur="(e: Event) => emits('blur', e)"
         @focus="(e: Event) => emits('focus', e)"

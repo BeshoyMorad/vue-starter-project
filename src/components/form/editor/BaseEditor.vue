@@ -24,6 +24,7 @@
     maxHeight: '480px',
     class: '',
     invalid: false,
+    toolbarLabels: undefined,
   });
 
   const emits = defineEmits<{
@@ -110,6 +111,7 @@
       v-if="editor && !readonly"
       :editor="editor"
       :disabled="disabled"
+      :labels="toolbarLabels"
       :test-id="testId"
     />
 

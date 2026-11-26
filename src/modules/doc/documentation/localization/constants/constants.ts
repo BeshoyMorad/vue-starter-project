@@ -73,9 +73,9 @@ export const LOCALIZATION_DOM = {
   validation: {
     title: 'Yup Validation',
     description:
-      'Yup error messages are translated through vue-i18n. setupYupLocale() maps built-in Yup keys to src/locales/{locale}/yup.json. Custom helpers in lib/yup/methods.ts call t() when validation runs, so a locale switch updates errors immediately.',
+      'Yup error messages are translated through vue-i18n. setupI18n() (through setupYupLocale) maps built-in Yup keys to src/locales/{locale}/yup.json. Custom helpers in lib/yup/methods.ts call t() when validation runs, so a locale switch updates errors immediately.',
     howToUse:
-      'Do not hardcode error strings on .required(), .email(), or .min(). Omit them so Yup uses yup.json, and set .label() so {path} is a readable field name. Recreate the schema with computed() if labels should follow the active locale. Use passwordSchema() and similar helpers for rules that already go through t().',
+      'Do not hardcode error strings on .required(), .email(), or .min(). Omit them so Yup uses yup.json, and set .label() so {path} is a readable field name. Recreate the schema with computed() if labels should follow the active locale. Use rules.password() and the other rules from @/lib/yup: their messages already go through t().',
   },
 
   queryCache: {
@@ -83,7 +83,7 @@ export const LOCALIZATION_DOM = {
     description:
       'The shared QueryClient prefixes the active locale onto every query hash. Each language keeps its own cached API response. Switching away and back reuses that cache instead of sending another backend request, while the entry is still within staleTime (1 minute).',
     howToUse:
-      'Keep using QUERY_KEYS as usual. Do not add locale to individual keys. Locale scoping is handled globally by queryKeyHashFn in src/lib/query-client.ts, so repeated language switches do not refetch the same locale.',
+      'Keep using queryKeys as usual. Do not add locale to individual keys. Locale scoping is handled globally by the key scope passed to createQueryClient in src/config/queryClient.ts, so repeated language switches do not refetch the same locale.',
   },
 } as const;
 
@@ -251,9 +251,8 @@ export const LOCALIZATION_YUP_CODE = {
   steps: [
     {
       header: 'Step 1 - Bootstrap',
-      code: `import { setupYupLocale } from '@/lib/yup';
-
-setupYupLocale();
+      code: `// src/main.ts: setupI18n() calls setupYupLocale(t) for you
+await setupI18n();
 
 // Maps Yup's built-in messages to vue-i18n.
 // Each message is resolved when validation
@@ -280,7 +279,7 @@ setupYupLocale();
       header: 'Step 3 - Schema',
       code: `import * as yup from 'yup';
 import { toTypedSchema } from '@vee-validate/yup';
-import { passwordSchema } from '@/lib/yup';
+import { rules } from '@/lib/yup';
 
 const validationSchema = computed(() =>
   toTypedSchema(
@@ -295,9 +294,9 @@ const validationSchema = computed(() =>
         .label(t('demo.validation.username'))
         .required()
         .min(3),
-      password: passwordSchema(
-        t('demo.validation.password'),
-      ),
+      password: rules.password({
+        label: t('demo.validation.password'),
+      }),
     }),
   ),
 );`,
@@ -328,29 +327,38 @@ const validationSchema = computed(() =>
 export const LOCALIZATION_QUERY_CACHE_CODE = {
   steps: [
     {
-      header: 'src/lib/query-client.ts',
-      code: `import i18n from '@/locales';
-import { QueryClient, hashKey } from '@tanstack/vue-query';
+      header: 'src/lib/queryClient.ts',
+      code: `import { QueryClient, hashKey } from '@tanstack/vue-query';
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60, // 1 minute
-      queryKeyHashFn: (queryKey) =>
-        \`\${hashKey([i18n.global.locale.value, ...queryKey])}\`,
+// Mixes keyScope() into every query key when it is hashed.
+export function createQueryClient({ keyScope }: { keyScope?: () => string | undefined } = {}) {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60, // 1 minute
+        queryKeyHashFn: (queryKey) => hashKey(keyScope ? [keyScope(), ...queryKey] : queryKey),
+      },
     },
-  },
-});`,
+  });
+}`,
+    },
+    {
+      header: 'src/config/queryClient.ts',
+      code: `import i18n from '@/locales';
+import { createQueryClient } from '@/lib/queryClient';
+
+// The app's shared client: the locale is part of every key.
+export const queryClient = createQueryClient({ keyScope: () => i18n.global.locale.value });`,
     },
     {
       header: 'Usage',
       code: `import { useQuery } from '@tanstack/vue-query';
-import { QUERY_KEYS } from '@/lib/query-keys';
+import { queryKeys } from '@/lib/queryKeys';
 
-// Locale is not part of QUERY_KEYS.
+// Locale is not part of queryKeys.
 // queryKeyHashFn caches this response per locale.
 return useQuery({
-  queryKey: QUERY_KEYS.users.list(),
+  queryKey: queryKeys.users.list.queryKey,
   queryFn: fetchUsers,
 });
 

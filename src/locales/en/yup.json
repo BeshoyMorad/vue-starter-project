@@ -52,18 +52,15 @@
     "notType": "{path} must match the expected type"
   },
   "methods": {
-    "number": "{field} must be a number",
-    "numberPlain": "Must be a number",
-    "required": "{field} is required",
-    "requiredPlain": "Required",
-    "positive": "{field} must be positive",
-    "positivePlain": "Must be positive",
-    "maxPercent": "{field} max is 100%",
-    "maxPercentPlain": "Max 100%",
-    "phone": "Please enter a valid phone number",
-    "passwordLabel": "Password",
-    "password": "Password must be at least 8 characters, include uppercase, lowercase, number and special character",
-    "mediaRequired": "Image is required",
-    "mediaInvalid": "Invalid media"
+    "phone": "{path} must be a valid phone number",
+    "password": "{path} must be at least {min} characters with an uppercase letter, a lowercase letter, a number and a symbol",
+    "passwordMatch": "{path} must match the password",
+    "otp": "{path} must be {length} digits",
+    "decimals": "{path} can have at most {decimals} decimal places",
+    "future": "{path} must be in the future",
+    "past": "{path} must be in the past",
+    "accepted": "{path} must be accepted",
+    "color": "{path} must be a color like #1A2B3C",
+    "media": "{path} is invalid"
   }
 }

@@ -6,7 +6,7 @@
   import * as yup from 'yup';
 
   import { Button, Field } from '@/components';
-  import { passwordSchema } from '@/lib/yup';
+  import { rules } from '@/lib/yup';
 
   const { t, locale } = useI18n();
 
@@ -19,7 +19,7 @@
       yup.object({
         email: yup.string().label(t('demo.validation.email')).required().email(),
         username: yup.string().label(t('demo.validation.username')).required().min(3),
-        password: passwordSchema(t('demo.validation.password')),
+        password: rules.password({ label: t('demo.validation.password') }),
       })
     )
   );

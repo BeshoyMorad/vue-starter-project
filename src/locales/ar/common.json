@@ -16,5 +16,28 @@
   "activeLanguage": "اللغة الحالية",
   "ltr": "من اليسار إلى اليمين",
   "rtl": "من اليمين إلى اليسار",
-  "direction": "اتجاه النص"
+  "direction": "اتجاه النص",
+  "noResultsTitle": "لا توجد نتائج",
+  "noSearchResults": "لا توجد بيانات تطابق بحثك الحالي.",
+  "noFilterResults": "لا توجد بيانات تطابق عوامل التصفية الحالية.",
+  "loadFailedTitle": "تعذر تحميل البيانات",
+  "loadFailedDescription": "حدث خطأ أثناء جلب البيانات. يرجى المحاولة مرة أخرى.",
+  "retry": "إعادة المحاولة",
+  "firstPage": "الصفحة الأولى",
+  "previousPage": "الصفحة السابقة",
+  "nextPage": "الصفحة التالية",
+  "lastPage": "الصفحة الأخيرة",
+  "pageNumber": "الصفحة {page}",
+  "stillOffline": "ما زلت غير متصل. يرجى التحقق من اتصالك.",
+  "unexpectedError": "حدث خطأ غير متوقع في أحد المكوّنات.",
+  "toast": {
+    "infoTitle": "معلومة",
+    "infoBody": "معلومات",
+    "successTitle": "نجاح",
+    "successBody": "تمت العملية بنجاح",
+    "warnTitle": "تحذير",
+    "warnBody": "تحذير",
+    "errorTitle": "خطأ",
+    "errorBody": "حدث خطأ"
+  }
 }

@@ -35,7 +35,7 @@
     "columns": "Defines the columns displayed in the table.",
     "value": "The data rows displayed in the table.",
     "loading": "Displays a loading state while the table data is being loaded.",
-    "meta": "Provides pagination metadata for standard or cursor-based pagination.",
+    "pagination": "Pagination from useDataTable, or from resolvePagination for static rows. Numbered pages when the number of pages is known, otherwise previous and next.",
     "limitOptions": "Defines the available options for the number of rows displayed per page.",
     "clickable": "Makes table rows clickable and enables the rowClick event.",
     "isFilteredEmpty": "Displays the filtered empty state when filtering returns no results.",

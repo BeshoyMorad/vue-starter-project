@@ -25,39 +25,51 @@ const FLOW_CODE = `User submits
 
 const SHARED_RULES_ITEMS = [
   {
-    name: 'phoneSchema(fieldName, message?)',
+    name: 'Options (every rule)',
     description:
-      'Optional string, valid international phone (libphonenumber). Add .required() to make it mandatory.',
+      '{ required?: boolean (default true), label?: string, message?: string }. required: false lets the field be empty and checks it only when filled. label names the field in every message. message replaces the text of the rule own check.',
+  },
+  { name: 'rules.text({ min, max })', description: 'Trimmed text with optional length limits.' },
+  { name: 'rules.email() / rules.url()', description: 'Email address / absolute http(s) url.' },
+  { name: 'rules.phone()', description: 'Valid international number, as Field.Phone gives it.' },
+  {
+    name: 'rules.password({ min }) / rules.confirmPassword({ field })',
+    description: 'Strong password (min 8, upper, lower, digit, symbol) / equals another field.',
+  },
+  { name: 'rules.otp({ length })', description: 'A code of length digits (default 6).' },
+  {
+    name: 'rules.number({ min, max, integer }) / positiveNumber() / percentage() / price({ decimals })',
+    description: 'Numbers: any range, zero or more, 0 to 100, money with at most 2 decimals.',
   },
   {
-    name: 'passwordSchema(fieldName?)',
-    description: 'Required, min 8, upper, lower, digit and special character.',
+    name: 'rules.date({ min, max, future, past })',
+    description: 'A date in a range or relative to now.',
   },
+  { name: 'rules.accepted()', description: 'A checkbox that must be ticked (terms, consent).' },
   {
-    name: 'positiveNumberSchema(fieldName?)',
-    description: 'Required number >= 0 with typed error messages.',
+    name: 'rules.oneOf(values) / rules.list({ min, max })',
+    description: 'Select / radio value; checkbox group, tags, multi-select.',
   },
-  { name: 'percentageSchema(fieldName?)', description: 'Required number 0 to 100.' },
+  { name: 'rules.color()', description: 'A hex color, as Field.Color gives it.' },
   {
-    name: 'requiredMediaSchema(message?)',
+    name: 'rules.media()',
     description:
-      'For Field.ImageUpload: passes when there is a new file, a mediaId, or an existing url that was not removed.',
+      'Field.ImageUpload / Field.FileUpload: passes when there is a new file, a mediaId, or an existing url that was not removed. { required: false } allows none.',
   },
-  { name: 'optionalMediaSchema(message?)', description: 'Nullable and optional media field.' },
 ] as const;
 
 const SCHEMA_CODE = `// src/modules/assets/schemas/custom-token.schema.ts
 import * as yup from 'yup';
-import { optionalMediaSchema, phoneSchema } from '@/lib/yup';   // shared rules
+import { rules } from '@/lib/yup';   // shared rules
 
 export const customTokenSchema = yup.object({
-  logo: optionalMediaSchema(),
+  logo: rules.media({ required: false }),
   networkId: yup.number().typeError('Network is required').required().label('Network'),
   contractAddress: yup.string().trim().required().label('Contract address'),
   name: yup.string().trim().required().label('Token name'),
   symbol: yup.string().trim().required().max(10).label('Token symbol'),
   decimals: yup.number().integer().min(0).max(18).required().label('Token decimal'),
-  supportPhone: phoneSchema('supportPhone'),
+  supportPhone: rules.phone({ required: false, label: 'Support phone' }),
 });
 
 // the ONLY form type: never hand-write a second copy

@@ -16,5 +16,28 @@
   "activeLanguage": "Current Language",
   "ltr": "Left-to-Right",
   "rtl": "Right-to-Left",
-  "direction": "Direction"
+  "direction": "Direction",
+  "noResultsTitle": "No Results Found",
+  "noSearchResults": "No data matches your current search.",
+  "noFilterResults": "No data matches your current filters.",
+  "loadFailedTitle": "Failed to load data",
+  "loadFailedDescription": "An error occurred while fetching the data. Please try again.",
+  "retry": "Retry",
+  "firstPage": "First Page",
+  "previousPage": "Previous Page",
+  "nextPage": "Next Page",
+  "lastPage": "Last Page",
+  "pageNumber": "Page {page}",
+  "stillOffline": "You are still offline. Please check your connection.",
+  "unexpectedError": "An unexpected component error occurred.",
+  "toast": {
+    "infoTitle": "Info",
+    "infoBody": "Information",
+    "successTitle": "Success",
+    "successBody": "Success",
+    "warnTitle": "Warning",
+    "warnBody": "Warning",
+    "errorTitle": "Error",
+    "errorBody": "An error occurred"
+  }
 }

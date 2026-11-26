@@ -1,3 +1,4 @@
+import { createYupTranslator, defaultYupMessages } from './messages';
 export interface YupMessageParams {
   path?: string;
   label?: string;
@@ -25,4 +26,22 @@ export function yupParamText(value: unknown): string {
   if (value instanceof RegExp) return value.toString();
   if (value == null) return '';
   return String(value);
+}
+
+/** Looks a message up by key. This is the only thing the yup helpers need from an i18n library. */
+export type YupTranslate = (key: string, values?: Record<string, unknown>) => string;
+
+let translate: YupTranslate | null = null;
+let english: YupTranslate | null = null;
+
+/** Registers the translator for the yup messages and helpers. Called by `setupYupLocale`. */
+export function setYupTranslator(next: YupTranslate): void {
+  translate = next;
+}
+
+/** Looks a message up. Before `setupYupLocale` runs, the helpers still answer in English. */
+export function yupT(key: string, values?: Record<string, unknown>): string {
+  if (translate) return translate(key, values);
+  english ??= createYupTranslator(defaultYupMessages);
+  return english(key, values);
 }

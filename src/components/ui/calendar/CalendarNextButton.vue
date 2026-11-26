@@ -27,7 +27,7 @@
     v-bind="forwardedProps"
   >
     <slot>
-      <Icon icon="hugeicons--arrow-right-01" />
+      <Icon icon="hugeicons--arrow-right-01" class="rtl:rotate-180" />
     </slot>
   </CalendarNext>
 </template>

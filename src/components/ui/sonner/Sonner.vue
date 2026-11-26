@@ -1,9 +1,16 @@
 <script setup lang="ts">
   import 'vue-sonner/style.css';
   import { Icon } from '@/components';
-  import { Toaster } from 'vue-sonner';
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { Toaster, type ToasterProps } from 'vue-sonner';
+  import { TEST_IDS } from '@/lib/testIds';
 
+  // Where toasts appear and how long they stay when a message gives no duration of its own.
+  const { position = 'top-right', duration = 5000 } = defineProps<{
+    position?: ToasterProps['position'];
+    duration?: number;
+  }>();
+
+  // The colors of each variant. Edit them here, or point them at your own tokens.
   const TOAST_COLORS = {
     '--success-bg': 'linear-gradient(135deg, #15803d, #112c2c)',
     '--success-text': '#ffffff',
@@ -24,7 +31,7 @@
 </script>
 
 <template>
-  <Toaster position="top-right" :duration="5000" close-button rich-colors :style="TOAST_COLORS">
+  <Toaster :position="position" :duration="duration" close-button rich-colors :style="TOAST_COLORS">
     <template #close-icon>
       <Icon icon="hugeicons--cancel-01" :test-id="TEST_IDS.toast.close" class="size-4" />
     </template>

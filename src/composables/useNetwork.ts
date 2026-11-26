@@ -1,91 +1,43 @@
-import { ref, onMounted, onUnmounted } from 'vue';
-import router from '@/router';
-import { paths } from '@/router/paths';
-import { warn } from '@/utils/toast';
-
-const OFFLINE_REDIRECT_KEY = 'offline_redirect_url';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 export const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
-const hasSessionStorage = typeof sessionStorage !== 'undefined';
+export interface UseNetworkOptions {
+  /** Called when the browser goes offline, and once on mount if it already is. */
+  onOffline?: () => void;
+  /** Called when the browser comes back online. */
+  onOnline?: () => void;
+}
 
-const getRedirectPath = (): string | null => {
-  const route = router.currentRoute.value;
-  const queryRedirect = route.query.redirect as string;
-  if (queryRedirect) return queryRedirect;
+/**
+ * Connection state and nothing else. What to do when the connection drops (show a page, a
+ * banner, a toast) is up to the app: pass `onOffline` and `onOnline`. The starter's no-internet
+ * page flow is in `@/router/offline`.
+ */
+export const useNetwork = (options: UseNetworkOptions = {}) => {
+  const goOffline = () => {
+    isOnline.value = false;
+    options.onOffline?.();
+  };
 
-  return hasSessionStorage ? sessionStorage.getItem(OFFLINE_REDIRECT_KEY) : null;
-};
+  const goOnline = () => {
+    isOnline.value = true;
+    options.onOnline?.();
+  };
 
-const saveRedirectPath = (path: string) => {
-  if (
-    hasSessionStorage &&
-    path &&
-    !path.includes('/no-internet') &&
-    !path.includes('/access-denied') &&
-    !path.includes('/internal-server-error')
-  ) {
-    sessionStorage.setItem(OFFLINE_REDIRECT_KEY, path);
-  }
-};
-
-const clearRedirectPath = () => {
-  if (hasSessionStorage) sessionStorage.removeItem(OFFLINE_REDIRECT_KEY);
-};
-
-export const handleOffline = (redirectPath?: string | Event) => {
-  isOnline.value = false;
-  const currentRoute = router.currentRoute.value;
-  if (currentRoute.name !== paths.errors.noInternet) {
-    const targetPath = typeof redirectPath === 'string' ? redirectPath : currentRoute.fullPath;
-    saveRedirectPath(targetPath);
-    router.push({
-      name: paths.errors.noInternet,
-      query: { redirect: targetPath },
-    });
-  }
-};
-
-export const handleOnline = () => {
-  isOnline.value = true;
-  const currentRoute = router.currentRoute.value;
-  if (currentRoute.name === paths.errors.noInternet) {
-    const redirect = getRedirectPath();
-    router.push(redirect || { name: paths.dashboard.root });
-    clearRedirectPath();
-  }
-};
-
-export const tryAgain = () => {
-  if (navigator.onLine) {
-    handleOnline();
-  } else {
-    warn('You are still offline. Please check your connection.');
-  }
-};
-
-export const useNetwork = () => {
   const initListeners = () => {
     onMounted(() => {
-      window.addEventListener('offline', handleOffline);
-      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', goOffline);
+      window.addEventListener('online', goOnline);
 
-      if (!navigator.onLine) {
-        handleOffline();
-      }
+      if (!navigator.onLine) goOffline();
     });
 
     onUnmounted(() => {
-      window.removeEventListener('offline', handleOffline);
-      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
     });
   };
 
-  return {
-    isOnline,
-    handleOffline,
-    handleOnline,
-    tryAgain,
-    initListeners,
-  };
+  return { isOnline, initListeners };
 };

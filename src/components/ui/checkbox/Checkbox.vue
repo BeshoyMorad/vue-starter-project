@@ -79,7 +79,12 @@
       class="grid place-content-center text-current transition-none"
     >
       <slot v-bind="slotProps">
-        <Icon test-id="checked-icon" icon="custom--check" :size="iconSize" class="text-text-base" />
+        <Icon
+          test-id="checked-icon"
+          icon="hugeicons--tick-02"
+          :size="iconSize"
+          class="text-text-base"
+        />
       </slot>
     </CheckboxIndicator>
   </CheckboxRoot>

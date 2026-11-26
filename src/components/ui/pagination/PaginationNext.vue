@@ -28,11 +28,11 @@
 <template>
   <PaginationNext
     data-slot="pagination-next"
-    :class="cn(buttonVariants({ variant: 'ghost', size }), 'gap-1 px-2.5 sm:pr-2.5', props.class)"
+    :class="cn(buttonVariants({ variant: 'ghost', size }), 'gap-1 px-2.5 sm:pe-2.5', props.class)"
     v-bind="forwarded"
   >
     <slot>
-      <Icon icon="hugeicons--arrow-right-01" />
+      <Icon icon="hugeicons--arrow-right-01" class="rtl:rotate-180" />
     </slot>
   </PaginationNext>
 </template>

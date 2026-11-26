@@ -36,7 +36,7 @@
     v-bind="forwardedProps"
     :class="
       cn(
-        'relative flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-sm transition-colors duration-500 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[inset]:pl-8',
+        'relative flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-sm transition-colors duration-500 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[inset]:ps-8',
         props.class
       )
     "

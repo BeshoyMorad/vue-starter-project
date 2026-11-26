@@ -4,7 +4,7 @@
   import { useInfiniteScroll } from '@vueuse/core';
   import { Icon } from '@/components';
   import { cn } from '@/utils';
-  import { useVirtualScroll } from '@/composables';
+  import { useVirtualScroll } from '@/composables/useVirtualScroll';
 
   interface Props {
     hasMore: boolean;

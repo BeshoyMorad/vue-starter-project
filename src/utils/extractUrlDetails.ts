@@ -1,4 +1,4 @@
-import { formatDate } from './formatter';
+import { formatDate } from './format';
 
 export interface UrlDetails {
   url: string;

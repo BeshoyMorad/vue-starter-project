@@ -8,11 +8,11 @@
     TOptionValue extends keyof Option | ((data: Option) => Value)
   "
 >
-  /* eslint-disable max-lines */
-  import { computed, watch, type HtmlHTMLAttributes } from 'vue';
+  import { computed, type HtmlHTMLAttributes } from 'vue';
   import { useForwardProps, type AcceptableValue, type ComboboxRootProps } from 'reka-ui';
   import { Icon } from '@/components';
   import { cn } from '@/utils';
+  import { fillLabel } from '@/lib/labels';
   import { reactiveOmit } from '@vueuse/core';
   import ComboboxAnchor from './ComboboxAnchor.vue';
   import ComboboxCancel from './ComboboxCancel.vue';
@@ -25,6 +25,8 @@
   import ComboboxRoot from './ComboboxRoot.vue';
   import ComboboxTrigger from './ComboboxTrigger.vue';
   import ComboboxViewport from './ComboboxViewport.vue';
+  import { iconSizesMap, rootBaseClass, sizeClasses } from './comboboxStyles';
+  import { useComboboxSelection } from './useComboboxSelection';
 
   interface Props extends ComboboxRootProps {
     testId: string;
@@ -41,6 +43,9 @@
     searchable?: boolean;
     class?: HtmlHTMLAttributes['class'];
     emptyMessage?: string;
+    clearLabel?: string;
+    /** `{label}` is the selected item's label. */
+    removeLabel?: string;
     maxSelectedLabels?: number;
     selectedItemsLabel?: string;
     loading?: boolean;
@@ -52,6 +57,8 @@
     searchPlaceholder: 'Search..',
     class: '',
     emptyMessage: 'No results found',
+    clearLabel: 'Clear selection',
+    removeLabel: 'Remove {label}',
     maxSelectedLabels: 4,
     selectedItemsLabel: '{0} items selected',
     showClear: true,
@@ -78,6 +85,8 @@
     'class',
     'testId',
     'emptyMessage',
+    'clearLabel',
+    'removeLabel',
     'maxSelectedLabels',
     'selectedItemsLabel'
   );
@@ -86,67 +95,8 @@
   const modelValue = defineModel<IsMultiple extends true ? Value[] : Value>();
   const search = defineModel<string>('search', { default: '' });
 
-  const iconSizesMap = { small: 'md', default: 'default', large: 'xl' } as const;
-  const sizeClasses = {
-    small: 'h-10 text-xs px-2 py-2',
-    default: 'h-10 text-sm px-2 py-2',
-    large: 'h-12 text-lg px-4 py-3.5',
-  } as const;
-
-  const getOptionValue = (option: Option): unknown =>
-    typeof props.optionValue === 'function'
-      ? props.optionValue(option)
-      : option[(props.optionValue ?? 'id') as keyof Option];
-
-  const getOptionLabel = (option: Option): string =>
-    option[props.optionLabel as keyof Option] == null
-      ? ''
-      : String(option[props.optionLabel as keyof Option]);
-
-  const selectedCache = new Map<unknown, Option>();
-
-  const displayValue = (val: unknown): string => {
-    if (!val) return '';
-    const match = props.options?.find((o) => getOptionValue(o) === val);
-    if (match) selectedCache.set(val, match);
-    const option = match || selectedCache.get(val);
-    return option ? getOptionLabel(option) : String(val);
-  };
-
-  const selectedLabel = computed(() => displayValue(modelValue.value));
-
-  const selectedOption = computed(() => {
-    if (props.multiple) return undefined;
-    const val = modelValue.value;
-    if (!val) return undefined;
-    const match = props.options?.find((o) => getOptionValue(o) === val);
-    if (match) selectedCache.set(val, match);
-    return match || selectedCache.get(val);
-  });
-
-  watch(
-    selectedOption,
-    (newVal) => {
-      emits('selected', newVal);
-    },
-    { immediate: true }
-  );
-
-  interface SelectedChip {
-    value: unknown;
-    label: string;
-    data: unknown;
-  }
-
-  const selectedChips = computed<SelectedChip[]>(() => {
-    if (!props.multiple || !Array.isArray(modelValue.value)) return [];
-    return modelValue.value.map((val) => {
-      const match = props.options?.find((o) => getOptionValue(o) === val);
-      if (match) selectedCache.set(val, match);
-      const option = match || selectedCache.get(val);
-      return { value: val, label: option ? getOptionLabel(option) : String(val), data: option };
-    });
-  });
+  const { getOptionValue, getOptionLabel, selectedLabel, selectedOption, selectedChips, hasValue } =
+    useComboboxSelection<Option>(props, modelValue, (option) => emits('selected', option));
 
   const showSelectedItemsLabel = computed(
     () => props.multiple && selectedChips.value.length > props.maxSelectedLabels
@@ -166,16 +116,11 @@
     }
   };
 
-  const hasValue = computed(() =>
-    props.multiple
-      ? Array.isArray(modelValue.value) && modelValue.value.length > 0
-      : Boolean(modelValue.value)
-  );
   const isLocked = computed(() => props.disabled || props.readonly);
 
   const rootClass = computed(() =>
     cn(
-      'group flex w-full min-w-0 items-center cursor-pointer relative select-none rounded-md border-[1.5px] border-border-disabled hover:border-border-primary font-medium focus-within:outline-2 focus-within:outline-border-primary aria-invalid:border-border-danger aria-invalid:hover:border-border-danger disabled:bg-bg-disabled disabled:text-text-disabled disabled:pointer-events-none transition-colors duration-200',
+      rootBaseClass,
       (props.readonly || props.disabled) &&
         'pointer-events-none cursor-default bg-bg-disabled text-text-disabled',
       props.class
@@ -209,7 +154,7 @@
       <ComboboxTrigger :class="triggerClass" :disabled="isLocked">
         <span
           v-if="isEmpty"
-          class="text-text-disabled block min-w-0 flex-1 grow truncate text-left font-medium"
+          class="text-text-disabled block min-w-0 flex-1 grow truncate text-start font-medium"
           data-empty="true"
         >
           {{ placeholder }}
@@ -217,7 +162,7 @@
 
         <span
           v-else-if="multiple && showSelectedItemsLabel"
-          class="text-text-default block min-w-0 flex-1 grow truncate text-left text-sm font-medium"
+          class="text-text-default block min-w-0 flex-1 grow truncate text-start text-sm font-medium"
         >
           {{ selectedItemsLabelText }}
         </span>
@@ -237,7 +182,7 @@
                 v-if="!isLocked"
                 type="button"
                 class="text-text-default hover:text-text-default inline-flex shrink-0 items-center justify-center rounded-sm"
-                :aria-label="`Remove ${chip.label}`"
+                :aria-label="fillLabel(removeLabel, { label: chip.label })"
                 @click.stop="removeChip(chip.value)"
               >
                 <Icon test-id="combobox-chip-remove-icon" icon="hugeicons--cancel-circle" />
@@ -246,7 +191,7 @@
           </slot>
         </span>
 
-        <span v-else class="block min-w-0 flex-1 grow truncate text-left font-medium">
+        <span v-else class="block min-w-0 flex-1 grow truncate text-start font-medium">
           <slot
             name="value"
             :value="modelValue"
@@ -267,7 +212,7 @@
           :size="iconSizesMap[props.size ?? 'default']"
         />
 
-        <ComboboxCancel v-if="showClear && hasValue && !readonly" aria-label="Clear selection">
+        <ComboboxCancel v-if="showClear && hasValue && !readonly" :aria-label="clearLabel">
           <Icon
             test-id="combobox-clear-icon"
             icon="hugeicons--cancel-01"
@@ -296,7 +241,7 @@
               :display-value="() => ''"
               :placeholder="props.searchPlaceholder"
             />
-            <span class="pointer-events-none absolute top-1/2 right-3 z-1 -mt-2 leading-none">
+            <span class="pointer-events-none absolute end-3 top-1/2 z-1 -mt-2 leading-none">
               <Icon
                 test-id="combobox-filter-icon"
                 icon="hugeicons--search-02"

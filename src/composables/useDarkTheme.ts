@@ -6,6 +6,9 @@ import { THEME_STORAGE_KEY, type Theme } from '@/constants/theme';
 const themeChoice = useStorage<Theme | null>(THEME_STORAGE_KEY, null);
 
 watchEffect(() => {
+  // No document while rendering on a server; the browser applies the choice when it loads.
+  if (typeof document === 'undefined') return;
+
   if (themeChoice.value) {
     document.documentElement.setAttribute('data-theme', themeChoice.value);
   } else {

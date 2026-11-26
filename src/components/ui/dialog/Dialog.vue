@@ -24,6 +24,7 @@
     bodyClass?: HTMLAttributes['class'];
     dismissable?: boolean;
     closeOnEscape?: boolean;
+    closeLabel?: string;
   };
 
   const props = withDefaults(defineProps<Props>(), {
@@ -35,6 +36,7 @@
     bodyClass: undefined,
     dismissable: true,
     closeOnEscape: true,
+    closeLabel: 'Close',
   });
   const emits = defineEmits<DialogRootEmits>();
 
@@ -47,7 +49,8 @@
     'contentClass',
     'bodyClass',
     'dismissable',
-    'closeOnEscape'
+    'closeOnEscape',
+    'closeLabel'
   );
 
   const forwarded = useForwardPropsEmits(delegatedRootProps, emits);
@@ -75,7 +78,12 @@
         </slot>
 
         <DialogClose v-if="!props.hideCloseIcon" as-child>
-          <Button test-id="dialog-close-button" variant="ghost" size="icon" aria-label="Close">
+          <Button
+            test-id="dialog-close-button"
+            variant="ghost"
+            size="icon"
+            :aria-label="props.closeLabel"
+          >
             <Icon icon="hugeicons--cancel-01" />
           </Button>
         </DialogClose>

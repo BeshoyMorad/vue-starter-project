@@ -1,3 +1,4 @@
+import type { ApiResponse } from '@/types/api';
 import type { LoginRequest, LoginResponse } from '@/modules/auth/types';
 import { api } from '@/lib/api/client';
 import { apiRoute } from '@/lib/api/endpoints';

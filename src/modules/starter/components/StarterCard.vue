@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { StarterProfile } from '@/modules/starter/types';
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { TEST_IDS } from '@/lib/testIds';
   import { computed } from 'vue';
 
   const props = defineProps<{

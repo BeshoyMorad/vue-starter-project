@@ -30,9 +30,8 @@
 }
 
 @plugin '@iconify/tailwind4' {
-  prefixes: 'hugeicons', 'custom';
+  prefixes: 'hugeicons';
   scale: 1.5;
-  icon-sets: from-folder('custom', './src/assets/icons');
 }
 
 @theme inline {

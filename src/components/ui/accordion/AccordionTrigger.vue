@@ -20,7 +20,7 @@
       v-bind="delegatedProps"
       :class="
         cn(
-          'focus-visible:border-border-ring focus-visible:ring-border-ring-/50 flex flex-1 cursor-pointer items-center justify-between gap-3 rounded-xl p-6 text-left text-xl font-semibold transition-all outline-none hover:underline focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180',
+          'focus-visible:border-border-ring focus-visible:ring-border-ring-/50 flex flex-1 cursor-pointer items-center justify-between gap-3 rounded-xl p-6 text-start text-xl font-semibold transition-all outline-none hover:underline focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180',
           props.class
         )
       "

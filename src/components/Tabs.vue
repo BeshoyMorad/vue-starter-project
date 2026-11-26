@@ -1,12 +1,10 @@
 <script setup lang="ts">
-  import { usePermissionStore } from '@/stores/permissions';
   import { computed } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
 
   interface Tab {
     name: string;
     routeName: string;
-    permission?: CanPermission<Models>;
   }
 
   interface Props {
@@ -26,7 +24,6 @@
 
   const router = useRouter();
   const route = useRoute();
-  const { can } = usePermissionStore();
 
   const activeTab = computed(() => {
     if (props.mode === 'route') {
@@ -51,7 +48,7 @@
 <template>
   <div class="text-txt-default bg-background-surface-3 mb-4 flex w-fit rounded-lg text-sm">
     <button
-      v-for="tab in tabs.filter((tab) => (tab.permission ? can(tab.permission) : true))"
+      v-for="tab in tabs"
       :key="tab.routeName"
       :data-test-id="getTestId(tab)"
       class="min-w-40 cursor-pointer rounded-lg px-6 py-3 whitespace-nowrap transition-colors duration-200"

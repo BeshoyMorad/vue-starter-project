@@ -16,10 +16,13 @@
     inheritAttrs: false,
   });
 
-  const props = defineProps<DialogContentProps & { class?: HTMLAttributes['class'] }>();
+  const props = withDefaults(
+    defineProps<DialogContentProps & { class?: HTMLAttributes['class']; closeLabel?: string }>(),
+    { class: undefined, closeLabel: 'Close' }
+  );
   const emits = defineEmits<DialogContentEmits>();
 
-  const delegatedProps = reactiveOmit(props, 'class');
+  const delegatedProps = reactiveOmit(props, 'class', 'closeLabel');
 
   const forwarded = useForwardPropsEmits(delegatedProps, emits);
 </script>
@@ -53,10 +56,10 @@
         <slot />
 
         <DialogClose
-          class="hover:bg-secondary absolute top-4 right-4 rounded-md p-0.5 transition-colors"
+          class="hover:bg-secondary absolute end-4 top-4 rounded-md p-0.5 transition-colors"
         >
           <Icon icon="hugeicons--cancel-01#" />
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ closeLabel }}</span>
         </DialogClose>
       </DialogContent>
     </DialogOverlay>

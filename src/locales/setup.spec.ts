@@ -5,6 +5,8 @@ import { toast } from 'vue-sonner';
 import * as yup from 'yup';
 import { formatList, resetFormatDefaults } from '@/utils/format';
 import { notify } from '@/utils/toast';
+import { defaultYupMessages } from '@/lib/yup';
+import enYup from './en/yup.json';
 import i18n, { setupI18n } from './index';
 
 vi.mock('vue-sonner', () => ({
@@ -47,5 +49,11 @@ describe('setupI18n', () => {
     expect(lastToastTitle()).toBe('نجاح');
     expect(formatList(['أ', 'ب'])).toBe('أ وب');
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+  });
+});
+
+describe('locales/en/yup.json', () => {
+  it('is the same text as the English defaults of lib/yup', () => {
+    expect(enYup).toEqual(defaultYupMessages);
   });
 });

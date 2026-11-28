@@ -1,0 +1,7 @@
+---
+description: Kit permissions. Mirrors .claude/rules/kit/permissions.md
+globs: **/*.vue, **/*.ts
+alwaysApply: false
+---
+
+Read and follow [permissions.md](mdc:.claude/rules/kit/permissions.md). It is the single source for this rule; do not copy it here.

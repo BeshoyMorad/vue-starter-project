@@ -1,5 +1,5 @@
 ---
-description: Forms and validation. Mirrors .claude/rules/forms-and-validation.md
+description: Forms and validation in this app. Mirrors .claude/rules/forms-and-validation.md
 globs: **/schemas/**/*.ts, **/*.vue, src/components/form/**
 alwaysApply: false
 ---

@@ -1,5 +1,5 @@
 ---
-description: Images and files. Mirrors .claude/rules/uploads.md
+description: Uploads in this app. Mirrors .claude/rules/uploads.md
 globs: **/*.vue, src/composables/**, src/components/form/**, **/schemas/**/*.ts
 alwaysApply: false
 ---

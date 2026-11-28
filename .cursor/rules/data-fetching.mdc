@@ -1,5 +1,5 @@
 ---
-description: Data fetching (TanStack Query). Mirrors .claude/rules/data-fetching.md
+description: Data fetching in this app (TanStack Query). Mirrors .claude/rules/data-fetching.md
 globs: **/services/**/*.ts, **/composables/**/*.ts, **/api/**/*.ts, **/*.vue, src/lib/queryKeys.ts, src/modules/*/*.keys.ts
 alwaysApply: false
 ---

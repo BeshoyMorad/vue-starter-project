@@ -47,9 +47,8 @@ Before creating any component, composable, or util, search for an existing one (
 
 ## Path-scoped rules
 
-Detailed rules live in `.claude/rules/`. Claude Code and Cursor (through the stubs in `.cursor/rules/`) load them by path automatically. Every other tool: before you edit files matching a glob below, read that rule file.
+Detailed rules live in `.claude/rules/`: `kit/` holds the rules about the shared kit pieces (the same text ships to projects that install them with `@masarat-tech/kit`), the others are about this app. Claude Code and Cursor (through the stubs in `.cursor/rules/`) load them by path automatically. Every other tool: before you edit files matching a glob below, read that rule file.
 
-- `.claude/rules/accessibility-and-ux.md`: `**/*.vue`, `src/css/**`
 - `.claude/rules/api-contract.md`: `src/types/**`, `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/*.vue`, `tests/**`
 - `.claude/rules/data-fetching.md`: `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/api/**/*.ts`, `**/*.vue`, `src/lib/queryKeys.ts`, `src/modules/*/*.keys.ts`
 - `.claude/rules/forms-and-validation.md`: `**/schemas/**/*.ts`, `**/*.vue`, `src/components/form/**`
@@ -61,11 +60,21 @@ Detailed rules live in `.claude/rules/`. Claude Code and Cursor (through the stu
 - `.claude/rules/routing.md`: `src/router/**`, `src/modules/**/*.routes.ts`, `src/modules/**/*.paths.ts`
 - `.claude/rules/security.md`: `**/*.vue`, `**/*.ts`
 - `.claude/rules/state-management.md`: `src/stores/**`, `**/stores/**`, `src/composables/**`
-- `.claude/rules/styling.md`: `src/css/**`, `**/*.vue`
 - `.claude/rules/testing.md`: `**/*.spec.ts`, `**/tests/**`, `**/vitest.config.ts`
-- `.claude/rules/typescript.md`: `**/*.ts`, `**/*.vue`
 - `.claude/rules/uploads.md`: `**/*.vue`, `src/composables/**`, `src/components/form/**`, `**/schemas/**/*.ts`
 - `.claude/rules/vue-ui.md`: `**/*.vue`
+- `.claude/rules/kit/accessibility-and-ux.md`: `**/*.vue`, `src/css/**`
+- `.claude/rules/kit/api.md`: `**/*.ts`, `**/*.vue`
+- `.claude/rules/kit/components.md`: `**/*.vue`
+- `.claude/rules/kit/formatting.md`: `**/*.vue`, `**/*.ts`
+- `.claude/rules/kit/forms.md`: `**/*.vue`, `**/schemas/**/*.ts`, `src/components/form/**`
+- `.claude/rules/kit/overview.md`: always relevant
+- `.claude/rules/kit/permissions.md`: `**/*.vue`, `**/*.ts`
+- `.claude/rules/kit/security.md`: `**/*.vue`, `**/*.ts`
+- `.claude/rules/kit/styling.md`: `src/css/**`, `**/*.vue`
+- `.claude/rules/kit/tables.md`: `**/*.vue`, `**/composables/**/*.ts`, `**/api/**/*.ts`
+- `.claude/rules/kit/typescript.md`: `**/*.ts`, `**/*.vue`
+- `.claude/rules/kit/uploads.md`: `**/*.vue`, `src/composables/**`, `src/components/form/**`, `**/schemas/**/*.ts`
 
 ## Automated checks
 

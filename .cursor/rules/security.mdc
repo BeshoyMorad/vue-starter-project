@@ -1,5 +1,5 @@
 ---
-description: Security. Mirrors .claude/rules/security.md
+description: Security in this app. Mirrors .claude/rules/security.md
 globs: **/*.vue, **/*.ts
 alwaysApply: false
 ---

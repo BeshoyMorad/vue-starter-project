@@ -1,0 +1,7 @@
+---
+description: Kit tables and lists. Mirrors .claude/rules/kit/tables.md
+globs: **/*.vue, **/composables/**/*.ts, **/api/**/*.ts
+alwaysApply: false
+---
+
+Read and follow [tables.md](mdc:.claude/rules/kit/tables.md). It is the single source for this rule; do not copy it here.

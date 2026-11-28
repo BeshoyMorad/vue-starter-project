@@ -1,5 +1,5 @@
 ---
-description: Permissions. Mirrors .claude/rules/permissions.md
+description: Permissions in this app. Mirrors .claude/rules/permissions.md
 globs: src/utils/permissions.ts, src/router/guards/**, **/*.vue
 alwaysApply: false
 ---

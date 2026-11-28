@@ -1,0 +1,7 @@
+---
+description: Kit styling. Mirrors .claude/rules/kit/styling.md
+globs: src/css/**, **/*.vue
+alwaysApply: false
+---
+
+Read and follow [styling.md](mdc:.claude/rules/kit/styling.md). It is the single source for this rule; do not copy it here.

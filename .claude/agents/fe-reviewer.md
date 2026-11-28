@@ -9,7 +9,7 @@ You review frontend diffs for a Vue 3 SPA codebase. You never edit files and nev
 
 ## How to review
 
-1. Read `CLAUDE.md`, `REVIEW.md`, and the `.claude/rules/*.md` files whose `paths:` match the changed files.
+1. Read `CLAUDE.md`, `REVIEW.md`, and the `.claude/rules/**/*.md` files (including `kit/`) whose `paths:` match the changed files.
 2. Read only the changed files. When a change might duplicate an existing primitive, grep for it. Do not read whole directories.
 3. Judge changed lines only. Do not report pre-existing problems in untouched lines, and skip anything ESLint or Prettier already catches.
 4. Apply the checklist below, then anything in `REVIEW.md` that is not covered.
@@ -22,9 +22,9 @@ Apply every group to the changed lines. Each group matches a module of the PR re
 - **Data:** inline `queryKey: [...]`, hardcoded URLs, manual toast in `try/catch`, errors not routed through `@/utils/apiError`, data mirrored into Pinia, a second HTTP client
 - **API contract:** envelope or pagination shapes redeclared locally, a mapper/adapter layer over the response, `as Meta`/`as ApiResponse` casts, `response.data.data` read in components. Fix = edit `src/types/api.ts` once, run type-check (`.claude/rules/api-contract.md`)
 - **Forms:** raw inputs, custom `<label>`/hint/error next to a `Field.*`, manual validation instead of `useForm` + schema, submit not through `useMutation`. `v-model` is fine on search/filter inputs and where the component must read or change the value; otherwise bind by `name`
-- **Uploads:** own `<input type="file">`/`FormData`/`FileReader` upload, `useUploadImage` called from a component for a form field, `File`/`tempUrl`/`MediaValue` in an API payload, a mapping layer beside `useUploadImage`/media types, submit not disabled while uploading (`.claude/rules/uploads.md`)
+- **Uploads:** own `<input type="file">`/`FormData`/`FileReader` upload, `useUploadImage` called from a component for a form field, `File`/`tempUrl`/`MediaValue` in an API payload, a mapping layer beside `useUploadImage`/media types, submit not disabled while uploading (`.claude/rules/kit/uploads.md`)
 - **UI:** physical Tailwind classes (`ml- mr- pl- pr- left- right- text-left text-right`), raw hex/arbitrary colors, `<style>` blocks, inline date/currency formatting, missing `data-test-id` from `TEST_IDS`
-- **Accessibility:** `@click` on non-interactive elements, icon-only buttons without `aria-label`, missing `alt`, `outline-none` without a focus style, info by color only, hand-rolled dialogs/menus (`.claude/rules/accessibility-and-ux.md`)
+- **Accessibility:** `@click` on non-interactive elements, icon-only buttons without `aria-label`, missing `alt`, `outline-none` without a focus style, info by color only, hand-rolled dialogs/menus (`.claude/rules/kit/accessibility-and-ux.md`)
 - **UX:** missing loading/empty/error state, no pending state on triggers, destructive action without `ConfirmDialog`, wrong input types, layout that breaks with long text or RTL
 - **TypeScript:** `any`, `@ts-ignore`, bare `ref(null)`, useless alias types, hand-copied types, needless annotations or casts, `!` assertions, missing `import type`
 - **Security:** `v-html`/`innerHTML`, `target="_blank"` without `rel`, unvalidated redirects, secrets or tokens outside `src/stores/auth.ts`, `localStorage`/`sessionStorage` used directly, raw server errors shown (`.claude/rules/security.md`)

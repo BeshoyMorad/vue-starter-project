@@ -26,7 +26,7 @@ Before creating any component, composable, or util, search for an existing one (
 ## Where things live (don't search for these, use them)
 
 - Query keys: per-module `src/modules/<module>/<module>.keys.ts` (`createQueryKeys`), merged in `src/lib/queryKeys.ts` (`queryKeys`) · Endpoints: `src/lib/api/endpoints.ts` (`apiRoute()`) · API client: `src/lib/api/client.ts` · Table fetch and backend contract: `src/lib/api/table.ts`, `configureTable` in `src/main.ts`
-- Test IDs: `src/lib/testIds.ts` · Env validation: `src/config/env.ts` · Query client: `src/lib/queryClient.ts`
+- Test IDs: `src/constants/testIds.ts` · Env validation: `src/config/env.ts` · Query client: `src/lib/queryClient.ts`
 - Language setup: `setupI18n()` in `src/locales/index.ts` (messages, yup errors, formatter locale, toast titles) · Validation: `src/lib/yup/` · Errors: `src/utils/apiError.ts` · Toasts: `src/utils/toast.ts` (no setup)
 - Formatters: `src/utils/format/` (import from `@/utils/format`) · Class merge: `cn()` from `@/utils`
 - Stores: `src/stores/auth.ts` · Permissions: `can()` in `src/utils/permissions.ts` · Router: `src/router/index.ts`, `src/router/paths.ts`, `src/router/guards/`

@@ -2,7 +2,7 @@
   import { toRefs } from 'vue';
   import { cn } from '@/utils';
   import { inputVariants } from '@/components/ui/input';
-  import { fillLabel } from '@/lib/labels';
+  import { fillLabel } from '@/utils/labels';
   import ColorPalettePopover from './ColorPalettePopover.vue';
   import { useColorFieldContext } from './colorFieldContext';
 

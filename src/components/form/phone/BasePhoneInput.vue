@@ -6,7 +6,7 @@
   import { inputVariants } from '@/components/ui/input';
   import { Popover } from '@/components/ui/popover';
   import { Icon } from '@/components';
-  import { mergeLabels } from '@/lib/labels';
+  import { mergeLabels } from '@/utils/labels';
   import { defaultPhoneInputLabels } from './labels';
   import type { BasePhoneInputProps } from './types';
 

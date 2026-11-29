@@ -12,4 +12,4 @@ paths:
 - Page frame: `PageWrapper` with `title` and `subtitle`; header buttons go in its `actions` slot.
 - Toasts: `success`, `error`, `warn`, `info` or `notify` from `@/utils/toast`, shown by the `Toaster` from `@/components` (mount it once in `App.vue`). Do not call `vue-sonner` directly.
 - Icons: the `Icon` component from `@/components` with the icon class in its `icon` prop.
-- Interactive elements and key boundaries get `data-test-id` from `TEST_IDS` in `@/lib/testIds`. Add new keys there; no string literals.
+- Interactive elements and key boundaries get `data-test-id` from `TEST_IDS` in `@/constants/testIds`. Add new keys there; no string literals.

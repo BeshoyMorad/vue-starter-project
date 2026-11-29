@@ -6,7 +6,7 @@
   import { error } from '@/utils/toast';
   import { DEFAULT_ALLOWED_FILE_TYPES, isImageMimeType } from '@/components/form/shared/fileTypes';
   import { createMediaValueList } from '@/utils/media';
-  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { fillLabel, mergeLabels } from '@/utils/labels';
   import { defaultFileUploadLabels } from './labels';
   import FileUploadItem from './FileUploadItem.vue';
   import type { BaseFileUploadProps } from './types';

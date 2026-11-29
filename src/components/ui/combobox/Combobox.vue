@@ -12,7 +12,7 @@
   import { useForwardProps, type AcceptableValue, type ComboboxRootProps } from 'reka-ui';
   import { Icon } from '@/components';
   import { cn } from '@/utils';
-  import { fillLabel } from '@/lib/labels';
+  import { fillLabel } from '@/utils/labels';
   import { reactiveOmit } from '@vueuse/core';
   import ComboboxAnchor from './ComboboxAnchor.vue';
   import ComboboxCancel from './ComboboxCancel.vue';

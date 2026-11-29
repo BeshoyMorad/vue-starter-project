@@ -2,7 +2,7 @@
   import 'vue-sonner/style.css';
   import { Icon } from '@/components';
   import { Toaster, type ToasterProps } from 'vue-sonner';
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
 
   // Where toasts appear and how long they stay when a message gives no duration of its own.
   const { position = 'top-right', duration = 5000 } = defineProps<{

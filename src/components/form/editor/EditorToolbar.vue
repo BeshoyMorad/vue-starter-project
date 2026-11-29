@@ -5,7 +5,7 @@
   import { PopoverRoot, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
   import { Input } from '@/components/ui/input';
   import { cn } from '@/utils';
-  import { mergeLabels } from '@/lib/labels';
+  import { mergeLabels } from '@/utils/labels';
   import { defaultEditorToolbarLabels, type EditorToolbarLabels } from './labels';
   import {
     type ToolbarItem,

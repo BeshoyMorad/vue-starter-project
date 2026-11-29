@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ErrorPlaceholder } from '@/components';
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
   import { tryAgain } from '@/router/offline';
 </script>
 

@@ -53,7 +53,7 @@ export function useCustomTokenForm(options?: { onSuccess?: () => void }) {
 
 const TEMPLATE_CODE = `<!-- src/modules/assets/components/CustomTokenForm.vue -->
 <script setup lang="ts">
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
   import { useCustomTokenForm } from '@/modules/assets/composables/useCustomTokenForm';
 
   const emit = defineEmits<{ (e: 'close'): void }>();
@@ -91,7 +91,7 @@ const LINK_ITEMS = [
   {
     name: ':test-id',
     description:
-      'Required on every Field and Button. Take the value from TEST_IDS in src/lib/testIds.ts; add new keys there.',
+      'Required on every Field and Button. Take the value from TEST_IDS in src/constants/testIds.ts; add new keys there.',
   },
   {
     name: 'type="submit" + @submit.prevent',

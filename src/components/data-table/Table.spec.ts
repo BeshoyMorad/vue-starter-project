@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import i18n, { loadLocaleMessages } from '@/locales';
-import { TEST_IDS } from '@/lib/testIds';
+import { TEST_IDS } from '@/constants/testIds';
 import { resolvePagination, type TableContract, type TablePagination } from '@/lib/table';
 import { useDataTable } from '@/composables/useDataTable';
 import { fetchFetcher, nextEndpoint, serve, lastUrl, waitFor } from '@/tests/composableHarness';

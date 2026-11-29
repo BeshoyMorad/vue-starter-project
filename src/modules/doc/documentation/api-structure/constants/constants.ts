@@ -52,7 +52,7 @@ export const API_PROJECT_STRUCTURE = `📁 src/
     └── 📁 users/
         └── 📄 users.keys.ts  (createQueryKeys)`;
 
-export const API_ENDPOINTS_CODE = `import { createRoutes } from '@/lib/routeBuilder';
+export const API_ENDPOINTS_CODE = `import { createRoutes } from '@/utils/routeBuilder';
 
 export const { routes, route: apiRoute, endpoint: apiEndpoint } = createRoutes({
   // USERS

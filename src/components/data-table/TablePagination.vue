@@ -15,9 +15,9 @@
     DropdownMenuContent,
     DropdownMenuItem,
   } from '@/components';
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
   import type { TablePagination } from '@/lib/table';
-  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { fillLabel, mergeLabels } from '@/utils/labels';
   import { defaultTableLabels, type TableLabels } from './labels';
 
   // The table footer. It shows the controls the backend can support:

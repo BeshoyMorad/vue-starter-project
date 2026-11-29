@@ -5,7 +5,7 @@
 </script>
 
 <script setup lang="ts">
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
   import { onMounted, onUnmounted, ref as vueRef } from 'vue';
 
   defineProps<{

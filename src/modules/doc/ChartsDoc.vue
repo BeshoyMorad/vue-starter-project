@@ -5,7 +5,7 @@
   import EntityAvatar from '@/components/EntityAvatar.vue';
   import ExampleCard from '@/components/card/ExampleCard.vue';
   import { formatCurrency } from '@/utils/format';
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
   import {
     CHART_IMPORT_CODE,
     CHART_DONUT_CODE,

@@ -84,7 +84,7 @@ export const KIT_REGISTRY_CODE = `// registry.json (one item)
   "type": "component",
   "files": ["components/form/file-upload/BaseFileUpload.vue", "..."],
   "dependencies": ["vue"],
-  "registryDependencies": ["form/shared", "icon", "lib/labels", "ui/button"],
+  "registryDependencies": ["form/shared", "icon", "utils/labels", "ui/button"],
   "appDependencies": []
 }
 

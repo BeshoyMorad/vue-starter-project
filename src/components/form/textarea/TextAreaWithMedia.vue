@@ -16,7 +16,7 @@
   import { createMediaValueList } from '@/utils/media';
   import { Button, Icon, Tooltip } from '@/components';
   import Textarea from './Textarea.vue';
-  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { fillLabel, mergeLabels } from '@/utils/labels';
   import { defaultFileUploadLabels } from '@/components/form/file-upload/labels';
   import type { TextAreaWithMediaProps } from './types';
 

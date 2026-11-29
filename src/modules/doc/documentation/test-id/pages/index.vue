@@ -39,7 +39,7 @@
       :title="TEST_IDS_DOM.centralized.title"
       :description="TEST_IDS_DOM.centralized.description"
       :how-to-use="TEST_IDS_DOM.centralized.howToUse"
-      header="src/lib/testIds.ts"
+      header="src/constants/testIds.ts"
       :show-preview="false"
       :code="TEST_IDS_CODE"
     />

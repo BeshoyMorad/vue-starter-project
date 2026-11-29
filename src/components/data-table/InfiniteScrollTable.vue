@@ -4,7 +4,7 @@
   import { useInfiniteScroll } from '@vueuse/core';
   import { type ColumnDef } from '@tanstack/vue-table';
   import { cn } from '@/utils';
-  import { mergeLabels } from '@/lib/labels';
+  import { mergeLabels } from '@/utils/labels';
   import { defaultTableLabels, type TableLabels } from './labels';
   import { Icon, Skeleton, EmptyPlaceholder, ErrorPlaceholder } from '@/components';
   import {

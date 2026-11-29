@@ -3,7 +3,7 @@
   import { cn } from '@/utils';
   import { inputVariants } from '@/components/ui/input';
   import { Icon } from '@/components';
-  import { fillLabel } from '@/lib/labels';
+  import { fillLabel } from '@/utils/labels';
   import ColorPalettePopover from './ColorPalettePopover.vue';
   import { useColorFieldContext } from './colorFieldContext';
 

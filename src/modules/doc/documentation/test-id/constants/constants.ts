@@ -6,15 +6,15 @@ export const TEST_IDS_DOM = {
   location: {
     title: 'Where are the Test IDs?',
     description:
-      'All test IDs are defined in the src/lib/testIds.ts file. New developers can start from this file when they need to add or find a test selector.',
-    path: 'src/lib/testIds.ts',
+      'All test IDs are defined in the src/constants/testIds.ts file. New developers can start from this file when they need to add or find a test selector.',
+    path: 'src/constants/testIds.ts',
   },
 
   centralized: {
     title: 'Centralized Test IDs',
     description:
       'The testIds.ts file contains the global TEST_IDS object. Keeping selectors in one place prevents duplicated strings and makes test IDs easier to find and maintain.',
-    filePath: 'src/lib/testIds.ts',
+    filePath: 'src/constants/testIds.ts',
     howToUse:
       'Add the test ID to TEST_IDS, then import TEST_IDS and pass the required value to the component through its testId prop.',
   },
@@ -24,7 +24,7 @@ export const TEST_IDS_DOM = {
     description:
       'Components accept a testId prop so each component can expose a stable selector without hard-coding test IDs inside the component itself.',
     howToUse:
-      'Import TEST_IDS from @/lib/testIds and pass the appropriate test ID to the component using the testId prop.',
+      'Import TEST_IDS from @/constants/testIds and pass the appropriate test ID to the component using the testId prop.',
   },
 
   structure: {
@@ -32,7 +32,7 @@ export const TEST_IDS_DOM = {
   },
 } as const;
 
-export const TEST_IDS_IMPORT_CODE = `import { TEST_IDS } from '@/lib/testIds';`;
+export const TEST_IDS_IMPORT_CODE = `import { TEST_IDS } from '@/constants/testIds';`;
 
 export const TEST_IDS_PROJECT_STRUCTURE = `📁 src/
 └── 📁 lib/
@@ -64,7 +64,7 @@ export const TEST_IDS = {
   },
 } as const;`;
 
-export const TEST_IDS_BUTTON_CODE = `import { TEST_IDS } from '@/lib/testIds';
+export const TEST_IDS_BUTTON_CODE = `import { TEST_IDS } from '@/constants/testIds';
 import Button from '@/components/button/Button.vue';
 
 <Button

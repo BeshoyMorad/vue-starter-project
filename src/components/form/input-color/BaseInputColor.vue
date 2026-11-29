@@ -3,7 +3,7 @@
   import { useVModel } from '@vueuse/core';
   import { cn } from '@/utils';
   import { copyToClipboard } from '@/utils/clipboard';
-  import { mergeLabels } from '@/lib/labels';
+  import { mergeLabels } from '@/utils/labels';
   import type { BaseInputColorProps } from './types';
   import { defaultInputColorLabels } from './labels';
   import { DEFAULT_PRESETS } from './constants';

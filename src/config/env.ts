@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { defineEnv } from '@/lib/defineEnv';
+import { defineEnv } from '@/utils/defineEnv';
 
 // The variables this app needs. Edit the schema; `defineEnv` validates it against the source.
 const envSchema = yup.object({

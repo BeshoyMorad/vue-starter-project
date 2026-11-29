@@ -1,4 +1,4 @@
-import { fillLabel } from '@/lib/labels';
+import { fillLabel } from '@/utils/labels';
 
 export const INVALID_FILE_NAME_PATTERN = /[%<>:"'|?*\\/#&+]/;
 

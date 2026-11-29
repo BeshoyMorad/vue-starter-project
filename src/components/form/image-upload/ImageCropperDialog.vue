@@ -3,7 +3,7 @@
   import { Cropper } from 'vue-advanced-cropper';
   import 'vue-advanced-cropper/dist/style.css';
   import { Button, Dialog } from '@/components';
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
 
   interface Props {
     image: string | null;

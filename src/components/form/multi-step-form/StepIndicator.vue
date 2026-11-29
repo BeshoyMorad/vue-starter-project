@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Icon } from '@/components';
   import { cn } from '@/utils';
-  import { fillLabel } from '@/lib/labels';
+  import { fillLabel } from '@/utils/labels';
 
   interface Props {
     testId: string;

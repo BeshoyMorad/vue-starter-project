@@ -8,7 +8,7 @@
   import ImageCropperDialog from './ImageCropperDialog.vue';
   import ImageUploadBlock from './ImageUploadBlock.vue';
   import ImageUploadHorizontal from './ImageUploadHorizontal.vue';
-  import { fillLabel, mergeLabels } from '@/lib/labels';
+  import { fillLabel, mergeLabels } from '@/utils/labels';
   import { defaultImageUploadLabels } from './labels';
   import type { BaseImageUploadProps } from './types';
 

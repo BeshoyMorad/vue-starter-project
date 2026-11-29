@@ -1,4 +1,4 @@
-import { createRoutes } from '@/lib/routeBuilder';
+import { createRoutes } from '@/utils/routeBuilder';
 
 // Every backend URL the app calls, by name. Add a route here first, then call it by name:
 //   api.get(apiRoute('users.detail', { id }))

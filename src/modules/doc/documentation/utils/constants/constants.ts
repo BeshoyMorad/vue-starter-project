@@ -205,8 +205,8 @@ isSafeUrl('example.com');         // true`,
     description:
       'Sends a HEAD request to a stored file URL and returns { url, filename, extension, uploadedAt } from the x-amz-meta-filename, Content-Type and Last-Modified headers. On any error it returns "Unknown" values instead of throwing.',
     howToUse:
-      'Use to show a file name and date for an existing server file in an edit form (for example the fileName of createMediaValueList). The storage bucket must allow CORS HEAD and expose these headers, or you get "Unknown".',
-    code: `import { extractUrlDetails } from '@/utils/extractUrlDetails';
+      'Use to show a file name and date for an existing server file in an edit form (for example the fileName of createMediaValueList). It is part of this app\'s S3 backend (next to lib/api/upload.ts), not of the kit: the storage bucket must allow CORS HEAD and expose these headers, or you get "Unknown".',
+    code: `import { extractUrlDetails } from '@/lib/api/extractUrlDetails';
 
 const details = await extractUrlDetails(document.url);
 // { url, filename: 'contract.pdf', extension: 'pdf', uploadedAt: '12 Mar, 2026' }`,

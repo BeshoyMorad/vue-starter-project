@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { TEST_IDS } from '@/lib/testIds';
+  import { TEST_IDS } from '@/constants/testIds';
   import { cn } from '@/utils';
   import type { HTMLAttributes } from 'vue';
   import { Icon, Image, Button } from '@/components';

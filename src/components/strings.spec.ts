@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-// Components take UI text through props with English defaults (see `src/lib/labels.ts`).
+// Components take UI text through props with English defaults (see `src/utils/labels.ts`).
 // This keeps new literal text out of templates: text goes in a prop default or a `labels.ts` file.
 
 const STATIC_TEXT_ATTRIBUTE = /\s(aria-label|title|alt|placeholder)="[^"]*[A-Za-z]{3,}[^"]*"/g;

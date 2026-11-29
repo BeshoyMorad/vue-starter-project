@@ -1,5 +1,5 @@
 import { MIME_TO_EXTENSION } from './fileTypes';
-import { fillLabel } from '@/lib/labels';
+import { fillLabel } from '@/utils/labels';
 
 interface AllowedTypesLabels {
   /** `{type}` is the file extension. */

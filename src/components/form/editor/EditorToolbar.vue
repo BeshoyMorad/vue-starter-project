@@ -144,7 +144,7 @@
             />
             <div class="flex items-center justify-end gap-2">
               <Button
-                v-if="editor.isActive('link')"
+                v-if="editor?.isActive('link')"
                 type="button"
                 variant="danger"
                 outline

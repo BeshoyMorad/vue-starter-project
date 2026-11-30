@@ -50,13 +50,13 @@
         <p class="text-text-default text-xs font-semibold uppercase">
           {{ color }}
         </p>
-        <p class="text-text-secondary text-[11px]">
+        <p class="text-text-caption text-[11px]">
           {{ rgbDisplay }}
         </p>
       </div>
       <button
         type="button"
-        class="text-text-secondary hover:text-text-default flex size-7 items-center justify-center rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800"
+        class="text-text-caption hover:text-text-default flex size-7 items-center justify-center rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800"
         :title="labels.copyColor"
         @click="emit('copyColor')"
       >
@@ -66,7 +66,7 @@
 
     <!-- Color Presets ("array of colors") -->
     <div v-if="showPresets && presets?.length" class="space-y-1.5">
-      <label class="text-text-secondary text-[11px] font-medium tracking-wider uppercase">
+      <label class="text-text-caption text-[11px] font-medium tracking-wider uppercase">
         {{ labels.presets }}
       </label>
       <div class="grid grid-cols-6 gap-1.5">
@@ -98,7 +98,7 @@
         <button
           type="button"
           :data-test-id="`${testId}-picker-btn`"
-          class="text-text-secondary hover:text-text-default flex items-center gap-1.5 text-[11px] font-medium tracking-wider uppercase transition-colors"
+          class="text-text-caption hover:text-text-default flex items-center gap-1.5 text-[11px] font-medium tracking-wider uppercase transition-colors"
           @click="isPickerExpanded = !isPickerExpanded"
         >
           <Icon icon="hugeicons--color-picker" class="size-3.5" />
@@ -113,7 +113,7 @@
           v-if="showEyeDropper"
           type="button"
           :data-test-id="`${testId}-eyedropper-btn`"
-          class="text-text-secondary hover:text-text-default flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          class="text-text-caption hover:text-text-default flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
           :title="labels.pickFromScreen"
           @click="emit('openEyeDropper')"
         >

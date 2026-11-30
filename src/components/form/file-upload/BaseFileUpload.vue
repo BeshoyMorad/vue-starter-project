@@ -235,7 +235,7 @@
           {{ buttonLabel }}
         </Button>
 
-        <span v-if="hasDisplayHint && displayHint" class="text-foreground-caption text-xs">
+        <span v-if="hasDisplayHint && displayHint" class="text-text-caption text-xs">
           {{ displayHint }}
         </span>
 
@@ -255,7 +255,7 @@
           />
         </div>
 
-        <span v-else-if="hasPlaceholder" class="text-foreground-caption text-xs">
+        <span v-else-if="hasPlaceholder" class="text-text-caption text-xs">
           {{ placeholder }}
         </span>
       </div>

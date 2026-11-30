@@ -210,7 +210,7 @@
       <template v-if="inputMode === 'hex'">
         <div class="relative flex-1">
           <span
-            class="text-text-secondary pointer-events-none absolute inset-y-0 start-2 flex items-center font-mono text-xs select-none"
+            class="text-text-caption pointer-events-none absolute inset-y-0 start-2 flex items-center font-mono text-xs select-none"
           >
             #
           </span>
@@ -231,7 +231,7 @@
           <div
             class="flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1 py-0.5 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <span class="text-text-secondary pe-0.5 text-[10px] font-semibold">R</span>
+            <span class="text-text-caption pe-0.5 text-[10px] font-semibold">R</span>
             <input
               :value="rgbValues.r"
               type="number"
@@ -245,7 +245,7 @@
           <div
             class="flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1 py-0.5 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <span class="text-text-secondary pe-0.5 text-[10px] font-semibold">G</span>
+            <span class="text-text-caption pe-0.5 text-[10px] font-semibold">G</span>
             <input
               :value="rgbValues.g"
               type="number"
@@ -259,7 +259,7 @@
           <div
             class="flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1 py-0.5 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <span class="text-text-secondary pe-0.5 text-[10px] font-semibold">B</span>
+            <span class="text-text-caption pe-0.5 text-[10px] font-semibold">B</span>
             <input
               :value="rgbValues.b"
               type="number"
@@ -276,7 +276,7 @@
       <!-- Toggle Mode Button -->
       <button
         type="button"
-        class="text-text-secondary hover:text-text-default flex h-7 items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 font-mono text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+        class="text-text-caption hover:text-text-default flex h-7 items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 font-mono text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800"
         :title="inputMode === 'hex' ? labels.switchToRgb : labels.switchToHex"
         @click="inputMode = inputMode === 'hex' ? 'rgb' : 'hex'"
       >

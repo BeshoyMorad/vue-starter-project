@@ -91,7 +91,7 @@
           :key="row.id"
           :row="row"
           :index="index"
-          :class="cn(isRowClickable && 'hover:bg-default-hovered cursor-pointer transition-colors')"
+          :class="cn(isRowClickable && 'hover:bg-bg-hovered cursor-pointer transition-colors')"
           @click="handleRowClick(row.original, $event)"
         />
       </template>

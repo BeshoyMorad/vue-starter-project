@@ -27,13 +27,13 @@
           cn(
             'relative flex size-full items-center justify-center overflow-hidden rounded-full border-[1.5px] transition-all duration-300',
             hasMedia
-              ? 'bg-background-surface'
-              : 'hover:bg-default-hovered cursor-pointer border-dashed bg-transparent',
+              ? 'bg-bg-surface'
+              : 'hover:bg-bg-hovered cursor-pointer border-dashed bg-transparent',
             invalid
               ? 'border-border-danger'
               : hasMedia
-                ? 'border-border'
-                : 'border-border hover:border-border-primary',
+                ? 'border-border-default'
+                : 'border-border-default hover:border-border-primary',
             {
               'pointer-events-none cursor-not-allowed opacity-50': disabled,
             }
@@ -59,7 +59,7 @@
 
         <template v-else>
           <!-- Circular Placeholder Icon -->
-          <Icon icon="hugeicons--image-add-01" class="text-foreground-disabled size-8" />
+          <Icon icon="hugeicons--image-add-01" class="text-text-disabled size-8" />
         </template>
       </div>
 
@@ -90,7 +90,7 @@
       >
         {{ labels.upload }}
       </Button>
-      <span v-if="displayHint" class="text-foreground-caption text-xs">
+      <span v-if="displayHint" class="text-text-caption text-xs">
         {{ displayHint }}
       </span>
     </div>

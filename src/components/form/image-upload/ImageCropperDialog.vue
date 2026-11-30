@@ -54,7 +54,7 @@
     v-model:open="visible"
     :title="props.header"
     :hide-close-icon="true"
-    content-class="w-full rounded-2xl border border-border sm:max-w-3xl"
+    content-class="w-full rounded-2xl border border-border-default sm:max-w-3xl"
     body-class="p-0"
   >
     <Cropper

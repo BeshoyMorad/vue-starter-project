@@ -30,7 +30,7 @@
   <button
     type="button"
     :class="[
-      'text-txt-default hover:text-primary group flex items-center gap-1.5 text-sm transition-colors',
+      'text-text-default hover:text-text-primary group flex items-center gap-1.5 text-sm transition-colors',
       props.class,
     ]"
     @click="copy"
@@ -41,8 +41,8 @@
       :icon="isCopied ? 'hugeicons--tick-01' : 'hugeicons--copy-01'"
       :class="
         isCopied
-          ? 'text-success text-xs'
-          : 'text-txt-caption group-hover:text-primary text-xs transition-colors'
+          ? 'text-text-success text-xs'
+          : 'text-text-caption group-hover:text-text-primary text-xs transition-colors'
       "
     />
   </button>

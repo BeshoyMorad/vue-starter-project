@@ -53,7 +53,7 @@
     :class="
       cn(
         'flex flex-col items-center justify-center gap-6 py-8 text-center',
-        fullPage && 'bg-background min-h-screen p-8',
+        fullPage && 'bg-bg-surface min-h-screen p-8',
         $attrs.class
       )
     "
@@ -68,7 +68,7 @@
       <Icon
         v-else-if="icon"
         :icon="icon"
-        :class="cn('text-foreground-placeholder size-32', fullPage && 'size-60', iconClass)"
+        :class="cn('text-text-placeholder size-32', fullPage && 'size-60', iconClass)"
       />
     </slot>
 
@@ -77,7 +77,7 @@
         :is="fullPage ? 'h1' : 'p'"
         :class="
           cn(
-            'text-foreground text-xl font-bold',
+            'text-text-default text-xl font-bold',
             fullPage && 'text-4xl-line-height font-semibold',
             darkMode && 'text-white'
           )
@@ -86,10 +86,7 @@
         {{ title }}
       </component>
 
-      <p
-        class="text-foreground-caption text-sm font-medium"
-        :class="{ 'text-neutral-400': darkMode }"
-      >
+      <p class="text-text-caption text-sm font-medium" :class="{ 'text-neutral-400': darkMode }">
         {{ description }}
       </p>
     </div>

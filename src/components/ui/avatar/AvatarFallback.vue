@@ -15,7 +15,7 @@
     data-slot="avatar-fallback"
     v-bind="delegatedProps"
     :class="
-      cn('bg-background flex size-full items-center justify-center rounded-full', props.class)
+      cn('bg-bg-default flex size-full items-center justify-center rounded-full', props.class)
     "
   >
     <slot />

@@ -22,7 +22,7 @@
   <div
     :data-test-id="`${testId}-item-${index}`"
     :class="
-      cn('bg-background flex items-center gap-3 rounded-lg p-2', invalid && 'border-border-danger')
+      cn('bg-bg-surface flex items-center gap-3 rounded-lg p-2', invalid && 'border-border-danger')
     "
   >
     <!-- Thumbnail / Icon -->
@@ -43,7 +43,7 @@
       <span class="truncate text-xs font-medium">
         {{ displayName(mediaVal, labels.fallbackName) }}
       </span>
-      <span v-if="mediaVal.file" class="text-foreground-caption text-xs">
+      <span v-if="mediaVal.file" class="text-text-caption text-xs">
         {{ formatFileSize(mediaVal.file.size) }}
       </span>
     </div>
@@ -54,7 +54,7 @@
       :aria-label="labels.remove"
       :data-test-id="`${testId}-remove-${index}`"
       :disabled="disabled"
-      class="hover:bg-default-hovered flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50"
+      class="hover:bg-bg-hovered flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50"
       @click="emit('remove', index)"
     >
       <Icon icon="hugeicons--cancel-01" class="size-4" />

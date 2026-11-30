@@ -71,7 +71,7 @@
 <template>
   <div
     v-if="editor"
-    class="bg-background-surface/50 border-border-disabled/50 flex flex-wrap items-center gap-1 rounded-t-xl border-b p-1.5"
+    class="bg-bg-surface/50 border-border-disabled/50 flex flex-wrap items-center gap-1 rounded-t-xl border-b p-1.5"
   >
     <template v-for="(group, groupIndex) in groups" :key="groupIndex">
       <div class="flex items-center gap-0.5">
@@ -87,7 +87,7 @@
               :class="
                 cn(
                   'size-7 p-0',
-                  item.isActive?.() && 'bg-primary/20 text-primary-400 font-bold',
+                  item.isActive?.() && 'bg-bg-primary-default/20 text-primary-400 font-bold',
                   item.class
                 )
               "
@@ -120,7 +120,8 @@
                   :class="
                     cn(
                       'size-7 p-0',
-                      editor.isActive('link') && 'bg-primary/20 text-primary-400 font-bold'
+                      editor.isActive('link') &&
+                        'bg-bg-primary-default/20 text-primary-400 font-bold'
                     )
                   "
                   @click="openLinkPopover"
@@ -135,7 +136,7 @@
 
         <PopoverContent class="w-80 p-3" align="start">
           <div class="space-y-3">
-            <div class="text-foreground text-xs font-semibold">{{ text.linkTitle }}</div>
+            <div class="text-text-default text-xs font-semibold">{{ text.linkTitle }}</div>
             <Input
               v-model="linkUrl"
               placeholder="https://example.com"

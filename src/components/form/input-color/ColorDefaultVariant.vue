@@ -141,7 +141,7 @@
             :disabled="disabled || readonly"
             :data-test-id="`${testId}-eyedropper`"
             :title="text.pickColorFromScreen"
-            class="text-text-secondary hover:text-text-default flex size-7 items-center justify-center rounded-md transition-colors hover:bg-neutral-100 focus:outline-none disabled:opacity-40 dark:hover:bg-neutral-800"
+            class="text-text-caption hover:text-text-default flex size-7 items-center justify-center rounded-md transition-colors hover:bg-neutral-100 focus:outline-none disabled:opacity-40 dark:hover:bg-neutral-800"
             @click="openEyeDropper"
           >
             <Icon icon="hugeicons--dropper" class="size-4" />
@@ -153,7 +153,7 @@
             tabindex="-1"
             :data-test-id="`${testId}-copy`"
             :title="text.copyHex"
-            class="text-text-secondary hover:text-text-default flex size-7 items-center justify-center rounded-md transition-colors hover:bg-neutral-100 focus:outline-none dark:hover:bg-neutral-800"
+            class="text-text-caption hover:text-text-default flex size-7 items-center justify-center rounded-md transition-colors hover:bg-neutral-100 focus:outline-none dark:hover:bg-neutral-800"
             @click="copyColor"
           >
             <Icon

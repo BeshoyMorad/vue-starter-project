@@ -33,18 +33,15 @@
     <slot name="icon">
       <Image v-if="image" :src="image" :alt="imageAlt" :class="cn('size-36', imageClass)" />
 
-      <Icon v-else-if="icon" :icon="icon" :class="cn('text-foreground size-32', iconClass)" />
+      <Icon v-else-if="icon" :icon="icon" :class="cn('text-text-default size-32', iconClass)" />
     </slot>
 
     <slot>
       <div class="space-y-2 text-center">
-        <p class="text-foreground text-xl font-bold" :class="{ 'text-white': darkMode }">
+        <p class="text-text-default text-xl font-bold" :class="{ 'text-white': darkMode }">
           {{ title }}
         </p>
-        <p
-          class="text-foreground-caption text-sm font-medium"
-          :class="{ 'text-neutral-400': darkMode }"
-        >
+        <p class="text-text-caption text-sm font-medium" :class="{ 'text-neutral-400': darkMode }">
           {{ description }}
         </p>
       </div>

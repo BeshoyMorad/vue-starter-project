@@ -154,7 +154,7 @@
 </script>
 
 <template>
-  <div :class="cn('bg-background rounded-xl py-2 ps-2 pe-4', containerClass)">
+  <div :class="cn('bg-bg-surface rounded-xl py-2 ps-2 pe-4', containerClass)">
     <div class="flex w-full justify-between gap-2">
       <Textarea
         :test-id="`${testId}-text-content`"
@@ -212,7 +212,7 @@
     <!-- File preview -->
     <div
       v-if="visibleFiles.length"
-      class="border-border/50 mt-2 flex w-full flex-wrap items-center gap-2 border-t pt-2"
+      class="border-border-default/50 mt-2 flex w-full flex-wrap items-center gap-2 border-t pt-2"
     >
       <div
         v-for="{ mediaVal, index } in visibleFiles"
@@ -220,7 +220,7 @@
         :data-test-id="`${testId}-item-${index}`"
         :class="
           cn(
-            'bg-background-surface flex items-center gap-1 rounded-lg p-1',
+            'bg-bg-surface flex items-center gap-1 rounded-lg p-1',
             !!errorMessage && 'border-border-danger'
           )
         "
@@ -250,7 +250,7 @@
             {{ displayName(mediaVal, text.fallbackName) }}
           </Tooltip>
 
-          <span v-if="mediaVal.file" class="text-foreground-caption text-2xs">
+          <span v-if="mediaVal.file" class="text-text-caption text-2xs">
             {{ formatFileSize(mediaVal.file.size) }}
           </span>
         </div>
@@ -261,7 +261,7 @@
           size="icon-sm"
           icon-size="sm"
           variant="ghost"
-          class="text-foreground-danger ms-1 size-4 self-start"
+          class="text-text-danger ms-1 size-4 self-start"
           icon="hugeicons--cancel-01"
           :test-id="`${testId}-remove-${index}`"
           :aria-label="text.remove"

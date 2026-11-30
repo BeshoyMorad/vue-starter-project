@@ -30,8 +30,8 @@
           'relative flex size-full items-center justify-center overflow-hidden border-[1.5px] transition-all duration-300',
           sizePreset === 'avatar' ? 'rounded-full' : 'rounded-lg',
           hasMedia
-            ? 'bg-background-surface'
-            : 'bg-background hover:bg-default-hovered cursor-pointer border-dashed',
+            ? 'bg-bg-surface'
+            : 'bg-bg-surface hover:bg-bg-hovered cursor-pointer border-dashed',
           invalid
             ? 'border-border-danger'
             : hasMedia
@@ -66,8 +66,8 @@
       <template v-else>
         <!-- Placeholder / Drag & Drop view -->
         <div class="flex flex-col items-center justify-center p-4 text-center select-none">
-          <Icon icon="hugeicons--image-upload" class="text-foreground-disabled mb-2 size-6" />
-          <span class="text-foreground text-xs font-medium">{{ placeholder }}</span>
+          <Icon icon="hugeicons--image-upload" class="text-text-disabled mb-2 size-6" />
+          <span class="text-text-default text-xs font-medium">{{ placeholder }}</span>
         </div>
       </template>
     </div>

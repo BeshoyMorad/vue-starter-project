@@ -118,7 +118,7 @@
       maxHeight: props.maxHeight,
     }"
   >
-    <TableHeader class="bg-background-surface sticky top-0 z-20 shadow-sm">
+    <TableHeader class="bg-bg-surface sticky top-0 z-20 shadow-sm">
       <TableHead :table="table" />
     </TableHeader>
 
@@ -148,7 +148,7 @@
           :key="row.id"
           :row="row"
           :index="index"
-          :class="cn(isRowClickable && 'hover:bg-default-hovered cursor-pointer transition-colors')"
+          :class="cn(isRowClickable && 'hover:bg-bg-hovered cursor-pointer transition-colors')"
           @click="handleRowClick(row.original, $event)"
         />
       </template>

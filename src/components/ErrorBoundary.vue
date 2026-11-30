@@ -87,7 +87,7 @@
 
   <ErrorPlaceholder
     v-else
-    class="bg-background min-h-screen p-8"
+    class="bg-bg-surface min-h-screen p-8"
     :image="image"
     :image-alt="fallbackTitle"
     :title="fallbackTitle"

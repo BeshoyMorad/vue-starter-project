@@ -39,7 +39,7 @@
     :data-chart="chartId"
     :class="
       cn(
-        `[&_.tick_text]:fill-muted-foreground! [&_.tick_line]:stroke-border/50! [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video h-full w-full flex-col justify-center text-xs **:data-vis-single-container:h-full **:data-vis-single-container:w-full **:data-vis-xy-container:h-full **:data-vis-xy-container:w-full [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden`,
+        `[&_.tick_text]:fill-text-caption! [&_.tick_line]:stroke-border-default/50! [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border-default [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border-default [&_.recharts-radial-bar-background-sector]:fill-bg-default [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-bg-default [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border-default flex aspect-video h-full w-full flex-col justify-center text-xs **:data-vis-single-container:h-full **:data-vis-single-container:w-full **:data-vis-xy-container:h-full **:data-vis-xy-container:w-full [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden`,
         props.class
       )
     "

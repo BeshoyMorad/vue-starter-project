@@ -35,7 +35,7 @@
       <DialogContent
         :class="
           cn(
-            'border-border bg-background relative z-50 my-8 grid w-full max-w-lg gap-4 border p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',
+            'border-border-default bg-bg-surface relative z-50 my-8 grid w-full max-w-lg gap-4 border p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',
             props.class
           )
         "
@@ -56,7 +56,7 @@
         <slot />
 
         <DialogClose
-          class="hover:bg-secondary absolute end-4 top-4 rounded-md p-0.5 transition-colors"
+          class="hover:bg-bg-hovered absolute end-4 top-4 rounded-md p-0.5 transition-colors"
         >
           <Icon icon="hugeicons--cancel-01#" />
           <span class="sr-only">{{ closeLabel }}</span>

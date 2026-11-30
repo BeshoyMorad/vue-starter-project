@@ -46,8 +46,7 @@
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class:
-            'text-foreground-link underline underline-offset-2 hover:opacity-80 transition-opacity',
+          class: 'text-text-link underline underline-offset-2 hover:opacity-80 transition-opacity',
           target: '_blank',
           rel: 'noopener noreferrer',
         },
@@ -96,12 +95,11 @@
     :data-test-id="testId"
     :class="
       cn(
-        'bg-background text-foreground relative flex w-full flex-col rounded-xl border-[1.5px] transition-colors',
+        'bg-bg-surface text-text-default relative flex w-full flex-col rounded-xl border-[1.5px] transition-colors',
         'border-border-disabled hover:border-border-primary focus-within:border-border-primary focus-within:ring-border-primary focus-within:ring-2',
         invalid &&
-          'border-danger hover:border-danger focus-within:border-danger focus-within:ring-danger/20',
-        disabled &&
-          'bg-background-disabled hover:border-border-disabled cursor-not-allowed opacity-60',
+          'border-border-danger hover:border-border-danger focus-within:border-border-danger focus-within:ring-border-danger/20',
+        disabled && 'bg-bg-disabled hover:border-border-disabled cursor-not-allowed opacity-60',
         props.class
       )
     "

@@ -245,7 +245,7 @@
               <Icon
                 test-id="combobox-filter-icon"
                 icon="hugeicons--search-02"
-                class="text-surface-400"
+                class="text-text-placeholder"
                 :size="iconSizesMap[props.size ?? 'default']"
               />
             </span>

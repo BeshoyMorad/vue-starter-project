@@ -46,14 +46,14 @@
 </script>
 
 <template>
-  <div class="text-txt-default bg-background-surface-3 mb-4 flex w-fit rounded-lg text-sm">
+  <div class="text-text-default bg-bg-default mb-4 flex w-fit rounded-lg text-sm">
     <button
       v-for="tab in tabs"
       :key="tab.routeName"
       :data-test-id="getTestId(tab)"
       class="min-w-40 cursor-pointer rounded-lg px-6 py-3 whitespace-nowrap transition-colors duration-200"
       :class="{
-        'bg-primary text-foreground-base': isActive(tab),
+        'bg-bg-primary-default text-text-base': isActive(tab),
       }"
       @click="handleTabClick(tab)"
     >

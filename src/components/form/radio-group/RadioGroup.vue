@@ -30,6 +30,7 @@
 <template>
   <FieldShell
     :id="id"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"

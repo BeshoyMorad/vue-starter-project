@@ -32,6 +32,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"

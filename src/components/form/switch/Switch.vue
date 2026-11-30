@@ -31,6 +31,7 @@
 <template>
   <FieldShell
     :id="id"
+    :required="required"
     label-mode="none"
     :name="name"
     :description="description"

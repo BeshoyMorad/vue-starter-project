@@ -289,6 +289,15 @@ describe('Field in a form', () => {
     wrapper.unmount();
   });
 
+  it('marks a required field with an asterisk and leaves validation to the schema', async () => {
+    const { wrapper } = mountInForm(cases.Text as FieldCase, { label: 'Name', required: true });
+    await flushPromises();
+    expect(wrapper.find('label').text()).toContain('*');
+    // A native `required` would make the browser block the submit before the schema runs.
+    expect(wrapper.find('input').attributes('required')).toBeUndefined();
+    wrapper.unmount();
+  });
+
   it('passes a required boolean that the user left off', async () => {
     const { wrapper, form } = mountInForm(cases.Switch as FieldCase);
     await flushPromises();

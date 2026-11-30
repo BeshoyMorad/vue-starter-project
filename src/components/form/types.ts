@@ -10,6 +10,8 @@ export interface FormFieldValidationProps {
   name?: string;
   label?: string;
   description?: string;
+  /** Adds an asterisk to the label. The schema validates; this only shows it. */
+  required?: boolean;
   containerClass?: HTMLAttributes['class'];
 }
 

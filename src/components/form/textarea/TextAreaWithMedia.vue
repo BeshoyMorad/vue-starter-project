@@ -242,7 +242,7 @@
         <div class="flex min-w-0 flex-1 flex-col">
           <Tooltip>
             <template #trigger>
-              <span class="max-w-30 truncate text-xs font-medium">
+              <span tabindex="0" class="max-w-30 truncate text-xs font-medium">
                 {{ displayName(mediaVal, text.fallbackName) }}
               </span>
             </template>

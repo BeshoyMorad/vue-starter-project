@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { useId } from 'vue';
+  import { vAutoAnimate } from '@formkit/auto-animate/vue';
   import { Dialog, DialogClose } from '@/components/ui/dialog';
   import { Button } from '@/components';
   import { cn } from '@/utils';

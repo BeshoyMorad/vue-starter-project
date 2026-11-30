@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { useId } from 'vue';
+  import { vAutoAnimate } from '@formkit/auto-animate/vue';
   import { Button } from '@/components';
   import { cn } from '@/utils';
   import { useMultiStepForm } from './useMultiStepForm';

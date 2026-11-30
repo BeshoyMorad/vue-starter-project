@@ -87,7 +87,7 @@ const WORKFLOW_CODE = `New feature "assets" - how the rules, skills and helper m
 1. Read the helper module   src/modules/helper (services, schemas, composables,
                             mutations, components, columns, pages) = the target shape
 2. /new-feature             creates the folders and registers paths and routes
-3. API contract             check global.d.ts matches the backend (API Contract page)
+3. API contract             check src/types/api.ts matches the backend (API Contract page)
 4. /add-endpoint            route + QUERY_KEY + types + service (Services page)
 5. Table page               useDataTable + Table + columns (useDataTable pages)
 6. Form                     schema + mutation + useXForm + template (Building Forms page)

@@ -26,7 +26,7 @@ const EDIT_API_ERROR_CODE = `// The backend returns errors as an array instead o
 // { message: 'Validation failed',
 //   errors: [ { field: 'email', message: 'Taken' } ] }
 
-// 1) global.d.ts
+// 1) src/types/api.ts
 interface ApiErrorResponse {
   message: string;
   statusCode: number;
@@ -50,7 +50,7 @@ export function getApiFieldErrors(err: unknown) {
 }`;
 
 const MESSAGE_KEY_CODE = `// The backend uses "detail" instead of "message":
-// 1) global.d.ts          -> interface ApiErrorResponse { detail: string; ... }
+// 1) src/types/api.ts    -> interface ApiErrorResponse { detail: string; ... }
 // 2) apiError.ts          -> err.response?.data?.detail ?? fallback   (getApiErrorMessage only)
 // 3) ApiResponse<T>.message is read by success toasts: grep "data.message" in mutations`;
 
@@ -91,7 +91,7 @@ export const API_CONTRACT_ERROR_SECTIONS: DocSection[] = [
   {
     title: 'Editing apiError when the backend changes',
     description:
-      'Change the type in global.d.ts first, then adapt apiError in one place. Components and mutations keep calling the same four functions.',
+      'Change the type in src/types/api.ts first, then adapt apiError in one place. Components and mutations keep calling the same four functions.',
     codeArr: [
       { header: 'errors as an array', code: EDIT_API_ERROR_CODE },
       { header: 'different message key', code: MESSAGE_KEY_CODE },

@@ -80,7 +80,7 @@ cn('p-4', false && 'hidden');       // 'p-4'`,
 const UTILS_API_ERROR_SECTION: DocSection = {
   title: 'apiError: backend errors to UI',
   description:
-    'src/utils/apiError.ts is the single place that understands the backend error shape (the ApiErrorResponse interface in src/types/global.d.ts). It reads Axios errors safely and maps them onto vee-validate forms. See the API Contract page for how to change it when the backend shape changes.',
+    'src/utils/apiError.ts is the single place that understands the backend error shape (the ApiErrorResponse interface in src/types/api.ts). It reads Axios errors safely and maps them onto vee-validate forms. See the API Contract page for how to change it when the backend shape changes.',
   howToUse:
     'In a form mutation call applyApiErrorToForm in onError. For a non-form action (a toggle, a delete) read the message with getApiErrorMessage and show it with the error toast. Do not write try/catch blocks that build messages by hand.',
   items: [

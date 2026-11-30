@@ -49,8 +49,12 @@ interface MediaState {
   wasRemoved?: boolean;
 }
 
-/** A media field holds a file, an uploaded id, or a server url that was not removed. */
-const hasMedia = (value: unknown) => {
+/**
+ * A media field holds a file, an uploaded id, or a server url that was not removed. A list (a
+ * multi-file field) has media when any of its items does.
+ */
+const hasMedia = (value: unknown): boolean => {
+  if (Array.isArray(value)) return value.some(hasMedia);
   if (!value || typeof value !== 'object') return false;
   const media: MediaState = value;
   return Boolean(media.file || media.mediaId || (media.initialUrl && !media.wasRemoved));
@@ -189,7 +193,7 @@ export const rules = {
     return finish(schema, options);
   },
 
-  /** A `Field.ImageUpload` / `Field.FileUpload` value. Required means a file is there. */
+  /** A `Field.ImageUpload` value or a `Field.FileUpload` list. Required means a file is there. */
   media(options: RuleOptions = {}) {
     // An empty media field holds `null`; the checks below decide, not yup's "cannot be null".
     const schema = yup

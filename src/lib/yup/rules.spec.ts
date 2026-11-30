@@ -85,8 +85,19 @@ describe.each<[string, yup.Schema, unknown[], unknown[]]>([
   [
     'media',
     rules.media(),
-    [{ file: {} }, { mediaId: '7' }, { initialUrl: '/a.png' }],
-    [null, { initialUrl: '/a.png', wasRemoved: true }],
+    // One media (image upload) or a list of them (file upload), where any one that is there counts.
+    [
+      { file: {} },
+      { mediaId: '7' },
+      { initialUrl: '/a.png' },
+      [{ initialUrl: '/a.png', wasRemoved: true }, { file: {} }],
+    ],
+    [
+      null,
+      { initialUrl: '/a.png', wasRemoved: true },
+      [],
+      [{ initialUrl: '/a.png', wasRemoved: true }],
+    ],
   ],
 ])('rules.%s', (_name, schema, valid, invalid) => {
   it.each(valid.map((value) => [value]))('accepts %j', async (value) => {

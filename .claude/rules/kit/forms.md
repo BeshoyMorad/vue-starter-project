@@ -13,6 +13,6 @@ paths:
 - `v-model` is for two cases: search and filter inputs outside the form (no `name`), and a form field whose value the component must read or change (it then has both `name` and `v-model`, kept in sync). To only read a field, prefer `useFieldValue('name')` or `values` from `useForm`.
 - An untouched field holds what it shows: `false` for `Checkbox` and `Switch`, `[]` for `CheckboxGroup`, `TagsInput` and `FileUpload`. `useForm({ initialValues })` wins over these.
 - Rules come from `rules` in `@/lib/yup`: `text`, `email`, `url`, `phone`, `password`, `confirmPassword`, `otp`, `number`, `positiveNumber`, `percentage`, `price`, `date`, `accepted`, `oneOf`, `list`, `color`, `media`. Each takes `{ required?, label?, message? }` (`required` defaults to `true`; `label` is the field name in messages). Do not hard-code messages in `.required()`.
-- Messages are English by default. To translate them, call `setupYupLocale(t)` from `@/lib/yup` once with your translator; keys are those of `defaultYupMessages`.
+- Call `setupYupLocale()` from `@/lib/yup` once at startup: without it yup's own checks keep yup's wording ("is a required field") next to the kit's. Pass a translator, `setupYupLocale(t)`, to translate them; keys are those of `defaultYupMessages`.
 - Server errors go onto fields with `applyApiErrorToForm(error, setErrors, 'field')` from `@/utils/apiError`; the optional last argument receives a message that names no field.
 - Multi-step forms: `useMultiStepForm` with `MultiStepForm` from `@/components/form`.

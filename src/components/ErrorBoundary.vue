@@ -8,7 +8,6 @@
     retryLabel?: string;
     /** Illustration of the fallback screen. Without it the screen shows no picture. */
     image?: string;
-    showDetails?: boolean;
     logError?: (error: Error, info: string, instance: ComponentPublicInstance | null) => void;
   }
 
@@ -17,7 +16,6 @@
     fallbackDescription: 'An unexpected error occurred while loading this section.',
     retryLabel: 'Try again',
     image: undefined,
-    showDetails: import.meta.env.DEV,
     logError: undefined,
   });
 

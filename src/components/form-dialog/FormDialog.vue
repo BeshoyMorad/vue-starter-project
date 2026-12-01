@@ -80,7 +80,7 @@
     <form
       v-auto-animate
       :id="formId"
-      :test-id="testId"
+      :data-test-id="`${testId}-form`"
       class="w-full"
       @submit.prevent="onFormSubmit"
     >

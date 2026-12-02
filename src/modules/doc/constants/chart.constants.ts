@@ -66,7 +66,7 @@ export const CHART_BAR_CODE = `<template>
 </template>
 
 <script setup lang="ts">
-import { formatCurrency } from '@/utils/formatter';
+import { formatCurrency } from '@/utils/format';
 
 function formatYAxisCurrency(tick: number | Date): string {
   return typeof tick === 'number'

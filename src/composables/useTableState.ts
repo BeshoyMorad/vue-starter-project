@@ -1,6 +1,7 @@
 import { refDebounced } from '@vueuse/core';
 import { computed, ref, toValue, watch, type Ref } from 'vue';
-import type { TableParams, TableSort, TableStateOptions, TableStateReturn } from './types';
+import { resolveTableContract, type TableParams, type TableQueryState } from '@/lib/table';
+import type { TableSort, TableStateOptions, TableStateReturn } from './types';
 
 // eslint-disable-next-line max-lines-per-function
 export function useTableState<TFilters extends object>(
@@ -14,8 +15,8 @@ export function useTableState<TFilters extends object>(
     initialFilters = {},
     initialSort = {},
     paginationType = 'offset',
-    flatFilters = false,
   } = options;
+  const contract = resolveTableContract(options.contract);
 
   const search = ref(initialSearch);
   const debouncedSearch = refDebounced(search, searchDebounce);
@@ -61,36 +62,22 @@ export function useTableState<TFilters extends object>(
     { deep: true }
   );
 
-  const baseParams = computed<TableParams>(() => {
-    const params: TableParams = {
-      search: debouncedSearch.value || undefined,
-      limit: itemsPerPage.value,
-      sortKey: sortKey.value || undefined,
-      order: order.value || undefined,
-      ...(query ? toValue(query) : {}),
-    };
-
-    Object.entries(filters.value).forEach(([key, value]) => {
-      // Allow false/0, but don't allow null/undefined/empty string
-      if (value !== undefined && value !== null && value !== '') {
-        if (flatFilters) {
-          params[key] = value;
-        } else {
-          params[`filters[${key}]`] = value;
-        }
-      }
-    });
-
-    if (paginationType === 'cursor') {
-      if (cursor.value !== null) {
-        params.cursor = cursor.value;
-      }
-    } else if (paginationType === 'offset') {
-      params.page = page.value;
-    }
-
-    return params;
+  const snapshot = (): TableQueryState => ({
+    search: debouncedSearch.value || undefined,
+    limit: itemsPerPage.value,
+    sortKey: sortKey.value || undefined,
+    order: order.value || undefined,
+    filters: filters.value as Record<string, unknown>,
+    page: page.value,
+    cursor: cursor.value,
+    paginationType,
+    extra: query ? toValue(query) : undefined,
   });
+
+  const buildParams = (overrides: Partial<TableQueryState> = {}): TableParams =>
+    contract.toParams({ ...snapshot(), ...overrides });
+
+  const baseParams = computed<TableParams>(() => buildParams());
 
   const hasSearch = computed(() => {
     return search.value.trim().length > 0 || debouncedSearch.value.trim().length > 0;
@@ -120,6 +107,7 @@ export function useTableState<TFilters extends object>(
     hasActiveFilters,
     itemsPerPage,
     baseParams,
+    buildParams,
     page,
     cursor,
     sortKey,

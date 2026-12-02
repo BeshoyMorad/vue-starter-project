@@ -23,21 +23,22 @@
     (e: 'update:modelValue', value: string): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits);
+  const { value: modelValue, bindings } = useFieldModel(props, emits);
 </script>
 
 <template>
   <FieldShell
     :id="id"
+    :required="required"
     label-mode="none"
     :name="name"
     :description="description"
     :container-class="containerClass"
   >
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseRadio
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :disabled="disabled"
         :label="label"
         :test-id="testId"

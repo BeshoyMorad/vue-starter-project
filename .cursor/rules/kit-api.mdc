@@ -1,0 +1,7 @@
+---
+description: Kit API helpers. Mirrors .claude/rules/kit/api.md
+globs: **/*.ts, **/*.vue
+alwaysApply: false
+---
+
+Read and follow [api.md](mdc:.claude/rules/kit/api.md). It is the single source for this rule; do not copy it here.

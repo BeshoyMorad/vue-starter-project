@@ -5,12 +5,15 @@
   import Card from '@/components/card/ExampleCard.vue';
   import { useI18n } from 'vue-i18n';
 
+  import { useTableLabels } from '@/composables/useTableLabels';
   import {
     TABLE_DEFINITION_CODE,
     allUsers,
     TABLE_CODE_HEADER_SCRIPT,
     TABLE_CODE_HEADER_TEMPLATE,
   } from '../constants/constants';
+
+  const tableLabels = useTableLabels();
 
   const { t } = useI18n();
 
@@ -64,7 +67,7 @@
     >
       <template #preview>
         <div class="bg-surface-secondary border-border-base/50 w-full rounded-lg border p-6">
-          <Table :columns="columns" :value="allUsers.slice(0, 5)" />
+          <Table :labels="tableLabels" :columns="columns" :value="allUsers.slice(0, 5)" />
         </div>
       </template>
     </Card>

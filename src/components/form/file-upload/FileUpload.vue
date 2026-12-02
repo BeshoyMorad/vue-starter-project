@@ -10,13 +10,14 @@
   });
 
   const props = withDefaults(defineProps<FileUploadProps>(), {
-    modelValue: () => [],
+    modelValue: undefined,
     disabled: false,
     placeholder: undefined,
     buttonLabel: undefined,
     allowedTypes: undefined,
     maxFiles: undefined,
     maxSizeMb: undefined,
+    labels: undefined,
     name: undefined,
     label: undefined,
     description: undefined,
@@ -27,7 +28,7 @@
     (e: 'update:modelValue', value: MediaValue[]): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits, []);
+  const { value: modelValue, bindings } = useFieldModel(props, emits, []);
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
   const baseSlots = useBaseSlots();
@@ -36,6 +37,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -45,16 +47,17 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseFileUpload
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :allowed-types="allowedTypes"
         :button-label="buttonLabel"
         :disabled="disabled"
         :max-files="maxFiles"
         :max-size-mb="maxSizeMb"
         :placeholder="placeholder"
+        :labels="labels"
         :test-id="testId"
       >
         <template v-for="slotName in baseSlots" :key="slotName" #[slotName]="slotProps">

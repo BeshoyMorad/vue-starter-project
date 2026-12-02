@@ -24,12 +24,13 @@
     (e: 'update:modelValue', value: string): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits);
+  const { value: modelValue, bindings } = useFieldModel(props, emits);
 </script>
 
 <template>
   <FieldShell
     :id="id"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -39,10 +40,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseRadioGroup
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :disabled="disabled"
         :layout="layout"
         :options="options"

@@ -9,7 +9,7 @@ Only report issues in changed lines. Severity: blocker > major > nit. Skip style
 - Navigation with a raw path string instead of `paths` route names; route left unguarded where siblings use `authGuard`
 
 ## Major
-- Envelope/pagination types redeclared locally, an adapter layer over API responses, or `as Meta`-style casts instead of editing the global contract in `src/types/global.d.ts`
+- Envelope/pagination types redeclared locally, an adapter layer over API responses, or `as Meta`-style casts instead of editing the contract in `src/types/api.ts`
 - Own file/image upload code, `useUploadImage` called from a component for a form field, or `File`/`tempUrl`/`MediaValue` sent in an API payload (use `Field.*Upload` + `useFormMedia`)
 - `v-model` on a submitted form field where nothing reads or changes the value (search/filter inputs and fields the component must read or change are fine)
 - `v-html`/`innerHTML` with unsanitized data, `target="_blank"` without `rel="noopener noreferrer"`, unvalidated redirect targets

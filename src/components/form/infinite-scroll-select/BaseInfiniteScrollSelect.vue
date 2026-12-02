@@ -8,7 +8,7 @@
     OptionValue extends keyof Option | ((data: Option) => Value)
   "
 >
-  import { useDataInfiniteScroll } from '@/composables';
+  import { useDataInfiniteScroll } from '@/composables/useDataInfiniteScroll';
   import { computed } from 'vue';
   import { Icon, InfiniteScroll } from '@/components';
   import { type AcceptableValue } from 'reka-ui';
@@ -35,11 +35,21 @@
       searchable: false,
       initialOptions: () => [],
       maxSelectedLabels: 4,
+      clearLabel: undefined,
+      removeLabel: undefined,
       excludeValues: () => [],
     }
   );
 
   const modelValue = defineModel<IsMultiple extends true ? Value[] : Value>();
+  // The combobox types its model on its own generics. Bridging through the plain reka-ui value
+  // type keeps this component compiling on every vue-tsc, without changing what is stored.
+  const comboboxModel = computed({
+    get: () => modelValue.value as AcceptableValue | AcceptableValue[] | undefined,
+    set: (value) => {
+      modelValue.value = value as typeof modelValue.value;
+    },
+  });
 
   const emits = defineEmits<{
     (e: 'selected', option: Option | undefined): void;
@@ -93,7 +103,7 @@
 
 <template>
   <Combobox
-    v-model="modelValue"
+    v-model="comboboxModel"
     v-model:search="search"
     :test-id="testId"
     :options="options"
@@ -107,6 +117,8 @@
     :loading="isPending"
     :class="props.class"
     :max-selected-labels="props.maxSelectedLabels"
+    :clear-label="props.clearLabel"
+    :remove-label="props.removeLabel"
     :searchable="searchable"
     :ignore-filter="true"
     @selected="emits('selected', $event)"

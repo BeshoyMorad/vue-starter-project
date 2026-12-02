@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'vue';
 import type { BaseFormFieldProps, FormFieldValidationProps } from '@/components/form/types';
+import type { EditorToolbarLabels } from './labels';
 
 export interface BaseEditorProps extends BaseFormFieldProps {
   modelValue?: string;
@@ -11,6 +12,8 @@ export interface BaseEditorProps extends BaseFormFieldProps {
   maxHeight?: string;
   class?: HTMLAttributes['class'];
   invalid?: boolean;
+  /** Toolbar tooltip and link-popover text; defaults are English. */
+  toolbarLabels?: Partial<EditorToolbarLabels>;
 }
 
 export type EditorProps = Omit<BaseEditorProps, 'invalid'> & FormFieldValidationProps;

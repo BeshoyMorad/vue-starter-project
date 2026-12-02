@@ -1,11 +1,17 @@
 import { computed, watchEffect, type Ref, type WritableComputedRef } from 'vue';
 import { usePreferredDark, useStorage } from '@vueuse/core';
-import { THEME_STORAGE_KEY, type Theme } from '@/constants/theme';
+
+type Theme = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = 'vue-starter-theme';
 
 // Module-level singleton so every useDarkTheme() call shares the same choice
 const themeChoice = useStorage<Theme | null>(THEME_STORAGE_KEY, null);
 
 watchEffect(() => {
+  // No document while rendering on a server; the browser applies the choice when it loads.
+  if (typeof document === 'undefined') return;
+
   if (themeChoice.value) {
     document.documentElement.setAttribute('data-theme', themeChoice.value);
   } else {

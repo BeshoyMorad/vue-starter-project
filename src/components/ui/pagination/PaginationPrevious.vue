@@ -28,11 +28,11 @@
 <template>
   <PaginationPrev
     data-slot="pagination-previous"
-    :class="cn(buttonVariants({ variant: 'ghost', size }), 'gap-1 px-2.5 sm:pr-2.5', props.class)"
+    :class="cn(buttonVariants({ variant: 'ghost', size }), 'gap-1 px-2.5 sm:pe-2.5', props.class)"
     v-bind="forwarded"
   >
     <slot>
-      <Icon icon="hugeicons--arrow-left-01" />
+      <Icon icon="hugeicons--arrow-left-01" class="rtl:rotate-180" />
     </slot>
   </PaginationPrev>
 </template>

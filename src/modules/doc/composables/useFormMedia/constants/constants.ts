@@ -19,7 +19,7 @@ export interface MediaValue {
 
 const API_CODE = `const { isUploading, uploadFormMedia, extractMediaPayload } = useFormMedia();
 
-uploadFormMedia(values, serviceType, setFieldValue?)  : Promise<void>
+uploadFormMedia(values, context, setFieldValue?)  : Promise<void>   // context = your UploadContext
   walks values (nested objects and arrays), uploads every MediaValue where
   isChanged && file && !mediaId, in parallel through useUploadImage, then
   writes mediaId back (setFieldValue(path, ...)). isUploading is true meanwhile.
@@ -35,7 +35,7 @@ createMediaValueList(items)       MediaValue[] from urls or { url, fileName }
 serializeMediaValues(values)      MediaValue -> mediaId | initialUrl (simple payloads)`;
 
 const USAGE_CODE = `const onSubmit = handleSubmit(async (values) => {
-  await uploadFormMedia(values, 'PHOTO', setFieldValue);
+  await uploadFormMedia(values, { serviceType: 'PHOTO' }, setFieldValue);
   const { mediaIdsToAdd, mediaUrlsToRemove } = extractMediaPayload(values);
   await mutateAsync({ ...rest, mediaIdsToAdd, mediaUrlsToRemove });
 });
@@ -47,7 +47,7 @@ const NOTES_CODE = `- Works on any depth: logo, profile.avatar, documents[2].fil
 - Safe to call twice: values that already have a mediaId are skipped
 - If one upload fails, Promise.all rejects, isUploading resets (finally) and the
   error toast comes from useUploadImage; the files that succeeded keep their mediaId
-- It does not validate. Use optionalMediaSchema / requiredMediaSchema in the schema`;
+- It does not validate. Use rules.media() (or rules.media({ required: false })) in the schema`;
 
 const SECTIONS: readonly DocSection[] = [
   {

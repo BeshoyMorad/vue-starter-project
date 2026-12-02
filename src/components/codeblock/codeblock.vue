@@ -1,7 +1,12 @@
 <script setup lang="ts">
-  const { code, header } = defineProps<{
+  const {
+    code,
+    header = undefined,
+    copiedMessage = 'Copied to clipboard',
+  } = defineProps<{
     code: string;
     header?: string;
+    copiedMessage?: string;
   }>();
   import { ref } from 'vue';
   import { success } from '@/utils/toast';
@@ -10,7 +15,7 @@
 
   async function copyCode() {
     await navigator.clipboard.writeText(code);
-    success('Copied to clipboard');
+    success(copiedMessage);
     copied.value = true;
 
     setTimeout(() => {

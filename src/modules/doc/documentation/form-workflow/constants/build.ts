@@ -7,7 +7,7 @@ export const useCreateCustomTokenMutation = () => {
   return useMutation<ApiResponse<unknown>, unknown, CreateCustomTokenPayload>({
     mutationFn: (payload) => assetsServices.createCustomToken(payload),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.assets.list() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.assets.list.queryKey });
       success(data.message || 'Custom token added successfully');
     },
     // no onError here when the composable maps errors (see below)
@@ -31,7 +31,7 @@ export function useCustomTokenForm(options?: { onSuccess?: () => void }) {
   const onSubmit = handleSubmit(async (values) => {
     errorMessage.value = undefined;
     try {
-      await uploadFormMedia(values, 'ASSETS', setFieldValue);        // 1) upload new files
+      await uploadFormMedia(values, { serviceType: 'ASSETS' }, setFieldValue);        // 1) upload new files
       const { mediaIdsToAdd } = extractMediaPayload(values);          // 2) ids for the API
       await mutateAsync({                                             // 3) map + send
         name: values.name,
@@ -53,7 +53,7 @@ export function useCustomTokenForm(options?: { onSuccess?: () => void }) {
 
 const TEMPLATE_CODE = `<!-- src/modules/assets/components/CustomTokenForm.vue -->
 <script setup lang="ts">
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { TEST_IDS } from '@/constants/testIds';
   import { useCustomTokenForm } from '@/modules/assets/composables/useCustomTokenForm';
 
   const emit = defineEmits<{ (e: 'close'): void }>();
@@ -91,7 +91,7 @@ const LINK_ITEMS = [
   {
     name: ':test-id',
     description:
-      'Required on every Field and Button. Take the value from TEST_IDS in src/lib/test-ids.ts; add new keys there.',
+      'Required on every Field and Button. Take the value from TEST_IDS in src/constants/testIds.ts; add new keys there.',
   },
   {
     name: 'type="submit" + @submit.prevent',

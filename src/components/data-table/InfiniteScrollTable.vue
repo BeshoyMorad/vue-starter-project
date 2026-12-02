@@ -4,7 +4,9 @@
   import { useInfiniteScroll } from '@vueuse/core';
   import { type ColumnDef } from '@tanstack/vue-table';
   import { cn } from '@/utils';
-  import { Icon, Skeleton, EmptyPlaceholder, TableErrorState } from '@/components';
+  import { mergeLabels } from '@/utils/labels';
+  import { defaultTableLabels, type TableLabels } from './labels';
+  import { Icon, Skeleton, EmptyPlaceholder, ErrorPlaceholder } from '@/components';
   import {
     Table,
     TableHeader,
@@ -35,6 +37,8 @@
     isFilteredEmpty?: boolean;
     isSearchEmpty?: boolean;
     isError?: boolean;
+    /** Empty-state text; defaults are English. */
+    labels?: Partial<TableLabels>;
     errorAction?: () => void;
   }
 
@@ -46,7 +50,9 @@
     clickable: false,
     isError: false,
     errorAction: undefined,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultTableLabels, props.labels));
   const emit = defineEmits<{
     (e: 'load-more'): void;
     (e: 'sort', sorting: { sortKey?: string; order?: 'ASC' | 'DESC' }): void;
@@ -112,14 +118,19 @@
       maxHeight: props.maxHeight,
     }"
   >
-    <TableHeader class="bg-background-surface sticky top-0 z-20 shadow-sm">
+    <TableHeader class="bg-bg-surface sticky top-0 z-20 shadow-sm">
       <TableHead :table="table" />
     </TableHeader>
 
     <TableBody>
       <UITableRow v-if="isError && !table.getRowModel().rows?.length">
         <TableCell :colspan="columns.length">
-          <TableErrorState :button-action="errorAction" />
+          <ErrorPlaceholder
+            :title="text.errorTitle"
+            :description="text.errorDescription"
+            :button-label="text.retry"
+            :button-action="errorAction"
+          />
         </TableCell>
       </UITableRow>
 
@@ -137,7 +148,7 @@
           :key="row.id"
           :row="row"
           :index="index"
-          :class="cn(isRowClickable && 'hover:bg-default-hovered cursor-pointer transition-colors')"
+          :class="cn(isRowClickable && 'hover:bg-bg-hovered cursor-pointer transition-colors')"
           @click="handleRowClick(row.original, $event)"
         />
       </template>
@@ -148,15 +159,15 @@
             <EmptyPlaceholder
               v-if="isSearchEmpty"
               icon="hugeicons--search-remove"
-              title="No Results Found"
-              description="No data matches your current search."
+              :title="text.noResultsTitle"
+              :description="text.noSearchResults"
             />
 
             <EmptyPlaceholder
               v-else-if="isFilteredEmpty"
               icon="hugeicons--search-remove"
-              title="No Results Found"
-              description="No data matches your current filters."
+              :title="text.noResultsTitle"
+              :description="text.noFilterResults"
             />
 
             <EmptyPlaceholder v-else icon="hugeicons--search-remove" />

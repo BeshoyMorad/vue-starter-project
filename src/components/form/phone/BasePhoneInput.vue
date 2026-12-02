@@ -6,6 +6,8 @@
   import { inputVariants } from '@/components/ui/input';
   import { Popover } from '@/components/ui/popover';
   import { Icon } from '@/components';
+  import { mergeLabels } from '@/utils/labels';
+  import { defaultPhoneInputLabels } from './labels';
   import type { BasePhoneInputProps } from './types';
 
   defineOptions({
@@ -20,7 +22,9 @@
     placeholder: '000 000 0000',
     disabled: false,
     showClear: false,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultPhoneInputLabels, props.labels));
 
   const emits = defineEmits<{
     (e: 'update:modelValue', value: string): void;
@@ -141,17 +145,17 @@
           type="button"
           :data-test-id="`${testId}-country-trigger`"
           :disabled="disabled"
-          class="border-border-disabled hover:bg-default-hovered flex h-full shrink-0 cursor-pointer items-center gap-1.5 border-r px-3 py-2 transition-colors duration-200 focus:outline-none"
+          class="border-border-disabled hover:bg-bg-hovered flex h-full shrink-0 cursor-pointer items-center gap-1.5 border-e px-3 py-2 transition-colors duration-200 focus:outline-none"
         >
           <span class="text-2xl leading-none select-none">{{ selectedCountryData.flag }}</span>
 
-          <span class="text-foreground text-sm font-medium tabular-nums">
+          <span class="text-text-default text-sm font-medium tabular-nums">
             {{ selectedCountryData.dialCode }}
           </span>
 
           <Icon
             icon="hugeicons--arrow-down-01"
-            class="text-foreground-disabled size-3.5 shrink-0 transition-transform duration-200"
+            class="text-text-disabled size-3.5 shrink-0 transition-transform duration-200"
             :class="{ 'rotate-180': isOpen }"
           />
         </button>
@@ -165,12 +169,12 @@
               ref="searchInputRef"
               v-model="searchQuery"
               type="text"
-              placeholder="Search country or code..."
+              :placeholder="text.searchCountry"
               :data-test-id="`${testId}-country-search`"
-              class="border-border-disabled text-foreground placeholder:text-foreground-placeholder enabled:hover:border-border-primary enabled:focus:border-border-primary w-full appearance-none rounded-md border py-1 ps-3 pe-10 text-sm shadow-sm outline-hidden transition-colors duration-200"
+              class="border-border-disabled text-text-default placeholder:text-text-placeholder enabled:hover:border-border-primary enabled:focus:border-border-primary w-full appearance-none rounded-md border py-1 ps-3 pe-10 text-sm shadow-sm outline-hidden transition-colors duration-200"
             />
-            <span class="pointer-events-none absolute top-1/2 right-3 z-1 -mt-2 leading-none">
-              <Icon icon="hugeicons--search-02" class="text-foreground-disabled size-4" />
+            <span class="pointer-events-none absolute end-3 top-1/2 z-1 -mt-2 leading-none">
+              <Icon icon="hugeicons--search-02" class="text-text-disabled size-4" />
             </span>
           </div>
         </div>
@@ -186,9 +190,9 @@
               :class="
                 cn(
                   'relative flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-sm border-none bg-transparent px-2 py-2 text-sm font-normal whitespace-nowrap transition-colors duration-200',
-                  'hover:bg-default-hovered',
+                  'hover:bg-bg-hovered',
                   {
-                    'bg-background font-medium': country.code === selectedCountry,
+                    'bg-bg-surface font-medium': country.code === selectedCountry,
                   }
                 )
               "
@@ -199,16 +203,18 @@
                   {{ country.flag }}
                 </span>
 
-                <span class="text-foreground flex-1 truncate">{{ country.name }}</span>
+                <span class="text-text-default flex-1 truncate">{{ country.name }}</span>
               </div>
 
-              <span class="text-foreground-disabled ml-auto shrink-0 tabular-nums">
+              <span class="text-text-disabled ms-auto shrink-0 tabular-nums">
                 {{ country.dialCode }}
               </span>
             </button>
           </template>
 
-          <p v-else class="text-foreground-disabled py-6 text-center text-sm">No countries found</p>
+          <p v-else class="text-text-disabled py-6 text-center text-sm">
+            {{ text.noCountries }}
+          </p>
         </div>
       </div>
     </Popover>
@@ -221,7 +227,7 @@
       :placeholder="placeholder"
       :disabled="disabled"
       :data-test-id="testId"
-      class="text-foreground placeholder:text-foreground-placeholder min-w-0 flex-1 bg-transparent px-4 py-3 text-sm outline-none"
+      class="text-text-default placeholder:text-text-placeholder min-w-0 flex-1 bg-transparent px-4 py-3 text-sm outline-none"
     />
 
     <!-- Clear button -->
@@ -229,8 +235,8 @@
       v-if="showClear && hasValue"
       type="button"
       :data-test-id="`${testId}-clear`"
-      aria-label="Clear phone number"
-      class="text-foreground-placeholder flex cursor-pointer items-center px-2 transition-colors duration-200 focus:outline-none"
+      :aria-label="text.clear"
+      class="text-text-placeholder flex cursor-pointer items-center px-2 transition-colors duration-200 focus:outline-none"
       @click="clearField"
     >
       <Icon icon="hugeicons--cancel-01" class="text-text-placeholder cursor-pointer" />

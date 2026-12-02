@@ -1,3 +1,4 @@
+import type { CursorPaginatedResponse, OffsetPaginatedResponse } from '@/types/api';
 import type { TableParams } from '@/composables';
 
 export interface MockUser {
@@ -142,7 +143,7 @@ export const getMockOffsetUsers = async (
   await delay(500);
 
   const page = params.page ?? 1;
-  const limit = params.limit;
+  const limit = params.limit ?? 10;
 
   const start = (page - 1) * limit;
   const end = start + limit;
@@ -170,7 +171,7 @@ export const getMockCursorUsers = async (
 ): Promise<CursorPaginatedResponse<MockUser>> => {
   await delay(500);
 
-  const limit = params.limit;
+  const limit = params.limit ?? 10;
 
   const start = params.cursor ? Number(params.cursor) : 0;
   const end = start + limit;

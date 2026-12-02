@@ -1,15 +1,18 @@
 <script setup lang="ts">
-  /* eslint-disable max-lines */
-  import { ref, computed, onMounted } from 'vue';
+  import { ref, computed, onMounted, reactive, toRefs } from 'vue';
   import { useVModel } from '@vueuse/core';
   import { cn } from '@/utils';
   import { copyToClipboard } from '@/utils/clipboard';
-  import { Popover } from '@/components/ui/popover';
-  import { Icon } from '@/components';
-  import { inputVariants } from '@/components/ui/input';
+  import { mergeLabels } from '@/utils/labels';
   import type { BaseInputColorProps } from './types';
-  import { DEFAULT_PRESETS, isValidHexColor } from './constants';
-  import ColorPopoverContent from './ColorPopoverContent.vue';
+  import { defaultInputColorLabels } from './labels';
+  import { DEFAULT_PRESETS } from './constants';
+  import { useColorField } from './useColorField';
+  import { provideColorField, type ColorFieldContext } from './colorFieldContext';
+  import ColorWheelVariant from './ColorWheelVariant.vue';
+  import ColorSwatchVariant from './ColorSwatchVariant.vue';
+  import ColorDefaultVariant from './ColorDefaultVariant.vue';
+  import ColorPalettePopover from './ColorPalettePopover.vue';
   import { useInPageEyeDropper, EYEDROPPER_PEN_CURSOR } from './useInPageEyeDropper';
 
   defineOptions({
@@ -39,7 +42,9 @@
     inputClass: undefined,
     triggerClass: undefined,
     wheelClass: undefined,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultInputColorLabels, props.labels));
 
   const emits = defineEmits<{
     (e: 'update:modelValue', value: string): void;
@@ -62,107 +67,34 @@
     hasEyeDropper.value = typeof window !== 'undefined' && 'EyeDropper' in window;
   });
 
-  // Check if current text is a valid hex code
-  const isValidHex = computed(() => {
-    const val = (modelValue.value || '').trim();
-    if (!val) return false;
-    return isValidHexColor(val);
-  });
-
-  // Calculate invalid state
-  const isColorInvalid = computed(() => {
-    if (props.ariaInvalid !== undefined) {
-      return props.ariaInvalid;
-    }
-    if (props.validate === false) {
-      return false;
-    }
-    if (typeof props.validate === 'function') {
-      const res = props.validate(modelValue.value || '');
-      return typeof res === 'string' ? true : !res;
-    }
-    const val = (modelValue.value || '').trim();
-    if (!val) {
-      return props.required;
-    }
-    return !isValidHex.value;
-  });
-
-  // Error message computation
-  const computedErrorMessage = computed(() => {
-    if (props.errorMessage) return props.errorMessage;
-    if (typeof props.validate === 'function') {
-      const res = props.validate(modelValue.value || '');
-      if (typeof res === 'string') return res;
-    }
-    const val = (modelValue.value || '').trim();
-    if (!val && props.required) {
-      return 'Color is required.';
-    }
-    if (val && !isValidHex.value) {
-      return 'Please enter a valid hex color (e.g. #3b82f6).';
-    }
-    return '';
-  });
+  const {
+    isValidHex,
+    isColorInvalid,
+    computedErrorMessage,
+    activeColor,
+    shouldShowInput,
+    shapeClass,
+    normalizedHex,
+    rgbDisplay,
+    rightPaddingClass,
+  } = useColorField(props, modelValue, text);
 
   const showError = computed(() => {
     return isTouched.value && isColorInvalid.value && !!computedErrorMessage.value;
   });
 
-  const activeColor = computed<string>(() => {
-    if (isValidHex.value && modelValue.value) {
-      return modelValue.value;
-    }
-    return props.defaultValue || '#3b82f6';
-  });
-
-  const shouldShowInput = computed(() => {
-    if (typeof props.showInput === 'boolean') return props.showInput;
-    return props.variant === 'default';
-  });
-
-  const shapeClass = computed(() => {
-    if (props.shape === 'circle' || props.variant === 'wheel') {
-      return 'rounded-full';
-    }
-    return 'rounded-md';
-  });
-
-  // Ensure 6-digit hex for native input: e.g. #fff -> #ffffff
-  const normalizedHex = computed(() => {
-    const val = (modelValue.value || '').trim();
-    if (!val) return '#000000';
-    let hex = val.startsWith('#') ? val.slice(1) : val;
-    if (hex.length === 3) {
-      hex = hex
-        .split('')
-        .map((c) => c + c)
-        .join('');
-    }
-    if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
-      return `#${hex.toLowerCase()}`;
-    }
-    return '#000000';
-  });
-
-  // Convert hex to rgb string for preview
-  const rgbDisplay = computed(() => {
-    const hex = normalizedHex.value.slice(1);
-    const r = parseInt(hex.slice(0, 2), 16) || 0;
-    const g = parseInt(hex.slice(2, 4), 16) || 0;
-    const b = parseInt(hex.slice(4, 6), 16) || 0;
-    return `rgb(${r}, ${g}, ${b})`;
-  });
-
-  // Dynamic right padding depending on which icon buttons are rendered
-  const rightPaddingClass = computed(() => {
-    const hasRightDropper = props.showEyeDropper;
-    const hasRightCopy = props.showCopy;
-
-    if (hasRightDropper && hasRightCopy) return 'pr-20';
-    if (hasRightDropper || hasRightCopy) return 'pr-11';
-    return 'pr-3';
-  });
+  const paletteProps = computed(() => ({
+    labels: text.value,
+    color: activeColor.value,
+    rgbDisplay: rgbDisplay.value,
+    presets: props.presets,
+    showPresets: props.showPresets,
+    showCustomPicker: props.showCustomPicker,
+    showEyeDropper: props.showEyeDropper,
+    hasEyeDropper: hasEyeDropper.value,
+    testId: props.testId,
+    isCopied: isCopied.value,
+  }));
 
   function handleTextInput(e: Event) {
     isTouched.value = true;
@@ -226,12 +158,38 @@
 
   async function copyColor() {
     if (!modelValue.value) return;
-    await copyToClipboard(modelValue.value);
+    if (!(await copyToClipboard(modelValue.value))) return;
     isCopied.value = true;
     setTimeout(() => {
       isCopied.value = false;
     }, 1500);
   }
+
+  provideColorField(
+    reactive({
+      ...toRefs(props),
+      modelValue,
+      activeColor,
+      isValidHex,
+      isColorInvalid,
+      computedErrorMessage,
+      showError,
+      isPopoverOpen,
+      isCopied,
+      hasEyeDropper,
+      shouldShowInput,
+      shapeClass,
+      rightPaddingClass,
+      text,
+      paletteProps,
+      openNativePicker,
+      openEyeDropper,
+      copyColor,
+      handleTextInput,
+      handleBlur,
+      selectPreset,
+    }) as unknown as ColorFieldContext
+  );
 </script>
 
 <template>
@@ -250,7 +208,14 @@
 
     <!-- 1. Optional Trigger Slot Override (Replaces entire input/trigger) -->
     <div v-if="$slots.trigger" :class="cn('inline-flex items-center gap-3', wrapperClass)">
-      <Popover v-model:open="isPopoverOpen" align="start" class="w-64 p-3" :show-arrow="true">
+      <ColorPalettePopover
+        v-model:open="isPopoverOpen"
+        v-bind="paletteProps"
+        @select-preset="selectPreset"
+        @copy-color="copyColor"
+        @open-native-picker="openNativePicker"
+        @open-eye-dropper="openEyeDropper"
+      >
         <template #trigger>
           <slot
             name="trigger"
@@ -266,313 +231,26 @@
             :disabled="disabled || readonly"
           />
         </template>
-
-        <ColorPopoverContent
-          :color="activeColor"
-          :rgb-display="rgbDisplay"
-          :presets="presets"
-          :show-presets="showPresets"
-          :show-custom-picker="showCustomPicker"
-          :show-eye-dropper="showEyeDropper"
-          :has-eye-dropper="hasEyeDropper"
-          :test-id="testId"
-          :is-copied="isCopied"
-          @select-preset="selectPreset"
-          @copy-color="copyColor"
-          @open-native-picker="openNativePicker"
-          @open-eye-dropper="openEyeDropper"
-        />
-      </Popover>
+      </ColorPalettePopover>
     </div>
 
-    <!-- 2. Variant: Wheel (First wheel chooses the color, second circle displays the color) -->
-    <div
-      v-else-if="variant === 'wheel'"
-      :class="cn('inline-flex items-center gap-3', wrapperClass)"
-    >
-      <!-- First Wheel: Trigger for choosing color -->
-      <Popover v-model:open="isPopoverOpen" align="start" class="w-64 p-3" :show-arrow="true">
-        <template #trigger>
-          <button
-            type="button"
-            :disabled="disabled || readonly"
-            :data-test-id="`${testId}-wheel-trigger`"
-            title="Choose color"
-            :class="
-              cn(
-                'group focus:ring-primary-500 relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-300 shadow-xs transition-transform hover:scale-110 focus:ring-2 focus:outline-none active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700',
-                wheelClass
-              )
-            "
-            style="
-              background: conic-gradient(
-                from 0deg,
-                #ff0000,
-                #ffff00,
-                #00ff00,
-                #00ffff,
-                #0000ff,
-                #ff00ff,
-                #ff0000
-              );
-            "
-          >
-            <span class="sr-only">Choose color</span>
-          </button>
-        </template>
-
-        <ColorPopoverContent
-          :color="activeColor"
-          :rgb-display="rgbDisplay"
-          :presets="presets"
-          :show-presets="showPresets"
-          :show-custom-picker="showCustomPicker"
-          :show-eye-dropper="showEyeDropper"
-          :has-eye-dropper="hasEyeDropper"
-          :test-id="testId"
-          :is-copied="isCopied"
-          @select-preset="selectPreset"
-          @copy-color="copyColor"
-          @open-native-picker="openNativePicker"
-          @open-eye-dropper="openEyeDropper"
-        />
-      </Popover>
-
-      <!-- Second Circle: Displays the color (no function) -->
-      <div
-        :data-test-id="`${testId}-display`"
-        :class="
-          cn(
-            'size-8 shrink-0 rounded-full border border-neutral-300 shadow-xs dark:border-neutral-700',
-            triggerClass
-          )
-        "
-        :style="{ backgroundColor: activeColor }"
-        :title="`Selected color: ${activeColor}`"
-      />
-
-      <!-- Optional Hex Text Input if requested -->
-      <input
-        v-if="shouldShowInput"
-        :value="modelValue"
-        :placeholder="placeholder"
-        :disabled="disabled"
-        :readonly="readonly"
-        :aria-invalid="isColorInvalid ? 'true' : undefined"
-        :data-test-id="testId"
-        v-bind="$attrs"
-        :class="
-          cn(
-            inputVariants(),
-            'inline-flex h-10 w-32 px-3 font-mono text-sm tracking-wider',
-            inputClass,
-            $attrs.class
-          )
-        "
-        @input="handleTextInput"
-        @blur="handleBlur"
-      />
-    </div>
+    <ColorWheelVariant v-else-if="variant === 'wheel'" v-bind="$attrs" />
 
     <!-- 3. Variant: Swatch (Single button swatch without text input) -->
-    <div
-      v-else-if="variant === 'swatch'"
-      :class="cn('inline-flex items-center gap-3', wrapperClass)"
-    >
-      <Popover v-model:open="isPopoverOpen" align="start" class="w-64 p-3" :show-arrow="true">
-        <template #trigger>
-          <button
-            type="button"
-            :disabled="disabled"
-            :data-test-id="`${testId}-swatch-trigger`"
-            :class="
-              cn(
-                'group focus:ring-primary-500 relative flex size-8 shrink-0 cursor-pointer items-center justify-center border border-neutral-300 shadow-xs transition-transform hover:scale-110 focus:ring-2 focus:outline-none active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700',
-                shapeClass,
-                triggerClass
-              )
-            "
-            :style="{ backgroundColor: activeColor }"
-            :title="`Current color: ${activeColor}`"
-          >
-            <span class="sr-only">Open color palette</span>
-          </button>
-        </template>
-
-        <ColorPopoverContent
-          :color="activeColor"
-          :rgb-display="rgbDisplay"
-          :presets="presets"
-          :show-presets="showPresets"
-          :show-custom-picker="showCustomPicker"
-          :show-eye-dropper="showEyeDropper"
-          :has-eye-dropper="hasEyeDropper"
-          :test-id="testId"
-          :is-copied="isCopied"
-          @select-preset="selectPreset"
-          @copy-color="copyColor"
-          @open-native-picker="openNativePicker"
-          @open-eye-dropper="openEyeDropper"
-        />
-      </Popover>
-
-      <!-- Optional Hex Text Input if requested -->
-      <input
-        v-if="shouldShowInput"
-        :value="modelValue"
-        :placeholder="placeholder"
-        :disabled="disabled"
-        :readonly="readonly"
-        :aria-invalid="isColorInvalid ? 'true' : undefined"
-        :data-test-id="testId"
-        v-bind="$attrs"
-        :class="
-          cn(
-            inputVariants(),
-            'inline-flex h-10 w-32 px-3 font-mono text-sm tracking-wider',
-            inputClass,
-            $attrs.class
-          )
-        "
-        @input="handleTextInput"
-        @blur="handleBlur"
-      />
-    </div>
+    <ColorSwatchVariant v-else-if="variant === 'swatch'" v-bind="$attrs" />
 
     <!-- 4. Default: Standard text input with embedded swatch and full validation -->
-    <div v-else class="w-full">
-      <div :class="cn('relative flex w-full items-center', wrapperClass)">
-        <!-- Swatch Trigger + Popover inside the input -->
-        <div class="absolute inset-y-0 left-2.5 z-10 flex items-center">
-          <Popover v-model:open="isPopoverOpen" align="start" class="w-64 p-3" :show-arrow="true">
-            <template #trigger>
-              <!-- Optional Swatch Slot -->
-              <slot
-                name="swatch"
-                :color="activeColor"
-                :is-valid="isValidHex"
-                :is-invalid="isColorInvalid"
-                :is-open="isPopoverOpen"
-                :open-popover="() => (isPopoverOpen = true)"
-              >
-                <button
-                  type="button"
-                  :disabled="disabled"
-                  :data-test-id="`${testId}-swatch-trigger`"
-                  :class="
-                    cn(
-                      'group focus:ring-primary-500 relative flex size-6 shrink-0 cursor-pointer items-center justify-center border shadow-xs transition-transform hover:scale-105 focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                      isColorInvalid
-                        ? 'border-danger-500 ring-danger-500 ring-1'
-                        : 'border-neutral-300 dark:border-neutral-700',
-                      shapeClass,
-                      triggerClass
-                    )
-                  "
-                  :style="{ backgroundColor: activeColor }"
-                  :title="isColorInvalid ? 'Invalid color' : `Current color: ${activeColor}`"
-                >
-                  <Icon
-                    v-if="isColorInvalid && (modelValue || '').trim().length > 0"
-                    icon="hugeicons--alert-circle"
-                    class="text-danger-500 size-3.5 drop-shadow-sm"
-                  />
-                  <span class="sr-only">Open color palette</span>
-                </button>
-              </slot>
-            </template>
-
-            <ColorPopoverContent
-              :color="activeColor"
-              :rgb-display="rgbDisplay"
-              :presets="presets"
-              :show-presets="showPresets"
-              :show-custom-picker="showCustomPicker"
-              :show-eye-dropper="showEyeDropper"
-              :has-eye-dropper="hasEyeDropper"
-              :test-id="testId"
-              :is-copied="isCopied"
-              @select-preset="selectPreset"
-              @copy-color="copyColor"
-              @open-native-picker="openNativePicker"
-              @open-eye-dropper="openEyeDropper"
-            />
-          </Popover>
-        </div>
-
-        <!-- Hex Text Input -->
-        <input
-          :value="modelValue"
-          :placeholder="placeholder"
-          :disabled="disabled"
-          :readonly="readonly"
-          :aria-invalid="isColorInvalid ? 'true' : undefined"
-          :data-test-id="testId"
-          v-bind="$attrs"
-          :class="
-            cn(
-              inputVariants(),
-              'inline-flex h-10 w-full pl-11 font-mono text-sm tracking-wider',
-              rightPaddingClass,
-              inputClass,
-              $attrs.class
-            )
-          "
-          @input="handleTextInput"
-          @blur="handleBlur"
-        />
-
-        <!-- Right Controls: EyeDropper & Copy -->
-        <slot
-          name="actions"
-          :color="activeColor"
-          :is-copied="isCopied"
-          :copy-color="copyColor"
-          :open-eye-dropper="openEyeDropper"
-          :has-eye-dropper="hasEyeDropper"
-        >
-          <div
-            v-if="showEyeDropper || showCopy"
-            class="absolute inset-y-0 right-2.5 flex items-center gap-1"
-          >
-            <button
-              v-if="showEyeDropper"
-              type="button"
-              tabindex="-1"
-              :disabled="disabled || readonly"
-              :data-test-id="`${testId}-eyedropper`"
-              title="Pick color from screen"
-              class="text-text-secondary hover:text-text-default flex size-7 items-center justify-center rounded-md transition-colors hover:bg-neutral-100 focus:outline-none disabled:opacity-40 dark:hover:bg-neutral-800"
-              @click="openEyeDropper"
-            >
-              <Icon icon="hugeicons--dropper" class="size-4" />
-            </button>
-
-            <button
-              v-if="showCopy"
-              type="button"
-              tabindex="-1"
-              :data-test-id="`${testId}-copy`"
-              title="Copy color hex"
-              class="text-text-secondary hover:text-text-default flex size-7 items-center justify-center rounded-md transition-colors hover:bg-neutral-100 focus:outline-none dark:hover:bg-neutral-800"
-              @click="copyColor"
-            >
-              <Icon
-                :icon="isCopied ? 'hugeicons--tick-01' : 'hugeicons--copy-01'"
-                :class="isCopied ? 'size-4 text-emerald-500' : 'size-4'"
-              />
-            </button>
-          </div>
-        </slot>
-      </div>
-
-      <!-- Error message slot -->
-      <slot name="error" :error="computedErrorMessage" :is-invalid="isColorInvalid">
-        <p v-if="showError" class="text-danger-500 mt-1 text-xs font-medium">
-          {{ computedErrorMessage }}
-        </p>
-      </slot>
-    </div>
+    <ColorDefaultVariant v-else v-bind="$attrs">
+      <template v-if="$slots.swatch" #swatch="slotProps">
+        <slot name="swatch" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots.actions" #actions="slotProps">
+        <slot name="actions" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots.error" #error="slotProps">
+        <slot name="error" v-bind="slotProps" />
+      </template>
+    </ColorDefaultVariant>
   </div>
 
   <!-- In-Page Eyedropper Magnifier Overlay (Active when native EyeDropper API is unavailable) -->
@@ -586,7 +264,7 @@
       <!-- Floating Magnifier Loupe Tracker -->
       <div
         data-eyedropper-ignore
-        class="pointer-events-none fixed flex items-center gap-2.5 rounded-full border border-white/30 bg-neutral-900/90 py-1.5 pr-3.5 pl-2 shadow-2xl backdrop-blur-md transition-transform duration-75"
+        class="pointer-events-none fixed flex items-center gap-2.5 rounded-full border border-white/30 bg-neutral-900/90 py-1.5 ps-2 pe-3.5 shadow-2xl backdrop-blur-md transition-transform duration-75"
         :style="{
           left: `${inPageEyeDropper.cursorX.value + 16}px`,
           top: `${inPageEyeDropper.cursorY.value - 36}px`,
@@ -600,7 +278,7 @@
           <span class="font-mono text-xs font-semibold tracking-wider text-white">
             {{ inPageEyeDropper.currentHex.value }}
           </span>
-          <span class="text-[10px] text-neutral-300"> Click to pick • Esc to cancel </span>
+          <span class="text-[10px] text-neutral-300">{{ text.pickHint }}</span>
         </div>
       </div>
     </div>

@@ -1,20 +1,21 @@
 <script setup lang="ts">
   import { ref, onErrorCaptured, nextTick, type ComponentPublicInstance } from 'vue';
-  import { ExceptionState } from '@/components';
-  import { config } from '@/config/env';
-  import fallbackImage from '@/assets/images/internal-server-error.png';
+  import { ErrorPlaceholder } from '@/components';
 
   interface Props {
     fallbackTitle?: string;
     fallbackDescription?: string;
-    showDetails?: boolean;
+    retryLabel?: string;
+    /** Illustration of the fallback screen. Without it the screen shows no picture. */
+    image?: string;
     logError?: (error: Error, info: string, instance: ComponentPublicInstance | null) => void;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     fallbackTitle: 'Something went wrong',
     fallbackDescription: 'An unexpected error occurred while loading this section.',
-    showDetails: () => config.env === 'development',
+    retryLabel: 'Try again',
+    image: undefined,
     logError: undefined,
   });
 
@@ -82,12 +83,14 @@
     :reset="reset"
   />
 
-  <ExceptionState
+  <ErrorPlaceholder
     v-else
-    :image="fallbackImage"
+    class="bg-bg-surface min-h-screen p-8"
+    :image="image"
+    :image-alt="fallbackTitle"
     :title="fallbackTitle"
     :description="fallbackDescription"
-    button-label="Try again"
+    :button-label="retryLabel"
     :button-action="reset"
   />
 </template>

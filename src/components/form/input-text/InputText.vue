@@ -24,7 +24,7 @@
     (e: 'update:modelValue', value: string | number): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits);
+  const { value: modelValue, bindings } = useFieldModel(props, emits);
   const baseSlots = useBaseSlots();
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
@@ -33,6 +33,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -42,10 +43,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseInputText
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :test-id="testId"
         :icon="icon"
         :icon-position="iconPosition"

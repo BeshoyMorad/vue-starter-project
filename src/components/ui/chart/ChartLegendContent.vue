@@ -50,7 +50,7 @@
     <div
       v-for="{ key, itemConfig } in payload"
       :key="key"
-      :class="cn('[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3')"
+      :class="cn('[&>svg]:text-text-caption flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3')"
     >
       <component :is="itemConfig.icon" v-if="itemConfig.icon" />
       <div

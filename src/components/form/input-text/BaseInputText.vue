@@ -33,7 +33,7 @@
       v-if="
         $slots.left || (icon && iconPosition === 'left') || (loading && iconPosition === 'left')
       "
-      class="text-text-disabled absolute left-3 flex items-center justify-center"
+      class="text-text-disabled absolute start-3 flex items-center justify-center"
       :class="{ 'pointer-events-none': !$slots.left }"
     >
       <slot name="left">
@@ -53,11 +53,11 @@
       :data-test-id="testId"
       :class="
         cn('w-full', {
-          'pl-10':
+          'ps-10':
             $slots.left ||
             (icon && iconPosition === 'left') ||
             (loading && iconPosition === 'left'),
-          'pr-10':
+          'pe-10':
             $slots.right ||
             (icon && iconPosition === 'right') ||
             (loading && iconPosition === 'right'),
@@ -69,7 +69,7 @@
       v-if="
         $slots.right || (icon && iconPosition === 'right') || (loading && iconPosition === 'right')
       "
-      class="text-text-disabled absolute right-3 flex items-center justify-center"
+      class="text-text-disabled absolute end-3 flex items-center justify-center"
       :class="{ 'pointer-events-none': !$slots.right }"
     >
       <slot name="right">

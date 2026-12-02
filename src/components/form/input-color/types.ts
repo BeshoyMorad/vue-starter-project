@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'vue';
 import type { BaseFormFieldProps, FormFieldValidationProps } from '@/components/form/types';
+import type { InputColorLabels } from './labels';
 
 export type InputColorVariant = 'default' | 'wheel' | 'swatch';
 export type InputColorShape = 'square' | 'circle';
@@ -26,6 +27,8 @@ export interface BaseInputColorProps extends BaseFormFieldProps {
   inputClass?: HTMLAttributes['class'];
   triggerClass?: HTMLAttributes['class'];
   wheelClass?: HTMLAttributes['class'];
+  /** UI text; defaults are English. */
+  labels?: Partial<InputColorLabels>;
 }
 
 export type InputColorProps = BaseInputColorProps & FormFieldValidationProps;

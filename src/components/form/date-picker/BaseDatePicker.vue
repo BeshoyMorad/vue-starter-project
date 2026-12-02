@@ -94,7 +94,7 @@
         :test-id="testId"
         variant="ghost"
       >
-        <Icon icon="hugeicons--calendar-01" class="text-text-disabled mr-2 size-5" />
+        <Icon icon="hugeicons--calendar-01" class="text-text-disabled me-2 size-5" />
 
         <span>{{ formattedDate }}</span>
       </Button>

@@ -38,7 +38,7 @@
       <slot />
 
       <TooltipArrow
-        class="bg-foreground fill-primary-900 dark:fill-primary-100 z-50 size-2.5 translate-y-[calc(-50%-1px)] rotate-40 rounded-xs"
+        class="bg-text-default fill-primary-900 dark:fill-primary-100 z-50 size-2.5 translate-y-[calc(-50%-1px)] rotate-40 rounded-xs"
       />
     </TooltipContent>
   </TooltipPortal>

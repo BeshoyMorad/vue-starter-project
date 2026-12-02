@@ -12,4 +12,5 @@ export const documentationPaths = {
   formWorkflow: 'Form-workflow',
   fileUploads: 'File-uploads',
   rulesAndSkills: 'Rules-and-skills',
+  kitWiring: 'Kit-wiring',
 };

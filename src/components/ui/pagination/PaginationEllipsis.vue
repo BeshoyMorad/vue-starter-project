@@ -6,9 +6,12 @@
   import { cn } from '@/utils';
   import { Icon } from '@/components';
 
-  const props = defineProps<PaginationEllipsisProps & { class?: HTMLAttributes['class'] }>();
+  const props = withDefaults(
+    defineProps<PaginationEllipsisProps & { class?: HTMLAttributes['class']; label?: string }>(),
+    { class: undefined, label: 'More pages' }
+  );
 
-  const delegatedProps = reactiveOmit(props, 'class');
+  const delegatedProps = reactiveOmit(props, 'class', 'label');
 </script>
 
 <template>
@@ -19,7 +22,7 @@
   >
     <slot>
       <Icon icon="hugeicons--more-horizontal" />
-      <span class="sr-only">More pages</span>
+      <span class="sr-only">{{ label }}</span>
     </slot>
   </PaginationEllipsis>
 </template>

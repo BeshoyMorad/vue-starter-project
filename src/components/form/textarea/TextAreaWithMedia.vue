@@ -3,8 +3,8 @@
   import { useField } from 'vee-validate';
   import type { MediaValue } from '@/types/media';
   import { error } from '@/utils/toast';
-  import { DEFAULT_ALLOWED_FILE_TYPES, isImageMimeType } from '@/constants/file-upload';
-  import { formatFileSize } from '@/utils/formatter';
+  import { DEFAULT_ALLOWED_FILE_TYPES, isImageMimeType } from '@/components/form/shared/fileTypes';
+  import { formatFileSize } from '@/utils/format';
   import {
     validateFile,
     iconForFile,
@@ -13,8 +13,11 @@
     useObjectUrls,
   } from '@/components/form/shared';
   import { computed, ref, watch } from 'vue';
-  import { createMediaValueList } from '@/composables';
-  import { Button, Field, Icon, Tooltip } from '@/components';
+  import { createMediaValueList } from '@/utils/media';
+  import { Button, Icon, Tooltip } from '@/components';
+  import Textarea from './Textarea.vue';
+  import { fillLabel, mergeLabels } from '@/utils/labels';
+  import { defaultFileUploadLabels } from '@/components/form/file-upload/labels';
   import type { TextAreaWithMediaProps } from './types';
 
   const props = withDefaults(defineProps<TextAreaWithMediaProps>(), {
@@ -26,7 +29,9 @@
     bordered: true,
     hideAttachmentButton: false,
     hideSaveButton: false,
+    labels: undefined,
   });
+  const text = computed(() => mergeLabels(defaultFileUploadLabels, props.labels));
 
   const MAX_FILES = 5;
   const MAX_SIZE_MB = 10;
@@ -58,7 +63,11 @@
   const isAtMax = computed(() => visibleFiles.value.length >= MAX_FILES);
 
   const validate = (file: File) =>
-    validateFile(file, { maxSizeMb: MAX_SIZE_MB, allowedTypes: DEFAULT_ALLOWED_FILE_TYPES });
+    validateFile(file, {
+      maxSizeMb: MAX_SIZE_MB,
+      allowedTypes: DEFAULT_ALLOWED_FILE_TYPES,
+      messages: text.value,
+    });
 
   // Handlers
   const triggerFileInput = () => {
@@ -74,14 +83,14 @@
     const remainingSlots = MAX_FILES - visibleFiles.value.length;
 
     if (remainingSlots <= 0) {
-      error(`You can only upload up to ${MAX_FILES} files.`);
+      error(fillLabel(text.value.maxFiles, { max: MAX_FILES }));
       target.value = '';
       return;
     }
 
     const filesToProcess = selectedFiles.slice(0, remainingSlots);
     if (selectedFiles.length > filesToProcess.length) {
-      error(`Only ${remainingSlots} more file(s) can be added.`);
+      error(fillLabel(text.value.remainingSlots, { count: remainingSlots }));
     }
 
     const newItems: MediaValue[] = [];
@@ -145,9 +154,9 @@
 </script>
 
 <template>
-  <div :class="cn('bg-background rounded-xl py-2 pr-4 pl-2', containerClass)">
+  <div :class="cn('bg-bg-surface rounded-xl py-2 ps-2 pe-4', containerClass)">
     <div class="flex w-full justify-between gap-2">
-      <Field.Textarea
+      <Textarea
         :test-id="`${testId}-text-content`"
         :name="textAreaName"
         container-class="flex-1"
@@ -203,7 +212,7 @@
     <!-- File preview -->
     <div
       v-if="visibleFiles.length"
-      class="border-border/50 mt-2 flex w-full flex-wrap items-center gap-2 border-t pt-2"
+      class="border-border-default/50 mt-2 flex w-full flex-wrap items-center gap-2 border-t pt-2"
     >
       <div
         v-for="{ mediaVal, index } in visibleFiles"
@@ -211,7 +220,7 @@
         :data-test-id="`${testId}-item-${index}`"
         :class="
           cn(
-            'bg-background-surface flex items-center gap-1 rounded-lg p-1',
+            'bg-bg-surface flex items-center gap-1 rounded-lg p-1',
             !!errorMessage && 'border-border-danger'
           )
         "
@@ -223,7 +232,7 @@
           <img
             v-if="previewSrc(mediaVal)"
             :src="previewSrc(mediaVal) || ''"
-            alt="File preview"
+            :alt="text.preview"
             class="size-full object-cover select-none"
           />
           <Icon v-else :icon="iconForFile(mediaVal)" class="size-5" />
@@ -233,15 +242,15 @@
         <div class="flex min-w-0 flex-1 flex-col">
           <Tooltip>
             <template #trigger>
-              <span class="max-w-30 truncate text-xs font-medium">
-                {{ displayName(mediaVal) }}
+              <span tabindex="0" class="max-w-30 truncate text-xs font-medium">
+                {{ displayName(mediaVal, text.fallbackName) }}
               </span>
             </template>
 
-            {{ displayName(mediaVal) }}
+            {{ displayName(mediaVal, text.fallbackName) }}
           </Tooltip>
 
-          <span v-if="mediaVal.file" class="text-foreground-caption text-2xs">
+          <span v-if="mediaVal.file" class="text-text-caption text-2xs">
             {{ formatFileSize(mediaVal.file.size) }}
           </span>
         </div>
@@ -252,9 +261,10 @@
           size="icon-sm"
           icon-size="sm"
           variant="ghost"
-          class="text-foreground-danger ml-1 size-4 self-start"
+          class="text-text-danger ms-1 size-4 self-start"
           icon="hugeicons--cancel-01"
           :test-id="`${testId}-remove-${index}`"
+          :aria-label="text.remove"
           :disabled="disabled"
           @click="removeFile(index)"
         />

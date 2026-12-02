@@ -16,7 +16,8 @@
   const isCopied = ref(false);
 
   async function copy() {
-    copyToClipboard(props.text);
+    // The tick shows only when the copy really worked.
+    if (!(await copyToClipboard(props.text))) return;
 
     isCopied.value = true;
     setTimeout(() => {
@@ -29,7 +30,7 @@
   <button
     type="button"
     :class="[
-      'text-txt-default hover:text-primary group flex items-center gap-1.5 text-sm transition-colors',
+      'text-text-default hover:text-text-primary group flex items-center gap-1.5 text-sm transition-colors',
       props.class,
     ]"
     @click="copy"
@@ -40,8 +41,8 @@
       :icon="isCopied ? 'hugeicons--tick-01' : 'hugeicons--copy-01'"
       :class="
         isCopied
-          ? 'text-success text-xs'
-          : 'text-txt-caption group-hover:text-primary text-xs transition-colors'
+          ? 'text-text-success text-xs'
+          : 'text-text-caption group-hover:text-text-primary text-xs transition-colors'
       "
     />
   </button>

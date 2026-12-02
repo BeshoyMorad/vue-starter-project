@@ -118,6 +118,15 @@ export const docRoutes = [
           sidebar: true,
         },
       },
+      {
+        path: 'kit-wiring',
+        name: documentationPaths.kitWiring,
+        component: () => import('@/modules/doc/documentation/kit-wiring/pages/index.vue'),
+        meta: {
+          title: 'Kit Wiring',
+          sidebar: true,
+        },
+      },
     ],
   },
 ] as RouteRecordRaw[];

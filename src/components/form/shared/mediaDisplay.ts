@@ -4,7 +4,7 @@ import {
   isImageMimeType,
   isImageExtension,
   getFileExtension,
-} from '@/constants/file-upload';
+} from './fileTypes';
 import type { MediaValue } from '@/types/media';
 
 export const iconForFile = (mediaVal: MediaValue): string => {
@@ -23,9 +23,9 @@ export const previewSrc = (mediaVal: MediaValue): string | null => {
   return null;
 };
 
-export const displayName = (mediaVal: MediaValue): string => {
+export const displayName = (mediaVal: MediaValue, fallback: string): string => {
   if (mediaVal.file) return mediaVal.file.name;
   if (mediaVal.fileName) return mediaVal.fileName;
   if (mediaVal.initialUrl) return mediaVal.initialUrl.split('/').pop() || mediaVal.initialUrl;
-  return 'File';
+  return fallback;
 };

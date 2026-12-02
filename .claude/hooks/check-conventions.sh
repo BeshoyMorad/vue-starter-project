@@ -18,8 +18,8 @@ scan() { # scan <message> <grep -E pattern> [exclude-line-pattern]
 base=$(basename "$file")
 
 # Data fetching
-[[ "$base" != "query-keys.ts" && "$base" != "vue-query.ts" && "$base" != "query-client.ts" ]] &&
-  scan "Inline queryKey: add the key to the QUERY_KEYS registry and use it" 'queryKey:[[:space:]]*\[' 'QUERY_KEYS'
+[[ "$base" != "queryKeys.ts" && "$base" != *.keys.ts && "$base" != "vue-query.ts" && "$base" != "queryClient.ts" ]] &&
+  scan "Inline queryKey: add the key to the module's <module>.keys.ts and use queryKeys" 'queryKey:[[:space:]]*\[' 'queryKeys'
 [[ "$base" != "endpoints.ts" && ! "$file" =~ /(server|api)/ ]] &&
   scan "Hardcoded API URL: add a route to endpoints.ts and use apiRoute('name')" "['\"\`]/api/"
 
@@ -34,7 +34,7 @@ scan "Click handler on a non-interactive element: use <button> or <a href>" '<(d
 scan "Type suppression: fix the type, or use @ts-expect-error with a reason" '@ts-(ignore|nocheck)'
 [[ ! "$file" =~ /components/form/ ]] &&
   scan "Own file input/upload: use Field.ImageUpload / Field.FileUpload with useFormMedia (uploads rule)" 'type=["'"'"']file["'"'"']|new FormData\('
-scan "Local copy of the API envelope: use the global ApiResponse / Meta contract (api-contract rule)" '(interface|type)[[:space:]]+[A-Za-z]*(PaginationMeta|PageInfo|ApiResponse)\b' '/types/global\.d\.ts'
+scan "Local copy of the API envelope: use the global ApiResponse / Meta contract (api-contract rule)" '(interface|type)[[:space:]]+[A-Za-z]*(PaginationMeta|PageInfo|ApiResponse)\b' '/types/api\.ts'
 
 # Parent-relative imports (eslint warns too)
 scan "Parent-relative import: use the @/ alias" "from ['\"]\.\./"

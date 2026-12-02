@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { useId } from 'vue';
   import {
-    FormField,
     FormItem,
     FormLabel,
     FormControl,
@@ -11,6 +10,9 @@
   import { Label } from '@/components/ui/label';
   import { cn } from '@/utils';
   import type { FieldShellProps } from './types';
+
+  // The frame around a control: label, hint and error. With `name`, the wrapper has already
+  // registered the field (`useFieldModel`), so the form parts below find it and show its error.
 
   const props = withDefaults(defineProps<FieldShellProps>(), {
     name: undefined,
@@ -27,28 +29,26 @@
 </script>
 
 <template>
-  <FormField v-if="name" v-slot="{ componentField, errorMessage }" :name="name">
-    <FormItem :class="containerClass">
-      <div
-        v-if="labelMode === 'header' && (label || $slots['label-action'])"
-        class="flex items-center justify-between"
-      >
-        <FormLabel v-if="label">
-          {{ label }}
-          <span v-if="required" class="text-danger-500 ms-0.5">*</span>
-        </FormLabel>
-        <slot name="label-action" />
-      </div>
+  <FormItem v-if="name" :class="containerClass">
+    <div
+      v-if="labelMode === 'header' && (label || $slots['label-action'])"
+      class="flex items-center justify-between"
+    >
+      <FormLabel v-if="label">
+        {{ label }}
+        <span v-if="required" class="text-danger-500 ms-0.5">*</span>
+      </FormLabel>
+      <slot name="label-action" />
+    </div>
 
-      <FormControl>
-        <slot :component-field="componentField" :error-message="errorMessage" />
-      </FormControl>
+    <FormControl>
+      <slot />
+    </FormControl>
 
-      <FormDescription v-if="description">{{ description }}</FormDescription>
+    <FormDescription v-if="description">{{ description }}</FormDescription>
 
-      <FormMessage />
-    </FormItem>
-  </FormField>
+    <FormMessage />
+  </FormItem>
 
   <div v-else :class="cn('space-y-2', containerClass)">
     <div
@@ -62,7 +62,7 @@
       <slot name="label-action" />
     </div>
 
-    <slot :component-field="{ id: standaloneId() }" :error-message="undefined" />
+    <slot :id="standaloneId()" />
 
     <p v-if="description" class="text-text-default text-sm">{{ description }}</p>
   </div>

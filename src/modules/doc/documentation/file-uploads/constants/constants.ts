@@ -30,11 +30,12 @@ const PIECES_ITEMS = [
   {
     name: 'useUploadImage()',
     description:
-      'The mutation that asks the backend for presigned urls and PUTs the files to storage. Used by useFormMedia; call it directly only outside forms.',
+      'The mutation that moves the files with the uploader your project set by configureUpload (the starter uses presigned urls) and resolves to the reference to send to the API. Used by useFormMedia; call it directly only outside forms.',
   },
   {
-    name: 'optionalMediaSchema / requiredMediaSchema',
-    description: 'Yup rules from @/lib/yup for a media field.',
+    name: 'rules.media()',
+    description:
+      'The yup rule from @/lib/yup for a media field. { required: false } makes it optional.',
   },
 ] as const;
 
@@ -52,7 +53,7 @@ const FLOW_CODE = `1. User picks a file          Field sets MediaValue { file, t
 const CREATE_CODE = `// schema
 export const schema = yup.object({
   name: yup.string().required().label('Name'),
-  logo: optionalMediaSchema(),            // or requiredMediaSchema() when mandatory
+  logo: rules.media({ required: false }), // or rules.media() when mandatory
 });
 
 // composable
@@ -60,7 +61,7 @@ const { uploadFormMedia, extractMediaPayload, isUploading } = useFormMedia();
 const isPending = computed(() => isMutating.value || isUploading.value);
 
 const onSubmit = handleSubmit(async (values) => {
-  await uploadFormMedia(values, 'ASSETS', setFieldValue);   // serviceType, see below
+  await uploadFormMedia(values, { serviceType: 'ASSETS' }, setFieldValue);   // serviceType, see below
   const { mediaIdsToAdd } = extractMediaPayload(values);
   await mutateAsync({ name: values.name, mediaIdsToAdd: mediaIdsToAdd as string[] });
 });
@@ -99,13 +100,13 @@ const { mediaIdsToAdd } = extractMediaPayload(values, { usePayloadItems: true })
 // Backend wants one url or id per field instead of add/remove lists?
 const body = serializeMediaValues(values);   // MediaValue -> mediaId if changed, else initialUrl`;
 
-const SERVICE_TYPE_CODE = `// src/composables/useUploadImage.ts
-export type StorageServiceType = 'PHOTO';     // add the values your backend accepts
-//                              'PHOTO' | 'ASSETS' | 'DOCUMENT'
+const SERVICE_TYPE_CODE = `// The service type is a plain string: the kind of upload, in your backend's words.
+uploadFormMedia(values, 'ASSETS', setFieldValue);
 
-// The helper module calls uploadFormMedia(values, 'ASSETS', setFieldValue):
-// extend the union before you use a new value, and use the same string in the
-// presigned-url request the backend validates.`;
+// How the files reach storage is your uploader, set once in main.ts (see the useUploadImage deep dive):
+configureUpload({ uploader: starterUploader });      // the starter's presigned-url flow
+// Another backend: write a FileUploader, (request) => Promise<string> (request = your UploadContext + files), that resolves to the
+// id, key or url your API takes afterwards.`;
 
 const PITFALLS_ITEMS = [
   {

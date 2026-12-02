@@ -5,7 +5,7 @@
 </script>
 
 <script setup lang="ts">
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { TEST_IDS } from '@/constants/testIds';
   import { onMounted, onUnmounted, ref as vueRef } from 'vue';
 
   defineProps<{
@@ -45,7 +45,7 @@
     </p>
     <p class="text-sm font-normal" :data-test-id="TEST_IDS.toast.message">{{ body }}</p>
 
-    <div class="absolute right-0 bottom-0 left-0 h-1 overflow-hidden rounded-b-lg bg-white/10">
+    <div class="absolute start-0 end-0 bottom-0 h-1 overflow-hidden rounded-b-lg bg-white/10">
       <div
         class="toast-progress-bar h-full origin-left bg-current opacity-40"
         :style="{

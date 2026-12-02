@@ -26,12 +26,13 @@
     (e: 'update:modelValue', value: Date | string | null): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits, null);
+  const { value: modelValue, bindings } = useFieldModel(props, emits, null);
 </script>
 
 <template>
   <FieldShell
     :id="id"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -41,10 +42,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseDatePicker
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :date-format="dateFormat"
         :disabled="disabled"
         :max-date="maxDate"

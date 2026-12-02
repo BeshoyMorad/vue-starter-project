@@ -7,7 +7,7 @@
   import TableCursorPaginationSection from '../components/TableCursorPaginationSection.vue';
   import TablePropsSection from '../components/TablePropsSection.vue';
   import TableEventsSection from '../components/TableEventsSection.vue';
-  import TableMetaStructure from '../components/TableMetaStructure.vue';
+  import TablePaginationFacts from '../components/TablePaginationFacts.vue';
 
   const { t } = useI18n();
 </script>
@@ -29,7 +29,7 @@
     <TableDefinitionSection />
     <TableOffsitePaginationSection />
     <TableCursorPaginationSection />
-    <TableMetaStructure />
+    <TablePaginationFacts />
     <TablePropsSection />
     <TableEventsSection />
   </div>

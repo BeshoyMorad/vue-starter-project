@@ -78,13 +78,13 @@
 
 <template>
   <DefineMonthTemplate v-slot="{ date }">
-    <div class="**:data-[slot=native-select-icon]:right-1">
+    <div class="**:data-[slot=native-select-icon]:end-1">
       <div class="relative">
-        <div class="pointer-events-none absolute inset-0 flex h-full items-center pl-2 text-sm">
+        <div class="pointer-events-none absolute inset-0 flex h-full items-center ps-2 text-sm">
           {{ formatter.custom(toDate(date), { month: 'short' }) }}
         </div>
         <NativeSelect
-          class="relative h-8 pr-6 pl-2 text-xs text-transparent"
+          class="relative h-8 ps-2 pe-6 text-xs text-transparent"
           :model-value="date.month"
           @change="
             (e: Event) => {
@@ -108,13 +108,13 @@
   </DefineMonthTemplate>
 
   <DefineYearTemplate v-slot="{ date }">
-    <div class="**:data-[slot=native-select-icon]:right-1">
+    <div class="**:data-[slot=native-select-icon]:end-1">
       <div class="relative">
-        <div class="pointer-events-none absolute inset-0 flex h-full items-center pl-2 text-sm">
+        <div class="pointer-events-none absolute inset-0 flex h-full items-center ps-2 text-sm">
           {{ formatter.custom(toDate(date), { year: 'numeric' }) }}
         </div>
         <NativeSelect
-          class="relative h-8 pr-6 pl-2 text-xs text-transparent"
+          class="relative h-8 ps-2 pe-6 text-xs text-transparent"
           :model-value="date.year"
           @change="
             (e: Event) => {

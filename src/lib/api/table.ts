@@ -1,4 +1,4 @@
-import type { TableParams } from '@/composables';
+import type { TableParams } from '@/lib/table';
 import { api } from './client';
 
 /**

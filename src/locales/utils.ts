@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import { unref, watch } from 'vue';
 import {
   DEFAULT_LOCALE,
@@ -7,6 +8,9 @@ import {
   SUPPORTED_LOCALES,
   type LocaleCode,
 } from './config';
+
+// `fromNow()` and friends, used by relative dates in the app.
+dayjs.extend(relativeTime);
 
 /**
  * Returns the stored language preference, then the browser language, or the site default.

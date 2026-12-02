@@ -1,9 +1,11 @@
 <script setup lang="ts">
-  import { AreaChart, BarChart, DonutChart } from '@/components/ui/chart';
+  import { AreaChart } from '@/components/ui/chart-area';
+  import { BarChart } from '@/components/ui/chart-bar';
+  import { DonutChart } from '@/components/ui/chart-donut';
   import EntityAvatar from '@/components/EntityAvatar.vue';
   import ExampleCard from '@/components/card/ExampleCard.vue';
-  import { formatCurrency } from '@/utils/formatter';
-  import { TEST_IDS } from '@/lib/test-ids';
+  import { formatCurrency } from '@/utils/format';
+  import { TEST_IDS } from '@/constants/testIds';
   import {
     CHART_IMPORT_CODE,
     CHART_DONUT_CODE,
@@ -159,7 +161,7 @@
       <ExampleCard
         title="3. Bar Chart (Redemption Velocity)"
         description="Grouped bar chart displaying comparative datasets side-by-side with an explicit h-[300px] container and Y-axis formatted via centralized formatter.ts."
-        how-to-use="Pass a formatting callback to the :y-formatter prop using formatCurrency() from @/utils/formatter."
+        how-to-use="Pass a formatting callback to the :y-formatter prop using formatCurrency() from @/utils/format."
         header="Vue Template"
         :code="CHART_BAR_CODE"
       >

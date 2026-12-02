@@ -1,18 +1,15 @@
 import type { DocPageContent, DocSection } from '@/modules/doc/shared/types';
 
 const SIGNATURE_CODE = `// src/composables/useUploadImage.ts
-export type StorageServiceType = 'PHOTO';
-
-export interface UploadImagePayload {
-  serviceType: StorageServiceType;
-  files: File[];
+export interface UploadImagePayload extends UploadContext {   // UploadContext is yours (types/upload.d.ts)
+  files: File[];                                                // the starter's context is { serviceType: string }
 }
 
 const { mutateAsync, isPending, isError, error } = useUploadImage();
 
 const mediaId: string = await mutateAsync({ serviceType: 'PHOTO', files: [file] });
 // files: []  -> resolves '' without any request
-// N files   -> ONE mediaId for the whole group, N presigned urls`;
+// N files   -> ONE reference for the whole group (an id, a key or a url, as your backend calls it)`;
 
 const INTERNALS_CODE = `1. POST storage/presigned-url              (shared api client, apiRoute('storage.presigned-url'))
    body { serviceType, media: [{ fileSize, contentType }, ...] }
@@ -55,14 +52,34 @@ try {
 // Validation of type and size happens earlier, inside Field.ImageUpload / Field.FileUpload
 // (allowedTypes, maxSizeMb), so a wrong file never reaches the backend.`;
 
-const EXTEND_CODE = `// Add a service type
-// 1) src/composables/useUploadImage.ts
-export type StorageServiceType = 'PHOTO' | 'ASSETS' | 'DOCUMENT';
-// 2) backend accepts the same string in serviceType
-// 3) pass it from the form: uploadFormMedia(values, 'DOCUMENT', setFieldValue)
+const EXTEND_CODE = `// A new kind of upload: pass the string your backend accepts
+uploadFormMedia(values, { serviceType: 'DOCUMENT' }, setFieldValue);
 
-// Different presigned endpoint or payload? Change the route in
-// src/lib/api/endpoints.ts ('storage.presigned-url') and the request body here only.`;
+// Different backend? Write your own uploader and set it once in main.ts:
+//   type FileUploader = (request) => Promise<string>     // request = your UploadContext + files
+// The string it resolves to (an id, a key or a url) lands in MediaValue.mediaId and is what
+// extractMediaPayload sends to your API. The starter's uploader is src/lib/api/upload.ts.
+//
+// What the backend wants besides the files (serviceType here) is YOUR UploadContext, declared once in
+// src/types/upload.d.ts: add fields, rename them, or leave it empty and call uploadFormMedia(values).
+import { configureUpload } from '@/lib/upload';
+configureUpload({ uploader: myUploader });
+
+// a) one ordinary endpoint that takes the files and answers with a url
+const myUploader: FileUploader = async ({ serviceType, files }) => {
+  const body = new FormData();
+  files.forEach((file) => body.append('files', file));
+  body.append('type', serviceType);
+  const res = await http('/api/upload/', { method: 'POST', body });   // any HTTP client
+  return res.data.url;
+};
+
+// b) presigned urls: ask where each file goes, then PUT it (a bare fetch, no auth header)
+const myUploader: FileUploader = async ({ serviceType, files }) => {
+  const res = await http('/storage/sign', { method: 'POST', body: { serviceType, count: files.length } });
+  await Promise.all(files.map((file, i) => fetch(res.urls[i], { method: 'PUT', body: file })));
+  return res.key;
+};`;
 
 const SECTIONS: readonly DocSection[] = [
   {

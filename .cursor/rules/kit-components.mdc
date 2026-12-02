@@ -1,0 +1,7 @@
+---
+description: Kit components. Mirrors .claude/rules/kit/components.md
+globs: **/*.vue
+alwaysApply: false
+---
+
+Read and follow [components.md](mdc:.claude/rules/kit/components.md). It is the single source for this rule; do not copy it here.

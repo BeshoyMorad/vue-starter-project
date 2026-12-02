@@ -1,4 +1,5 @@
 import type { MediaValue } from '@/types/media';
+import type { FileUploadLabels } from './labels';
 import type { BaseFormFieldProps, FormFieldValidationProps } from '@/components/form/types';
 
 export interface BaseFileUploadProps {
@@ -13,6 +14,8 @@ export interface BaseFileUploadProps {
   maxSizeMb?: number;
   hasDisplayHint?: boolean;
   hasPlaceholder?: boolean;
+  /** UI text; defaults are English. */
+  labels?: Partial<FileUploadLabels>;
 }
 
 export type FileUploadProps = Omit<BaseFileUploadProps, 'testId' | 'ariaInvalid'> &

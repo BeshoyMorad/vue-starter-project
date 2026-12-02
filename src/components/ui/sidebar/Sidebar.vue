@@ -5,6 +5,7 @@
   import { Field } from '@/components/form';
 
   const router = useRouter();
+  withDefaults(defineProps<{ searchPlaceholder?: string }>(), { searchPlaceholder: 'Search...' });
   const emit = defineEmits<{ close: [] }>();
   const searchQuery = ref('');
   const openSections = ref<Record<string, boolean>>({});
@@ -53,13 +54,13 @@
 
 <template>
   <aside
-    class="bg-bg-surface border-primary-600/35 relative flex h-screen w-64 shrink-0 flex-col border-r border-l"
+    class="bg-bg-surface border-primary-600/35 relative flex h-screen w-64 shrink-0 flex-col border-s border-e"
   >
     <div class="px-4 pt-3">
       <Field.Text
         v-model="searchQuery"
         type="search"
-        placeholder="Search..."
+        :placeholder="searchPlaceholder"
         icon="hugeicons--search-01"
         icon-position="left"
         test-id="sidebar-search"

@@ -14,9 +14,9 @@
   <AccordionContent
     data-slot="accordion-content"
     v-bind="delegatedProps"
-    class="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down border-border overflow-hidden rounded-b-xl border border-t-0 text-sm data-[state=closed]:border-b-0"
+    class="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down border-border-default overflow-hidden rounded-b-xl border border-t-0 text-sm data-[state=closed]:border-b-0"
   >
-    <div :class="cn('bg-background-surface p-6', props.class)">
+    <div :class="cn('bg-bg-surface p-6', props.class)">
       <slot />
     </div>
   </AccordionContent>

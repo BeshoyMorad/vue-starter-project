@@ -18,7 +18,7 @@
     v-bind="forwardedProps"
     :class="
       cn(
-        'bg-bg-default border-border-default text-text-default data-[state=active]:ring-border-primary flex h-7 items-center gap-1 rounded-sm border pr-1 pl-2 text-xs transition-all data-[state=active]:ring-2',
+        'bg-bg-default border-border-default text-text-default data-[state=active]:ring-border-primary flex h-7 items-center gap-1 rounded-sm border ps-2 pe-1 text-xs transition-all data-[state=active]:ring-2',
         props.class
       )
     "

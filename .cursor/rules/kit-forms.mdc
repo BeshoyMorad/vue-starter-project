@@ -1,0 +1,7 @@
+---
+description: Kit forms. Mirrors .claude/rules/kit/forms.md
+globs: **/*.vue, **/schemas/**/*.ts, src/components/form/**
+alwaysApply: false
+---
+
+Read and follow [forms.md](mdc:.claude/rules/kit/forms.md). It is the single source for this rule; do not copy it here.

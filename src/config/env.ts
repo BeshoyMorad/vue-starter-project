@@ -1,6 +1,7 @@
 import * as yup from 'yup';
+import { defineEnv } from '@/utils/defineEnv';
 
-// 1. Define the schema matching your expected variables
+// The variables this app needs. Edit the schema; `defineEnv` validates it against the source.
 const envSchema = yup.object({
   VITE_API_BASE_URL: yup.string().required(),
   VITE_APP_ENV: yup.string().oneOf(['development', 'production', 'staging']).default('development'),
@@ -10,27 +11,11 @@ const envSchema = yup.object({
     .default(false),
 });
 
-// 2. Validate the raw import.meta.env object
-let validatedEnv: yup.InferType<typeof envSchema>;
+const env = defineEnv(envSchema, import.meta.env);
 
-try {
-  validatedEnv = envSchema.validateSync(import.meta.env, {
-    abortEarly: false, // Catch ALL errors at once, not just the first one
-    stripUnknown: true, // Remove variables we didn't explicitly define here
-  });
-} catch (error) {
-  if (error instanceof yup.ValidationError) {
-    console.error('❌ Invalid or missing Environment Variables:');
-    error.inner.forEach((err) => {
-      console.error(`   - ${err.path}: ${err.message}`);
-    });
-  }
-  throw new Error('Fix environment variables before starting the application.', { cause: error });
-}
-
-// 3. Export the strongly typed config object
+// The strongly typed config object the rest of the app reads
 export const config = {
-  apiBaseUrl: validatedEnv.VITE_API_BASE_URL,
-  env: validatedEnv.VITE_APP_ENV,
-  enableDevtools: Boolean(validatedEnv.VITE_ENABLE_DEVTOOLS),
+  apiBaseUrl: env.VITE_API_BASE_URL,
+  env: env.VITE_APP_ENV,
+  enableDevtools: Boolean(env.VITE_ENABLE_DEVTOOLS),
 } as const;

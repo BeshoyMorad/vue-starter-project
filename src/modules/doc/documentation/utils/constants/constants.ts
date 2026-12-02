@@ -27,20 +27,18 @@ const UTILS_OVERVIEW_SECTION: DocSection = {
         'Success / error / warn / info toasts. Use for feedback that is not a field error.',
     },
     {
-      name: 'formatter',
+      name: 'format',
       description:
-        'Currency, date, time, percentage, number, list, file size. Never format inline.',
+        'One folder, one file per category: currency, number, date, duration, file size, list, text. Import from @/utils/format. Never format inline.',
     },
     {
-      name: 'formatText',
-      description:
-        'truncate() for long ids and addresses, formatPascalCase() for camelCase labels.',
+      name: 'clipboard',
+      description: 'Copy text, rich text or an image; read text. Never throws.',
     },
     {
-      name: 'formatStatus',
-      description: 'Turn ACTIVE / held_by_admin / detailedView into a readable label.',
+      name: 'permissions',
+      description: 'can(granted, required): show or hide UI by permission. No store, no setup.',
     },
-    { name: 'clipboard', description: 'Copy / paste text with a built-in success toast.' },
     { name: 'device', description: 'Stable per-browser device id sent as the device-id header.' },
     {
       name: 'openExternalLink',
@@ -82,7 +80,7 @@ cn('p-4', false && 'hidden');       // 'p-4'`,
 const UTILS_API_ERROR_SECTION: DocSection = {
   title: 'apiError: backend errors to UI',
   description:
-    'src/utils/apiError.ts is the single place that understands the backend error shape (the ApiErrorResponse interface in src/types/global.d.ts). It reads Axios errors safely and maps them onto vee-validate forms. See the API Contract page for how to change it when the backend shape changes.',
+    'src/utils/apiError.ts is the single place that understands the backend error shape (the ApiErrorResponse interface in src/types/api.ts). It reads Axios errors safely and maps them onto vee-validate forms. See the API Contract page for how to change it when the backend shape changes.',
   howToUse:
     'In a form mutation call applyApiErrorToForm in onError. For a non-form action (a toggle, a delete) read the message with getApiErrorMessage and show it with the error toast. Do not write try/catch blocks that build messages by hand.',
   items: [
@@ -132,7 +130,7 @@ onError: (err) => errorToast(getApiErrorMessage(err, 'Could not delete user')),`
 const UTILS_TOAST_SECTION: DocSection = {
   title: 'toast: user feedback',
   description:
-    'Wrapper around vue-sonner that renders the project CustomToast with a variant icon. Helpers: success(body), error(body), warn(body), info(title, body, action). notify(variant, options) is the low level function.',
+    'Works with no setup: success(body), error(body), warn(body), info(title, body, action), notify(variant, options). It renders the project CustomToast through vue-sonner; to use another toast library, change the one show() function in src/utils/toast.ts. setToastLabels translates the default titles (setupI18n does it for you).',
   howToUse:
     'Use success after a mutation succeeds (the response message is usually the best body). Use error for failures that are not shown on a field. Pass an action to info() to make the toast clickable. Rename the import when you use several: import { success as successToast }.',
   code: `import { success, error, warn, info } from '@/utils/toast';
@@ -144,17 +142,37 @@ info('New version', 'Click to reload', () => window.location.reload());`,
   header: 'toast',
 };
 
+const UTILS_PERMISSIONS_SECTION: DocSection = {
+  title: 'permissions: can',
+  description:
+    'can(granted, required, mode) answers whether the user may do something. granted is the user permission list as resource.action strings; turn the backend shape into that list once, where you keep the user. No permissions means no access.',
+  howToUse:
+    'Hide or disable controls with v-if, and guard the route too: hiding a button is not authorization. Type the list as a union of names to have misspelt names rejected at compile time.',
+  code: `import { can } from '@/utils/permissions';
+
+const permissions = computed(() => auth.user?.permissions);  // ['users.list', 'users.create']
+
+can(permissions.value, 'users.create');                       // one
+can(permissions.value, ['users.edit', 'users.delete']);       // any of them
+can(permissions.value, ['users.edit', 'users.delete'], 'all'); // all of them
+
+// <Button v-if="can(permissions, 'users.create')">Add</Button>`,
+  header: 'permissions',
+};
+
 const UTILS_SMALL_SECTIONS: DocSection[] = [
   {
     title: 'clipboard',
     description:
-      'copyToClipboard(text) writes to the clipboard and shows the "Copied to clipboard" success toast. pasteFromClipboard() returns the clipboard text. Both are async and need a secure context (https or localhost) and a user gesture.',
+      'copyToClipboard(content) copies text, or { text, html, image } as one item (apps paste the richest format they understand). It resolves to true or false and never throws: the browser can refuse (permission, http page, no user gesture). On pages without the clipboard API it falls back to the old copy for text. readClipboardText() returns the text, or null when reading is not allowed. Nothing is shown: the caller decides.',
     howToUse:
-      'Use for copy buttons (addresses, ids, codes). For a ready-made button prefer the CopyText component, which already uses this util.',
-    code: `import { copyToClipboard, pasteFromClipboard } from '@/utils/clipboard';
+      'Show feedback only when it returns true. For a ready-made copy button use the CopyText component.',
+    code: `import { copyToClipboard, readClipboardText } from '@/utils/clipboard';
 
-await copyToClipboard(user.id);
-const pasted = await pasteFromClipboard();`,
+if (await copyToClipboard(user.id)) success(t('common.copied'));
+await copyToClipboard({ text: 'Plain', html: '<b>Rich</b>' });
+await copyToClipboard({ image: pngBlob });
+const pasted = await readClipboardText();   // null when not allowed`,
     header: 'clipboard',
   },
   {
@@ -187,8 +205,8 @@ isSafeUrl('example.com');         // true`,
     description:
       'Sends a HEAD request to a stored file URL and returns { url, filename, extension, uploadedAt } from the x-amz-meta-filename, Content-Type and Last-Modified headers. On any error it returns "Unknown" values instead of throwing.',
     howToUse:
-      'Use to show a file name and date for an existing server file in an edit form (for example the fileName of createMediaValueList). The storage bucket must allow CORS HEAD and expose these headers, or you get "Unknown".',
-    code: `import { extractUrlDetails } from '@/utils/extractUrlDetails';
+      'Use to show a file name and date for an existing server file in an edit form (for example the fileName of createMediaValueList). It is part of this app\'s S3 backend (next to lib/api/upload.ts), not of the kit: the storage bucket must allow CORS HEAD and expose these headers, or you get "Unknown".',
+    code: `import { extractUrlDetails } from '@/lib/api/extractUrlDetails';
 
 const details = await extractUrlDetails(document.url);
 // { url, filename: 'contract.pdf', extension: 'pdf', uploadedAt: '12 Mar, 2026' }`,
@@ -226,6 +244,7 @@ export const UTILS_SECTIONS: readonly DocSection[] = [
   UTILS_CN_SECTION,
   UTILS_API_ERROR_SECTION,
   UTILS_TOAST_SECTION,
+  UTILS_PERMISSIONS_SECTION,
   ...UTILS_FORMAT_SECTIONS,
   ...UTILS_SMALL_SECTIONS,
 ];

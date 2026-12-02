@@ -19,9 +19,12 @@
   } from '../constants/constants';
   import { getMockOffsetUsers, getMockCursorUsers } from '../constants/mockApi';
   import { type MockUser, type UserFilters } from '../constants/data';
+  import { useTableLabels } from '@/composables/useTableLabels';
+
+  const tableLabels = useTableLabels();
   const {
     data: filterTableData,
-    meta: filterTableMeta,
+    pagination: filterTablePagination,
     isLoading: filterTableIsLoading,
     isSearchEmpty: filterTableIsSearchEmpty,
     isFilteredEmpty: filterTableIsFilteredEmpty,
@@ -45,7 +48,7 @@
 
   const {
     data: sortedDataTable,
-    meta: sortedMeta,
+    pagination: sortedPagination,
     isLoading: sortedIsLoading,
     isSearchEmpty: sortedIsSearchEmpty,
     isFilteredEmpty: sortedIsFilteredEmpty,
@@ -87,7 +90,7 @@
 
   const {
     data: offsetTable,
-    meta: offsetMeta,
+    pagination: offsetPagination,
     isLoading: offsetIsLoading,
     isSearchEmpty: offsetIsSearchEmpty,
     isFilteredEmpty: offsetIsFilteredEmpty,
@@ -110,7 +113,7 @@
 
   const {
     data: cursorTabledata,
-    meta: cursorTablemeta,
+    pagination: cursorTablePagination,
     isLoading: cursorTableisLoading,
     isSearchEmpty: cursorTableisSearchEmpty,
     isFilteredEmpty: cursorTableisFilteredEmpty,
@@ -192,7 +195,7 @@
       <Card
         title="Offset Pagination"
         description="Use offset pagination when the API uses page numbers and limits."
-        how-to-use="Set paginationType to offset. useDataTable manages the current page and provides the pagination metadata to Table."
+        how-to-use="Set paginationType to offset. useDataTable manages the current page and provides the pagination to Table."
         header="Usage"
         :code-arr="[
           { code: USE_DATA_TABLE_OFFSET_CODE, header: 'script' },
@@ -201,9 +204,10 @@
       >
         <template #preview>
           <Table
+            :labels="tableLabels"
             :columns="columns"
             :value="offsetTable"
-            :meta="offsetMeta"
+            :pagination="offsetPagination"
             :loading="offsetIsLoading"
             :is-search-empty="offsetIsSearchEmpty"
             :is-filtered-empty="offsetIsFilteredEmpty"
@@ -219,7 +223,7 @@
       <!-- Cursor Pagination -->
       <Card
         title="Cursor Pagination"
-        description="Use cursor pagination when the API uses cursors instead of page numbers. cursor pagination has a different meta structure from offset pagination check table documentation."
+        description="Use cursor pagination when the API uses cursors instead of page numbers. The table shows previous and next buttons for it."
         how-to-use="Set paginationType to cursor. useDataTable manages the current cursor and uses nextCursor or previousCursor for navigation."
         header="Usage"
         :code-arr="[
@@ -229,9 +233,10 @@
       >
         <template #preview>
           <Table
+            :labels="tableLabels"
             :columns="columns"
             :value="cursorTabledata"
-            :meta="cursorTablemeta"
+            :pagination="cursorTablePagination"
             :loading="cursorTableisLoading"
             :limit-options="[5, 10, 20]"
             :is-search-empty="cursorTableisSearchEmpty"
@@ -261,9 +266,10 @@
             test-id="searchTestId"
           />
           <Table
+            :labels="tableLabels"
             :columns="columns"
             :value="offsetTable"
-            :meta="offsetMeta"
+            :pagination="offsetPagination"
             :loading="offsetIsLoading"
             :is-search-empty="offsetIsSearchEmpty"
             :is-filtered-empty="offsetIsFilteredEmpty"
@@ -315,9 +321,10 @@
             </div>
 
             <Table
+              :labels="tableLabels"
               :columns="columns"
               :value="filterTableData"
-              :meta="filterTableMeta"
+              :pagination="filterTablePagination"
               :loading="filterTableIsLoading"
               :is-search-empty="filterTableIsSearchEmpty"
               :is-filtered-empty="filterTableIsFilteredEmpty"
@@ -343,9 +350,10 @@
         <template #preview>
           <div class="w-full space-y-4">
             <Table
+              :labels="tableLabels"
               :columns="columns"
               :value="sortedDataTable"
-              :meta="sortedMeta"
+              :pagination="sortedPagination"
               :loading="sortedIsLoading"
               :is-search-empty="sortedIsSearchEmpty"
               :is-filtered-empty="sortedIsFilteredEmpty"

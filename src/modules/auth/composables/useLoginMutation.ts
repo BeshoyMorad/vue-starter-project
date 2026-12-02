@@ -1,3 +1,4 @@
+import type { ApiResponse } from '@/types/api';
 import { useMutation } from '@tanstack/vue-query';
 import { authServices } from '@/modules/auth/services';
 import type { SubmissionContext } from 'vee-validate';

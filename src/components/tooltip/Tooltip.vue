@@ -10,7 +10,8 @@
 <template>
   <TooltipProvider>
     <Tooltip>
-      <TooltipTrigger>
+      <!-- as-child: the trigger is your element itself, not a button wrapped around it. -->
+      <TooltipTrigger as-child>
         <slot name="trigger" />
       </TooltipTrigger>
 

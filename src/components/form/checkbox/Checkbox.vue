@@ -25,22 +25,23 @@
     (e: 'update:modelValue', value: boolean): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits, false);
+  const { value: modelValue, bindings } = useFieldModel(props, emits, false);
   const baseSlots = useBaseSlots();
 </script>
 
 <template>
   <FieldShell
     :id="id"
+    :required="required"
     label-mode="none"
     :name="name"
     :description="description"
     :container-class="containerClass"
   >
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseCheckbox
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :disabled="disabled"
         :label="label"
         :readonly="readonly"

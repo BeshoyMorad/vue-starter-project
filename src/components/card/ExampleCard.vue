@@ -2,6 +2,8 @@
   import Codeblock from '@/components/codeblock/codeblock.vue';
 
   interface Props {
+    /** Header of a code block that has none. */
+    codeLabel?: string;
     title?: string;
     description?: string;
     howToUse?: string;
@@ -22,6 +24,7 @@
     structure: undefined,
     codeArr: undefined,
     usageLabel: 'How to use',
+    codeLabel: 'Code',
     showPreview: true,
     header: 'code',
     border: true,
@@ -98,7 +101,7 @@
             <Codeblock
               class="h-full w-full"
               :code="codeItem.code"
-              :header="codeItem.header ?? 'Code'"
+              :header="codeItem.header ?? codeLabel"
             />
           </div>
         </div>

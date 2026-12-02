@@ -2,40 +2,24 @@ import { useSessionStorage } from '@vueuse/core';
 import router from '@/router';
 import { paths } from '@/router/paths';
 
-export const REDIRECT_URL_KEY = 'redirect_url';
+const REDIRECT_URL_KEY = 'redirect_url';
 
+/**
+ * Remember where an unauthenticated user was heading, and send them there after login.
+ * `saveRedirectUrl` is called by the auth guard; `handleRedirect` by the login flow.
+ */
 export const useAuthRedirect = () => {
   const savedUrl = useSessionStorage<string | null>(REDIRECT_URL_KEY, null);
 
   const saveRedirectUrl = (url: string) => {
-    if (url && !url.includes('/auth/')) {
-      savedUrl.value = url;
-    }
+    if (url) savedUrl.value = url;
   };
 
-  const getRedirectUrl = () => {
-    return savedUrl.value;
-  };
-
-  const clearRedirectUrl = () => {
-    savedUrl.value = null;
-  };
-
-  const handleRedirect = (routeName: string = paths.dashboard.root) => {
+  const handleRedirect = (fallbackRouteName: string = paths.dashboard.root) => {
     const url = savedUrl.value;
-    if (url) {
-      router.push(url);
-    } else {
-      router.push({ name: routeName });
-    }
-    clearRedirectUrl();
+    savedUrl.value = null;
+    router.push(url ?? { name: fallbackRouteName });
   };
 
-  return {
-    savedUrl,
-    saveRedirectUrl,
-    getRedirectUrl,
-    clearRedirectUrl,
-    handleRedirect,
-  };
+  return { saveRedirectUrl, handleRedirect };
 };

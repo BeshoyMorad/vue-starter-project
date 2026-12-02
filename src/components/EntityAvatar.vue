@@ -23,19 +23,19 @@
       <AvatarImage v-if="logo" :src="logo" :alt="name" />
 
       <AvatarFallback
-        class="bg-primary/10"
+        class="bg-bg-primary-default/10"
         :class="{
           'text-2xs': size === 'sm',
           'text-xs': size === 'md',
           'text-sm': size === 'lg',
         }"
       >
-        <span class="text-foreground uppercase">
+        <span class="text-text-default uppercase">
           {{ name.slice(0, 2) }}
         </span>
       </AvatarFallback>
     </Avatar>
 
-    <span class="text-foreground truncate text-sm">{{ name }}</span>
+    <span class="text-text-default truncate text-sm">{{ name }}</span>
   </div>
 </template>

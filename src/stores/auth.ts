@@ -1,8 +1,8 @@
-import router from '@/router';
 import { defineStore } from 'pinia';
 import { StorageSerializers, useLocalStorage } from '@vueuse/core';
 import { paths } from '@/router/paths';
-import { queryClient } from '@/lib/query-client';
+import router from '@/router';
+import { queryClient } from '@/config/queryClient';
 
 const ACCESS_TOKEN_STORAGE_KEY = 'app_access_token';
 const REFRESH_TOKEN_STORAGE_KEY = 'app_refresh_token';

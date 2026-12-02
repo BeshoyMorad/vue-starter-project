@@ -11,7 +11,7 @@ const state = useTableState<AssetFilter>({
 });
 
 const { data } = useQuery({
-  queryKey: computed(() => [...QUERY_KEYS.assets.list(), state.baseParams.value]),
+  queryKey: computed(() => [...queryKeys.assets.list.queryKey, state.baseParams.value]),
   queryFn: () => fetchTableData<OffsetPaginatedResponse<Asset>>(apiRoute('assets.list'), state.baseParams.value),
 });`;
 
@@ -20,7 +20,7 @@ const PARAMS_CODE = `baseParams = {
   limit:    itemsPerPage,
   sortKey, order,
   ...query(),                          // extra params option
-  'filters[status]': 'ACTIVE',         // or status: 'ACTIVE' with flatFilters
+  'filters[status]': 'ACTIVE',         // or status: 'ACTIVE' with a flat contract
   page: 1,                             // offset      |  cursor: 'abc' (only when not null)
 }
 // false and 0 are kept. null, undefined and '' filter values are dropped.`;

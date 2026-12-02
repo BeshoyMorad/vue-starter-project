@@ -8,6 +8,9 @@
   import { TABLE_PAGINATION } from '../constants/constants';
   import { useTablePagination } from '../composables/useTablePagination';
 
+  import { useTableLabels } from '@/composables/useTableLabels';
+
+  const tableLabels = useTableLabels();
   interface User {
     id: number;
     name: string;
@@ -32,7 +35,7 @@
     },
   ];
 
-  const { users, meta, handlePageChange, handleLimitChange } = useTablePagination();
+  const { users, pagination, handlePageChange, handleLimitChange } = useTablePagination();
 </script>
 
 <template>
@@ -59,9 +62,10 @@
       <template #preview>
         <div class="border-border-base/50 w-full rounded-lg border p-6">
           <Table
+            :labels="tableLabels"
             :columns="columns"
             :value="users"
-            :meta="meta"
+            :pagination="pagination"
             :limit-options="[5, 10, 20]"
             @page-change="handlePageChange"
             @limit-change="handleLimitChange"

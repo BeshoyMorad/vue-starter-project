@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { ExceptionState } from '@/components';
+  import { ErrorPlaceholder } from '@/components';
+  import { TEST_IDS } from '@/constants/testIds';
   import { useRouter } from 'vue-router';
   import { paths } from '@/router/paths';
 
@@ -8,7 +9,9 @@
 </script>
 
 <template>
-  <ExceptionState
+  <ErrorPlaceholder
+    full-page
+    :test-id="TEST_IDS.errorPage.action"
     icon="hugeicons--work-alert"
     title="Oops! Something went wrong on our end."
     description="Server issues are often temporary. Try accessing the Packages module again in a few minutes."

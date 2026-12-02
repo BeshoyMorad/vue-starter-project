@@ -27,6 +27,6 @@
     "
   >
     <slot />
-    <Icon icon="hugeicons--arrow-right-01" />
+    <Icon icon="hugeicons--arrow-right-01" class="rtl:rotate-180" />
   </DropdownMenuSubTrigger>
 </template>

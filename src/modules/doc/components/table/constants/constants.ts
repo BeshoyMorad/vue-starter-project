@@ -15,7 +15,7 @@ export const TABLE_PAGINATION = {
   code: `<Table
   :columns="columns"
   :value="users"
-  :meta="pagination"
+  :pagination="pagination"
   :limit-options="[5, 10, 20]"
   @page-change="handlePageChange"
   @limit-change="handleLimitChange"
@@ -28,7 +28,7 @@ export const TABLE_CURSOR_PAGINATION = {
   code: `<Table
   :columns="columns"
   :value="users"
-  :meta="cursorMeta"
+  :pagination="pagination"
   :limit-options="[5, 10, 20]"
   @next="handleNext"
   @prev="handlePrevious"
@@ -53,9 +53,9 @@ export const TABLE_PROPS = [
     descriptionKey: 'table.props.loading',
   },
   {
-    name: 'meta',
-    type: 'Meta | CursorMeta | null',
-    descriptionKey: 'table.props.meta',
+    name: 'pagination',
+    type: 'TablePagination | null',
+    descriptionKey: 'table.props.pagination',
   },
   {
     name: 'limitOptions',
@@ -148,24 +148,19 @@ export const TABLE_DEFINITION_CODE = {
   />
 </template>`,
 };
-export const PAGINATION_META_COMPARISON_CODE_OFFSET = `// Offset Pagination
-interface Meta {
-  currentPage: number;
-  itemsPerPage: number;
-  totalItems: number;
-  totalPages: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-}`;
+export const PAGINATION_FACTS_CODE = `// src/main.ts: map only what your backend sends
+configureTable({
+  fetcher: fetchTableData,
+  contract: createContract({
+    response: { items: 'results', total: 'count', hasNext: 'next' },
+  }),
+});
 
-export const PAGINATION_META_COMPARISON_CODE_CURSOR = `// Cursor Pagination
-interface CursorMeta {
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-  nextCursor: string | null;
-  previousCursor: string | null;
-  limit: number;
-}`;
+// Static rows: build the pagination yourself from what you know
+const pagination = resolvePagination(
+  { total: users.length },
+  { kind: 'offset', page: page.value, limit: limit.value, itemCount: rows.value.length }
+);`;
 
 export const allUsers: User[] = [
   {

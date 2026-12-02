@@ -1,15 +1,21 @@
 import { computed, toValue } from 'vue';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query';
-import { fetchTableData } from '@/lib/api/table';
+import {
+  resolvePagination,
+  resolveTableContract,
+  resolveTableFetcher,
+  type TablePage,
+} from '@/lib/table';
+import { usePageNavigation, useTableStatus } from './tableHelpers';
 import { useTableState } from './useTableState';
-import type {
-  InfiniteScrollDataState,
-  TableParams,
-  UseDataInfiniteScrollOptions,
-  UseDataInfiniteScrollReturn,
-} from './types';
+import type { UseDataInfiniteScrollOptions, UseDataInfiniteScrollReturn } from './types';
 
-// eslint-disable-next-line max-lines-per-function
+/**
+ * An infinite list backed by TanStack Query. Same `fetcher`, `contract` and options as
+ * `useDataTable`. Offset lists ask for page 2, 3, ... by counting, so the backend does not have
+ * to report the current page; cursor lists follow the cursor it returns.
+ */
+// eslint-disable-next-line max-lines-per-function -- most of it is one useInfiniteQuery options object
 export function useDataInfiniteScroll<
   TData = unknown,
   TFilters extends object = object,
@@ -17,8 +23,10 @@ export function useDataInfiniteScroll<
 >(
   options: UseDataInfiniteScrollOptions<TFilters>
 ): UseDataInfiniteScrollReturn<TData, TFilters, TError> {
-  const state = useTableState<TFilters>(options);
-  const paginationType = options.paginationType ?? 'offset';
+  const contract = resolveTableContract(options.contract);
+  const fetcher = resolveTableFetcher(options.fetcher);
+  const state = useTableState<TFilters>({ ...options, contract });
+  const kind = options.paginationType === 'cursor' ? 'cursor' : 'offset';
 
   const dynamicQueryKey = computed(() => [
     ...toValue(options.queryKey),
@@ -26,103 +34,62 @@ export function useDataInfiniteScroll<
     state.baseParams.value,
   ]);
 
+  const readPage = (raw: unknown) => contract.fromResponse<TData>(raw, options.extractData);
+  const paginationOf = (page: TablePage<TData>, pageParam: unknown) =>
+    resolvePagination(page.pagination, {
+      kind,
+      page: typeof pageParam === 'number' ? pageParam : 1,
+      limit: state.itemsPerPage.value,
+      itemCount: page.items.length,
+    });
+
   const {
     data: rawPages,
     fetchNextPage,
     hasNextPage,
     ...query
-  } = useInfiniteQuery<CursorPaginatedResponse<TData> | OffsetPaginatedResponse<TData>, TError>({
+  } = useInfiniteQuery<unknown, TError>({
     queryKey: dynamicQueryKey,
-    queryFn: ({ pageParam }) => {
-      const cleanParams = state.baseParams.value as unknown as TableParams;
-      if (paginationType === 'cursor') {
-        return fetchTableData<CursorPaginatedResponse<TData>>(toValue(options.endpoint), {
-          ...cleanParams,
-          cursor: (pageParam as string | null) ?? undefined,
-        } as unknown as TableParams);
-      } else {
-        return fetchTableData<OffsetPaginatedResponse<TData>>(toValue(options.endpoint), {
-          ...cleanParams,
-          page: pageParam as number,
-        } as unknown as TableParams);
-      }
+    queryFn: ({ pageParam }) =>
+      fetcher(
+        toValue(options.endpoint),
+        state.buildParams(
+          kind === 'cursor'
+            ? { cursor: typeof pageParam === 'string' ? pageParam : null }
+            : { page: typeof pageParam === 'number' ? pageParam : 1 }
+        )
+      ),
+    getNextPageParam: (lastPage, _allPages, lastPageParam) => {
+      const pagination = paginationOf(readPage(lastPage), lastPageParam);
+      if (!pagination.hasNext) return undefined;
+      if (kind === 'cursor') return pagination.nextCursor ?? undefined;
+      return pagination.page + 1;
     },
-    getNextPageParam: (lastPage) => {
-      if (paginationType === 'cursor') {
-        const meta = (lastPage as CursorPaginatedResponse<TData>).meta;
-        return meta?.nextCursor ?? undefined;
-      } else {
-        const meta = (lastPage as OffsetPaginatedResponse<TData>).meta;
-        return meta?.hasNextPage ? meta.currentPage + 1 : undefined;
-      }
-    },
-    initialPageParam: (paginationType === 'cursor' ? null : 1) as string | null | number,
+    initialPageParam: kind === 'cursor' ? null : 1,
     placeholderData: keepPreviousData,
     staleTime: 0,
     ...(options.queryOptions ?? {}),
   });
 
-  const data = computed<TData[]>(
-    () =>
-      rawPages.value?.pages.flatMap((p) => {
-        return options.extractData
-          ? (options.extractData(p.data) as TData[])
-          : (p.data as unknown as TData[]);
-      }) ?? []
-  );
-
-  const meta = computed(() => {
-    const rawMeta = rawPages.value?.pages.at(0)?.meta;
-    return (rawMeta as Meta | CursorMeta) ?? undefined;
-  });
-
-  const isEmpty = computed(() => {
-    if (query.isLoading.value || query.isError.value) return false;
-    return data.value.length === 0 && !state.hasSearch.value && !state.hasFilters.value;
-  });
-
-  const isSearchEmpty = computed(() => {
-    if (query.isLoading.value || query.isError.value) return false;
-    return data.value.length === 0 && state.hasSearch.value && !state.hasFilters.value;
-  });
-
-  const isFilteredEmpty = computed(() => {
-    if (query.isLoading.value || query.isError.value) return false;
-    return data.value.length === 0 && state.hasFilters.value;
-  });
-
-  const tableState = computed<InfiniteScrollDataState>(() => {
-    if (query.isLoading.value) return 'loading';
-    if (query.isError.value) return 'error';
-    if (data.value.length === 0) {
-      if (state.hasFilters.value) return 'filtered-empty';
-      if (state.hasSearch.value) return 'search-empty';
-      return 'empty';
-    }
-    return 'success';
-  });
-
-  const changeLimit = (newLimit: number) => {
-    state.itemsPerPage.value = newLimit;
-  };
-
-  const extraData = computed(() => {
-    return rawPages.value?.pages.at(0)?.data ?? null;
+  const pages = computed(() => rawPages.value?.pages.map(readPage) ?? []);
+  const data = computed<TData[]>(() => pages.value.flatMap((p) => p.items));
+  const extraData = computed(() => pages.value.at(0)?.payload ?? null);
+  const pagination = computed(() => {
+    const last = pages.value.at(-1);
+    const params = rawPages.value?.pageParams;
+    return last ? paginationOf(last, params?.at(-1)) : null;
   });
 
   return {
     ...state,
-    data,
-    meta,
-    isEmpty, // Data is empty and no search or filters are applied
-    isSearchEmpty, // Data is empty and search is applied
-    isFilteredEmpty, // Data is empty and filters are applied
-    tableState,
+    ...query,
     dynamicQueryKey,
+    data,
+    pagination,
+    extraData,
+    ...useTableStatus(data, query, state),
+    changeLimit: usePageNavigation(pagination, state).changeLimit,
     fetchNextPage,
     hasMore: hasNextPage,
-    extraData,
-    changeLimit,
-    ...query,
   };
 }

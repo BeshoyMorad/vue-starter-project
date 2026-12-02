@@ -13,7 +13,7 @@ import { Table } from '@/components';`;
 
 export const USE_DATA_TABLE_BASIC_CODE = `const {
 data,              // Get the current table data
-meta,              // Get pagination metadata
+pagination,        // Complete pagination, ready for Table
 isEmpty,           // Check if data is empty without search or filters
 isSearchEmpty,     // Check if data is empty after searching
 isFilteredEmpty,   // Check if data is empty after filtering
@@ -34,7 +34,7 @@ clearFilters,      // Clear all table filters
 
 export const USE_DATA_TABLE_OFFSET_CODE = `const { 
 data, 
-meta, 
+pagination,
 isLoading,
 isSearchEmpty, 
 isFilteredEmpty,
@@ -52,7 +52,7 @@ changeLimit
 export const USE_DATA_TABLE_OFFSET_TABLE_CODE = `<Table
     :columns="columns"
     :value="data"
-    :meta="meta"
+    :pagination="pagination"
     :loading="isLoading"
     :is-search-empty="isSearchEmpty"
     :is-filtered-empty="isFilteredEmpty"
@@ -66,7 +66,7 @@ export const USE_DATA_TABLE_OFFSET_TABLE_CODE = `<Table
 
 export const USE_DATA_TABLE_CURSOR_CODE = `const {
 data,
-meta,
+pagination,
 isLoading,
 isSearchEmpty,
 isFilteredEmpty,
@@ -83,7 +83,7 @@ changeLimit
 export const USE_DATA_TABLE_CURSOR_TABLE_CODE = `<Table
     :columns="columns"
     :value="data"
-    :meta="meta"
+    :pagination="pagination"
     :loading="isLoading"
     :is-search-empty="isSearchEmpty"
     :is-filtered-empty="isFilteredEmpty"
@@ -119,7 +119,7 @@ export const USE_DATA_TABLE_SEARCH_CODE = `<Field.Text
 <Table
     :columns="columns"
     :value="data"
-    :meta="meta"
+    :pagination="pagination"
     :loading="isLoading"
     :is-search-empty="isSearchEmpty"
     :is-filtered-empty="isFilteredEmpty"
@@ -157,7 +157,7 @@ export const USE_DATA_TABLE_FILTER_CODE = `<div class="flex flex-wrap gap-3">
 <Table
 :columns="columns"
 :value="data"
-:meta="meta"
+:pagination="pagination"
 :loading="isLoading"
 :is-search-empty="isSearchEmpty"
 :is-filtered-empty="isFilteredEmpty"
@@ -169,7 +169,7 @@ export const USE_DATA_TABLE_FILTER_CODE = `<div class="flex flex-wrap gap-3">
 
 export const USE_DATA_TABLE_INITIAL_SORT_CODE = `const { 
 data, 
-meta, 
+pagination,
 isLoading,
 isSearchEmpty, 
 isFilteredEmpty,
@@ -193,7 +193,7 @@ changeLimit
 export const USE_DATA_TABLE_SORT_CODE = `<Table
     :columns="columns"
     :value="data"
-    :meta="meta"
+    :pagination="pagination"
     :loading="isLoading"
     :is-search-empty="isSearchEmpty"
     :is-filtered-empty="isFilteredEmpty"

@@ -11,14 +11,16 @@
   import { Combobox as UICombobox } from '@/components/ui/combobox';
   import type { AcceptableValue } from 'reka-ui';
   import { computed, useAttrs } from 'vue';
-  import { FieldShell, useBaseSlots } from '@/components/form/shared';
+  import { FieldShell, useBaseSlots, useFieldModel } from '@/components/form/shared';
   import type { SelectProps } from './types';
 
   defineOptions({
     inheritAttrs: false,
   });
 
-  withDefaults(defineProps<SelectProps<IsMultiple, Option, Value, TOptionValue>>(), {
+  const props = withDefaults(defineProps<SelectProps<IsMultiple, Option, Value, TOptionValue>>(), {
+    modelValue: undefined,
+    defaultValue: undefined,
     placeholder: 'Select..',
     searchPlaceholder: 'Search..',
     size: 'default',
@@ -28,6 +30,8 @@
     showClear: false,
     searchable: false,
     emptyMessage: 'No results found',
+    clearLabel: 'Clear selection',
+    removeLabel: 'Remove {label}',
     maxSelectedLabels: 4,
     selectedItemsLabel: '{0} items selected',
     loading: false,
@@ -37,7 +41,19 @@
     containerClass: undefined,
   });
 
-  const modelValue = defineModel<IsMultiple extends true ? Value[] : Value>();
+  const emits = defineEmits<{
+    (e: 'update:modelValue', value: IsMultiple extends true ? Value[] : Value): void;
+  }>();
+
+  const { value: modelValue, bindings } = useFieldModel(props, emits);
+  // The combobox types its model on its own generics. Bridging through the plain reka-ui value
+  // type keeps this component compiling on every vue-tsc, without changing what is stored.
+  const comboboxModel = computed({
+    get: () => modelValue.value as AcceptableValue | AcceptableValue[] | undefined,
+    set: (value) => {
+      modelValue.value = value as typeof modelValue.value;
+    },
+  });
   const baseSlots = useBaseSlots();
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
@@ -46,6 +62,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -55,10 +72,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <UICombobox
-        v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-model="comboboxModel"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :options="options"
         :option-label="optionLabel"
         :option-value="optionValue"
@@ -71,6 +88,8 @@
         :show-clear="showClear"
         :searchable="searchable"
         :empty-message="emptyMessage"
+        :clear-label="clearLabel"
+        :remove-label="removeLabel"
         :max-selected-labels="maxSelectedLabels"
         :selected-items-label="selectedItemsLabel"
         :loading="loading"

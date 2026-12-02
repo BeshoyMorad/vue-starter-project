@@ -1,0 +1,7 @@
+---
+description: Kit formatting. Mirrors .claude/rules/kit/formatting.md
+globs: **/*.vue, **/*.ts
+alwaysApply: false
+---
+
+Read and follow [formatting.md](mdc:.claude/rules/kit/formatting.md). It is the single source for this rule; do not copy it here.

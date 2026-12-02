@@ -62,10 +62,10 @@
     const hasIncrement = !props.hideSteppers;
 
     return cn('w-full', {
-      'pl-16': hasDecrement && hasLeftIcon.value,
-      'pl-10': (hasDecrement && !hasLeftIcon.value) || (!hasDecrement && hasLeftIcon.value),
-      'pr-16': hasIncrement && hasRightIcon.value,
-      'pr-10': (hasIncrement && !hasRightIcon.value) || (!hasIncrement && hasRightIcon.value),
+      'ps-16': hasDecrement && hasLeftIcon.value,
+      'ps-10': (hasDecrement && !hasLeftIcon.value) || (!hasDecrement && hasLeftIcon.value),
+      'pe-16': hasIncrement && hasRightIcon.value,
+      'pe-10': (hasIncrement && !hasRightIcon.value) || (!hasIncrement && hasRightIcon.value),
     });
   });
 
@@ -74,8 +74,8 @@
     return cn(
       'absolute top-1/2 -translate-y-1/2 flex items-center justify-center text-text-disabled',
       {
-        'left-10': hasDecrement,
-        'left-3': !hasDecrement,
+        'start-10': hasDecrement,
+        'start-3': !hasDecrement,
         'pointer-events-none': !slots.left,
       }
     );
@@ -86,8 +86,8 @@
     return cn(
       'absolute top-1/2 -translate-y-1/2 flex items-center justify-center text-text-disabled',
       {
-        'right-10': hasIncrement,
-        'right-3': !hasIncrement,
+        'end-10': hasIncrement,
+        'end-3': !hasIncrement,
         'pointer-events-none': !slots.right,
       }
     );

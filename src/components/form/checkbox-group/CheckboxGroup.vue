@@ -25,7 +25,7 @@
     (e: 'update:modelValue', value: unknown[]): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits, []);
+  const { value: modelValue, bindings } = useFieldModel(props, emits, []);
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
 </script>
@@ -33,6 +33,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -42,10 +43,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseCheckboxGroup
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :disabled="disabled"
         :layout="layout"
         :options="options"

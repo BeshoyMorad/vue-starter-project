@@ -1,14 +1,17 @@
 <script setup lang="ts">
   import { ref, computed, watch } from 'vue';
   import { hexToHsv, hsvToHex, hexToRgb, rgbToHex } from './colorUtils';
+  import { defaultInputColorLabels, type InputColorLabels } from './labels';
 
   const props = withDefaults(
     defineProps<{
       modelValue: string;
       testId?: string;
+      labels?: InputColorLabels;
     }>(),
     {
       testId: 'color-picker',
+      labels: () => defaultInputColorLabels,
     }
   );
 
@@ -207,7 +210,7 @@
       <template v-if="inputMode === 'hex'">
         <div class="relative flex-1">
           <span
-            class="text-text-secondary pointer-events-none absolute inset-y-0 left-2 flex items-center font-mono text-xs select-none"
+            class="text-text-caption pointer-events-none absolute inset-y-0 start-2 flex items-center font-mono text-xs select-none"
           >
             #
           </span>
@@ -216,8 +219,8 @@
             type="text"
             maxlength="6"
             spellcheck="false"
-            aria-label="Hex color value"
-            class="text-text-default focus:border-primary-500 h-7 w-full rounded-md border border-neutral-200 bg-neutral-50 pr-2 pl-5 font-mono text-xs font-semibold uppercase focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:focus:bg-neutral-950"
+            :aria-label="labels.hexValue"
+            class="text-text-default focus:border-primary-500 h-7 w-full rounded-md border border-neutral-200 bg-neutral-50 ps-5 pe-2 font-mono text-xs font-semibold uppercase focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:focus:bg-neutral-950"
             @input="handleHexInput"
           />
         </div>
@@ -228,13 +231,13 @@
           <div
             class="flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1 py-0.5 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <span class="text-text-secondary pr-0.5 text-[10px] font-semibold">R</span>
+            <span class="text-text-caption pe-0.5 text-[10px] font-semibold">R</span>
             <input
               :value="rgbValues.r"
               type="number"
               min="0"
               max="255"
-              aria-label="Red channel"
+              :aria-label="labels.redChannel"
               class="text-text-default w-full bg-transparent font-mono text-xs outline-none"
               @input="handleRgbInput('r', $event)"
             />
@@ -242,13 +245,13 @@
           <div
             class="flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1 py-0.5 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <span class="text-text-secondary pr-0.5 text-[10px] font-semibold">G</span>
+            <span class="text-text-caption pe-0.5 text-[10px] font-semibold">G</span>
             <input
               :value="rgbValues.g"
               type="number"
               min="0"
               max="255"
-              aria-label="Green channel"
+              :aria-label="labels.greenChannel"
               class="text-text-default w-full bg-transparent font-mono text-xs outline-none"
               @input="handleRgbInput('g', $event)"
             />
@@ -256,13 +259,13 @@
           <div
             class="flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1 py-0.5 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <span class="text-text-secondary pr-0.5 text-[10px] font-semibold">B</span>
+            <span class="text-text-caption pe-0.5 text-[10px] font-semibold">B</span>
             <input
               :value="rgbValues.b"
               type="number"
               min="0"
               max="255"
-              aria-label="Blue channel"
+              :aria-label="labels.blueChannel"
               class="text-text-default w-full bg-transparent font-mono text-xs outline-none"
               @input="handleRgbInput('b', $event)"
             />
@@ -273,8 +276,8 @@
       <!-- Toggle Mode Button -->
       <button
         type="button"
-        class="text-text-secondary hover:text-text-default flex h-7 items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 font-mono text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800"
-        :title="inputMode === 'hex' ? 'Switch to RGB' : 'Switch to HEX'"
+        class="text-text-caption hover:text-text-default flex h-7 items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 font-mono text-[11px] font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+        :title="inputMode === 'hex' ? labels.switchToRgb : labels.switchToHex"
         @click="inputMode = inputMode === 'hex' ? 'rgb' : 'hex'"
       >
         {{ inputMode === 'hex' ? 'HEX' : 'RGB' }}

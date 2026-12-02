@@ -11,7 +11,7 @@
   import BaseInfiniteScrollSelect from './BaseInfiniteScrollSelect.vue';
   import type { AcceptableValue } from 'reka-ui';
   import { computed, useAttrs } from 'vue';
-  import { FieldShell, useBaseSlots } from '@/components/form/shared';
+  import { FieldShell, useBaseSlots, useFieldModel } from '@/components/form/shared';
   import type { InfiniteScrollSelectProps } from './types';
 
   defineOptions({
@@ -21,6 +21,8 @@
   const props = withDefaults(
     defineProps<InfiniteScrollSelectProps<IsMultiple, Option, Value, OptionValue>>(),
     {
+      modelValue: undefined,
+      defaultValue: undefined,
       paginationType: 'offset',
       limit: 10,
       initialFilters: undefined,
@@ -32,6 +34,8 @@
       optionValue: (data: Option) => data.id as Value,
       placeholder: undefined,
       showClear: true,
+      clearLabel: undefined,
+      removeLabel: undefined,
       searchable: false,
       initialOptions: () => [],
       maxSelectedLabels: 4,
@@ -43,11 +47,12 @@
     }
   );
 
-  const modelValue = defineModel<IsMultiple extends true ? Value[] : Value>();
-
   const emits = defineEmits<{
+    (e: 'update:modelValue', value: IsMultiple extends true ? Value[] : Value): void;
     (e: 'selected', option: Option | undefined): void;
   }>();
+
+  const { value: modelValue, bindings } = useFieldModel(props, emits);
 
   const baseSlots = useBaseSlots();
   const attrs = useAttrs();
@@ -57,6 +62,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -66,10 +72,10 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BaseInfiniteScrollSelect
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :class="props.class"
         :endpoint="endpoint"
         :query-key="queryKey"
@@ -86,6 +92,8 @@
         :initial-options="initialOptions"
         :multiple="multiple"
         :max-selected-labels="maxSelectedLabels"
+        :clear-label="clearLabel"
+        :remove-label="removeLabel"
         :exclude-values="excludeValues"
         :test-id="testId"
         @selected="(opt) => emits('selected', opt)"

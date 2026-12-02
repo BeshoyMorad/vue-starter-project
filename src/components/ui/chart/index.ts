@@ -8,10 +8,6 @@ export { default as ChartTooltip } from './ChartTooltip.vue';
 export { default as ChartContainer } from './ChartContainer.vue';
 export { default as ChartLegendContent } from './ChartLegendContent.vue';
 export { default as ChartTooltipContent } from './ChartTooltipContent.vue';
-export { default as AreaChart } from '@/components/ui/chart-area/AreaChart.vue';
-export { default as BarChart } from '@/components/ui/chart-bar/BarChart.vue';
-export { default as DonutChart } from '@/components/ui/chart-donut/DonutChart.vue';
-export { default as LineChart } from '@/components/ui/chart-line/LineChart.vue';
 
 export { componentToString } from './utils';
 

@@ -9,9 +9,10 @@
   });
 
   const props = withDefaults(defineProps<PhoneInputProps>(), {
-    modelValue: '',
+    modelValue: undefined,
     defaultCountry: 'US',
     placeholder: '000 000 0000',
+    labels: undefined,
     disabled: false,
     showClear: false,
     name: undefined,
@@ -24,7 +25,7 @@
     (e: 'update:modelValue', value: string): void;
   }>();
 
-  const modelValue = useFieldModel(props, emits, '');
+  const { value: modelValue, bindings } = useFieldModel(props, emits, '');
   const attrs = useAttrs();
   const attrId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
 </script>
@@ -32,6 +33,7 @@
 <template>
   <FieldShell
     :id="attrId"
+    :required="required"
     :name="name"
     :label="label"
     :description="description"
@@ -41,14 +43,15 @@
       <slot name="label-action" />
     </template>
 
-    <template #default="{ componentField }">
+    <template #default="shell">
       <BasePhoneInput
         v-model="modelValue"
-        v-bind="{ ...$attrs, ...componentField }"
+        v-bind="{ ...$attrs, ...bindings, ...shell }"
         :default-country="defaultCountry"
         :disabled="disabled"
         :placeholder="placeholder"
         :show-clear="showClear"
+        :labels="labels"
         :test-id="testId"
       />
     </template>

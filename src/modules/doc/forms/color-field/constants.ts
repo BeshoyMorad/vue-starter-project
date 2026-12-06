@@ -1,6 +1,4 @@
-export const COLOR_IMPORT_CODE = `import { Field } from '@workspace/ui';
-// Or standalone:
-import { InputColor, BaseInputColor } from '@workspace/ui';`;
+export const COLOR_IMPORT_CODE = `import { Field } from '@/components';`;
 
 export const COLOR_BASIC_CODE = `<Field.Color v-model="selectedColor" test-id="color-basic" />`;
 
@@ -83,7 +81,7 @@ export const COLOR_DOC = {
 
   import: {
     title: 'Import',
-    description: 'Import the Color field from the Field namespace or directly from @workspace/ui.',
+    description: 'Import the Color field from the Field namespace.',
   },
 
   examples: {

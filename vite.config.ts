@@ -4,37 +4,49 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { generateLocaleTypes } from './scripts/generate-locale-types.ts';
 
-const getManualChunks = (id: string): string | undefined => {
-  const localeMatch = id.match(/[/\\]locales[/\\](en|ar)[/\\]/);
-  if (localeMatch) return `locale-${localeMatch[1]}`;
+// Matches files inside one of the named packages. Anchored to the package folder: a bare `/vue/`
+// would also match `@unovis/vue/` and pull the whole chart library into the framework chunk.
+const inPackages = (names: string): RegExp =>
+  new RegExp(String.raw`[\\/]node_modules[\\/](?:${names})[\\/]`);
 
-  if (!id.includes('node_modules')) return;
+/**
+ * Long-lived vendor chunks, so an app deploy keeps them cached. Rolldown puts the dependencies of
+ * what a group captures into that group too, so the framework group has the highest priority:
+ * it claims Vue before the form or UI groups can take it as one of their dependencies.
+ */
+const chunkGroups = [
+  {
+    name: (id: string) => {
+      const locale = id.match(/[/\\]locales[/\\](en|ar)[/\\]/)?.[1];
+      return locale ? `locale-${locale}` : null;
+    },
+    priority: 50,
+  },
+  {
+    name: 'vendor-vue',
+    test: inPackages(String.raw`vue|@vue[\\/][^\\/]+|pinia|pinia-plugin-persistedstate|vue-router`),
+    priority: 40,
+  },
+  {
+    name: 'vendor-reka',
+    test: inPackages(String.raw`reka-ui|@internationalized[\\/]date`),
+    priority: 30,
+  },
+  { name: 'vendor-tanstack', test: inPackages(String.raw`@tanstack[\\/][^\\/]+`), priority: 30 },
+  {
+    name: 'vendor-form',
+    test: inPackages(String.raw`vee-validate|@vee-validate[\\/][^\\/]+|yup`),
+    priority: 30,
+  },
+];
 
-  if (
-    id.includes('/vue/') ||
-    id.includes('/@vue/') ||
-    id.includes('/pinia/') ||
-    id.includes('/pinia-plugin-persistedstate/') ||
-    id.includes('/vue-router/')
-  ) {
-    return 'vendor-vue';
-  }
-  if (id.includes('/reka-ui/') || id.includes('/@internationalized/date/')) {
-    return 'vendor-reka';
-  }
-  if (id.includes('/@tanstack/')) {
-    return 'vendor-tanstack';
-  }
-  // if (id.includes('/@unovis/')) {
-  //   return 'vendor-unovis';
-  // }
-  // if (id.includes('/firebase/') || id.includes('/@firebase/')) {
-  //   return 'vendor-firebase';
-  // }
-  if (id.includes('/vee-validate/') || id.includes('/@vee-validate/') || id.includes('/yup/')) {
-    return 'vendor-form';
-  }
-};
+/**
+ * Our own modules do nothing when imported except CSS, so a module none of whose exports is used
+ * can be dropped. Without this, importing one thing from `@/components` (the `Toaster` in
+ * `App.vue`) put every component, the chart library and libphonenumber in the entry chunk.
+ */
+const srcHasNoSideEffects = (id: string): boolean | undefined =>
+  /[\\/]src[\\/]/.test(id) && !/\.css$|type=style/.test(id) ? false : undefined;
 
 /** Keeps `MessageSchema` in sync as English locale files are added or removed. */
 const localeTypesPlugin = (): Plugin => ({
@@ -68,6 +80,7 @@ export default defineConfig(() => {
       target: 'esnext',
       chunkSizeWarningLimit: 1000,
       rolldownOptions: {
+        treeshake: { moduleSideEffects: srcHasNoSideEffects },
         checks: {
           invalidAnnotation: false,
           pluginTimings: false,
@@ -76,7 +89,7 @@ export default defineConfig(() => {
           assetFileNames: 'project_assets/[name]-[hash][extname]',
           chunkFileNames: 'project_assets/[name]-[hash].js',
           entryFileNames: 'project_assets/[name]-[hash].js',
-          manualChunks: getManualChunks,
+          codeSplitting: { groups: chunkGroups },
         },
       },
     },

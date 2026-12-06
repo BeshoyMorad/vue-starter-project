@@ -2,8 +2,6 @@
   import { watch } from 'vue';
   import { useEditor, EditorContent } from '@tiptap/vue-3';
   import StarterKit from '@tiptap/starter-kit';
-  import Underline from '@tiptap/extension-underline';
-  import Link from '@tiptap/extension-link';
   import Placeholder from '@tiptap/extension-placeholder';
   import { cn } from '@/utils';
   import EditorToolbar from './EditorToolbar.vue';
@@ -37,18 +35,20 @@
     content: props.modelValue ?? props.defaultValue,
     editable: !props.disabled && !props.readonly,
     extensions: [
+      // StarterKit v3 already includes Link and Underline: configure them here, never register
+      // them again (Tiptap warns about duplicates and the second copy's options are lost).
       StarterKit.configure({
         heading: {
           levels: [1, 2, 3],
         },
-      }),
-      Underline,
-      Link.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class: 'text-text-link underline underline-offset-2 hover:opacity-80 transition-opacity',
-          target: '_blank',
-          rel: 'noopener noreferrer',
+        link: {
+          openOnClick: false,
+          HTMLAttributes: {
+            class:
+              'text-text-link underline underline-offset-2 hover:opacity-80 transition-opacity',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
         },
       }),
       Placeholder.configure({

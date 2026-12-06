@@ -4,6 +4,8 @@ import { defaultFileValidationMessages } from '@/components/form/shared/fileVali
 export interface FileUploadLabels extends FileValidationMessages {
   remove: string;
   preview: string;
+  /** The icon-only attach button (TextAreaWithMedia). */
+  attach: string;
   /** Shown for a file that has no name. */
   fallbackName: string;
   /** `{max}` is the file limit. */
@@ -22,6 +24,7 @@ export const defaultFileUploadLabels: FileUploadLabels = {
   ...defaultFileValidationMessages,
   remove: 'Remove file',
   preview: 'File preview',
+  attach: 'Attach files',
   fallbackName: 'File',
   maxFiles: 'You can only upload up to {max} files.',
   remainingSlots: 'Only {count} more file(s) can be added.',

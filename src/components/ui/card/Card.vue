@@ -12,7 +12,7 @@
     data-slot="card"
     :class="
       cn(
-        'bg-bg-surface text-text-default flex flex-col gap-6 rounded-xl border py-6 shadow-sm',
+        'bg-bg-surface text-text-default border-border-default flex flex-col gap-6 rounded-xl border py-6 shadow-sm',
         props.class
       )
     "

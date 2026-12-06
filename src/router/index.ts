@@ -7,6 +7,8 @@ import { handleOffline } from './offline';
 import { formsRoutes } from '@/modules/doc/forms/forms.routes';
 import { composablesRoutes } from '@/modules/doc/composables/composables.routes';
 import { docRoutes } from '@/modules/doc/documentation/doc.routes';
+// In the main bundle, not lazy: it is shown when the network is gone, so it can't be fetched then.
+import NoInternet from '@/pages/errors/NoInternet.vue';
 
 export const routes = [
   {
@@ -48,7 +50,7 @@ export const routes = [
   {
     path: '/no-internet',
     name: paths.errors.noInternet,
-    component: () => import('@/pages/errors/NoInternet.vue'),
+    component: NoInternet,
     meta: {
       title: 'No Internet Connection',
       sidebar: false,
@@ -70,9 +72,11 @@ const router = createRouter({
 });
 
 router.onError((error, to) => {
+  // Offline, a reload only swaps the app for the browser's own offline page.
   if (
-    error.message.includes('Failed to fetch dynamically imported module') ||
-    error.message.includes('Importing a module script failed')
+    navigator.onLine &&
+    (error.message.includes('Failed to fetch dynamically imported module') ||
+      error.message.includes('Importing a module script failed'))
   ) {
     const key = `chunk-load-retry-${to.path}`;
     const retried = sessionStorage.getItem(key);

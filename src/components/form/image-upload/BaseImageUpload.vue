@@ -147,6 +147,7 @@
     const validationError = validateFile(file, {
       maxSizeMb: props.maxSizeMb,
       allowedTypes: props.allowedTypes || DEFAULT_ALLOWED_IMAGE_TYPES,
+      messages: text.value,
     });
     if (validationError) {
       error(validationError);

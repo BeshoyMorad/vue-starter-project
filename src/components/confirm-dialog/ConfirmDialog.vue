@@ -59,7 +59,7 @@
     emit('confirm');
   };
 
-  // Handle Cancel event when dialog is closed externally (Escape, Overlay click, etc.)
+  // Every close that is not a confirm (Cancel button, Escape, overlay click) emits `cancel` here, once.
   watch(isOpen, (newVal) => {
     if (!newVal) {
       if (!isConfirming) {
@@ -114,12 +114,7 @@
     <template #footer>
       <slot name="footer">
         <DialogClose :as-child="true">
-          <Button
-            :test-id="`${testId}-cancel-button`"
-            variant="ghost"
-            class="min-w-35.5"
-            @click="emit('cancel')"
-          >
+          <Button :test-id="`${testId}-cancel-button`" variant="ghost" class="min-w-35.5">
             {{ cancelLabel }}
           </Button>
         </DialogClose>

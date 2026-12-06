@@ -111,6 +111,18 @@ describe('validation messages reach the toast', () => {
   });
 });
 
+describe('BaseImageUpload validation messages', () => {
+  it('uses the given invalidType label', async () => {
+    const wrapper = mount(BaseImageUpload, {
+      testId: 'iu',
+      labels: { invalidType: 'نوع غير مقبول {name}' },
+    });
+    const bad = new File(['x'], 'a.bin', { type: 'application/x-unknown' });
+    await wrapper.trigger('drop', { dataTransfer: { files: [bad] } });
+    expect(messages).toEqual(['نوع غير مقبول a.bin']);
+  });
+});
+
 describe('BaseFileUpload rows', () => {
   it('marks a server file as removed when its remove button is clicked', async () => {
     const wrapper = mount(BaseFileUpload, { testId: 'fu', modelValue: [media('a.png')] });
@@ -162,6 +174,12 @@ describe('TextAreaWithMedia labels', () => {
   it('uses English defaults for the limit message', async () => {
     await pickFiles(mount(TextAreaWithMedia, props), 6);
     expect(messages).toEqual(['Only 5 more file(s) can be added.']);
+  });
+
+  it('names the icon-only attach button', () => {
+    expect(mount(TextAreaWithMedia, props).find('[aria-label="Attach files"]').exists()).toBe(true);
+    const translated = mount(TextAreaWithMedia, { ...props, labels: { attach: 'إرفاق' } });
+    expect(translated.find('[aria-label="إرفاق"]').exists()).toBe(true);
   });
 
   it('uses the given labels', async () => {

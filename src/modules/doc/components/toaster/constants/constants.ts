@@ -93,9 +93,7 @@ export const TOASTER_SUCCESS_CODE = {
     {{ ${TOASTER_DOC.success.buttonLabel} }}
 </Button>`,
   script: `const toast = () => 
-  success('Changes Saved',
-  'Your changes have been saved successfully.',
-);`,
+  success('Your changes have been saved successfully.');`,
 };
 
 export const TOASTER_ERROR_CODE = {
@@ -105,9 +103,7 @@ export const TOASTER_ERROR_CODE = {
     {{ ${TOASTER_DOC.error.buttonLabel} }}
 </Button>`,
   script: `const toast = () => 
-  error('Unable to Save',
-  'Unable to save your changes.',
-);`,
+  error('Unable to save your changes.');`,
 };
 
 export const TOASTER_WARN_CODE = {
@@ -117,9 +113,7 @@ export const TOASTER_WARN_CODE = {
     {{ ${TOASTER_DOC.warn.buttonLabel} }}
 </Button>`,
   script: `const toast = () => 
-  warn('Review Changes',
-  'Please review your changes before continuing.',
-);`,
+  warn('Please review your changes before continuing.');`,
 };
 
 export const TOASTER_ACTION_CODE = {

@@ -185,6 +185,7 @@
           <div v-if="!hideAttachmentButton" class="flex flex-col items-start gap-3">
             <Button
               :test-id="`${testId}-attachments-trigger`"
+              :aria-label="text.attach"
               icon="hugeicons--attachment"
               size="icon-sm"
               icon-size="lg"

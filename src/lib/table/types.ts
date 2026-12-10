@@ -85,9 +85,4 @@ export interface TableContract {
 export type TableFetcher = (endpoint: string, params: TableParams) => Promise<unknown>;
 
 export type DataTableState =
-  | 'loading'
-  | 'empty'
-  | 'search-empty'
-  | 'filtered-empty'
-  | 'success'
-  | 'error';
+  'loading' | 'empty' | 'search-empty' | 'filtered-empty' | 'success' | 'error';

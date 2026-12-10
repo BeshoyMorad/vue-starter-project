@@ -1,1 +1,9 @@
+# Fast checks on every commit: staged files first, then types and secrets.
 pnpm exec lint-staged
+pnpm type-check
+
+if command -v trivy >/dev/null 2>&1; then
+  pnpm scan:secrets
+else
+  echo "trivy is not installed: skipping the secret scan (brew install trivy)"
+fi

@@ -31,18 +31,20 @@ interface ChartContextProps {
 
 export const [useChart, provideChartContext] = createContext<ChartContextProps>('Chart');
 
+const FALLBACK_CHART_COLOR = 'var(--color-primary-500)';
+
 const DEFAULT_CHART_COLORS = [
-  'var(--color-primary-500)',
+  FALLBACK_CHART_COLOR,
   'var(--color-info-500)',
   'var(--color-success-500)',
   'var(--color-warning-500)',
   'var(--color-danger-500)',
 ];
 
-export function defaultColors(count: number = 3) {
+export function defaultColors(count: number = 3): string[] {
   return Array.from(
     { length: count },
-    (_, i) => DEFAULT_CHART_COLORS[i % DEFAULT_CHART_COLORS.length]
+    (_, i) => DEFAULT_CHART_COLORS[i % DEFAULT_CHART_COLORS.length] ?? FALLBACK_CHART_COLOR
   );
 }
 

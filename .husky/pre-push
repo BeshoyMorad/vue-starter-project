@@ -1,0 +1,3 @@
+# Full gate before code leaves the machine: format, lint, types, build, audit, scan, then tests.
+pnpm verify
+pnpm test:unit --run

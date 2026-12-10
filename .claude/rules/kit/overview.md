@@ -8,3 +8,4 @@ This project uses pieces of the Masarat kit (`@masarat-tech/kit`). They were cop
 - Components take their UI text through props (`label`, `labels`, `title`...) with English defaults. Pass translated text when the app is translated; the kit does not depend on an i18n library.
 - No setup is needed for toasts, formatters or yup messages. Plug-in points exist where the backend differs: `configureTable` (`@/lib/table`), `configureUpload` (`@/lib/upload`), `setApiErrorReader` (`@/utils/apiError`). Set each once at startup.
 - `npx @masarat-tech/kit list` shows every piece, `kit add <item>` installs one, `kit update` brings installed pieces to a newer kit (files you edited are kept).
+- Before you report a task finished, run `pnpm verify` if the project has that script (format check, lint, types, build, dependency audit, trivy scan). Report each step's result; a skipped step is not a pass. `kit init` adds the script, and `--hooks` adds the git hooks that run it.

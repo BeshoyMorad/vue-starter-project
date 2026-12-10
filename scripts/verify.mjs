@@ -8,9 +8,11 @@
  *
  * Every step runs, even after a failure, then a summary prints and the exit code is 1 if any step
  * failed. `audit` and `scan` need the network and `trivy`: when either is unavailable the step is
- * reported as skipped, not failed. Skips never hide real findings: a finding always fails.
+ * reported as skipped, not failed. A step whose package.json script does not exist is skipped too.
+ * Skips never hide real findings: a finding always fails, and a skip is not a pass.
  */
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const fix = args.includes('--fix');
@@ -41,6 +43,8 @@ const steps = [
   { id: 'scan', name: 'Security scan (trivy)', cmd: ['scan'], slow: true, network: true, tool: 'trivy' },
 ];
 
+const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts ?? {};
+
 const run = (script) =>
   spawnSync('pnpm', ['run', ...script], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 
@@ -54,6 +58,12 @@ for (const step of steps) {
 
   const start = performance.now();
   process.stdout.write(`▶ ${step.name}... `);
+
+  if (!scripts[step.cmd[0]]) {
+    console.log(`${color.yellow}skipped${color.reset} (no "${step.cmd[0]}" script in package.json)`);
+    results.push({ step, status: 'skipped', time: '0.0s', note: `no ${step.cmd[0]} script` });
+    continue;
+  }
 
   if (fix && step.fixCmd) run(step.fixCmd);
   const result = run(step.cmd);

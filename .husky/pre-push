@@ -1,3 +1,4 @@
 # Full gate before code leaves the machine: format, lint, types, build, audit, scan, then tests.
-pnpm verify
-pnpm test:unit --run
+# A step runs only when the project has its script.
+pnpm run --if-present verify
+pnpm run --if-present test:unit --run

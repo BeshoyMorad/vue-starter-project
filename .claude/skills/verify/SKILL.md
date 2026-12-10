@@ -15,7 +15,7 @@ Run the narrowest check that covers the change. Never run the full test suite un
 5. Locale files changed? Confirm every language has the same keys.
 6. Capture each exit code explicitly, for example `pnpm type-check > /tmp/tc.txt 2>&1; echo "exit $?"`. A pipe hides the status.
 
-7. **Final gate, once the task is otherwise done:** run `pnpm verify` (format check, lint, types, build, dependency audit, trivy scan; add `--fix` to autofix formatting and lint first). It runs every step and prints a summary. Read each result; a skipped step (offline, trivy not installed) is not a pass.
+7. **Final gate, once the task is otherwise done:** if `package.json` has a `verify` script, run `pnpm verify` (format check, lint, types, build, dependency audit, trivy scan; add `--fix` to autofix formatting and lint first). It runs every step and prints a summary. Read each result; a skipped step (offline, trivy not installed) is not a pass.
 
 Before you judge a failure, check whether the error is in a file you changed. If not, report it as pre-existing and do not fix it inside this task.
 

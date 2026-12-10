@@ -10,8 +10,7 @@ export interface SelectProps<
   Option extends Record<string, unknown> = Record<string, unknown>,
   Value extends AcceptableValue = AcceptableValue,
   TOptionValue extends keyof Option | ((data: Option) => Value) =
-    | keyof Option
-    | ((data: Option) => Value),
+    keyof Option | ((data: Option) => Value),
 >
   extends BaseFormFieldProps, FormFieldValidationProps {
   modelValue?: IsMultiple extends true ? Value[] : Value;

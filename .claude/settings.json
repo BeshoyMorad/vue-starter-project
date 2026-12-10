@@ -6,6 +6,8 @@
       "Bash(pnpm test:unit --run:*)",
       "Bash(pnpm format:*)",
       "Bash(pnpm verify:*)",
+      "Bash(pnpm audit:deps:*)",
+      "Bash(pnpm scan:*)",
       "Bash(pnpm locales:types:*)",
       "Bash(pnpm exec eslint:*)",
       "Bash(pnpm exec prettier:*)",

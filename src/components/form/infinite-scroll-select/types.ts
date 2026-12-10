@@ -12,8 +12,7 @@ export interface BaseInfiniteScrollSelectProps<
   Option extends Record<string, unknown> = Record<string, unknown>,
   Value extends AcceptableValue = AcceptableValue,
   OptionValue extends keyof Option | ((data: Option) => Value) =
-    | keyof Option
-    | ((data: Option) => Value),
+    keyof Option | ((data: Option) => Value),
 > extends BaseFormFieldProps {
   endpoint: string;
   queryKey: QueryKey;
@@ -42,8 +41,7 @@ export type InfiniteScrollSelectProps<
   Option extends Record<string, unknown> = Record<string, unknown>,
   Value extends AcceptableValue = AcceptableValue,
   OptionValue extends keyof Option | ((data: Option) => Value) =
-    | keyof Option
-    | ((data: Option) => Value),
+    keyof Option | ((data: Option) => Value),
 > = BaseInfiniteScrollSelectProps<IsMultiple, Option, Value, OptionValue> &
   FormFieldValidationProps & {
     modelValue?: IsMultiple extends true ? Value[] : Value;

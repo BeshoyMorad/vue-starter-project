@@ -2,14 +2,16 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import ConfirmDialog from './ConfirmDialog.vue';
 
-const mounted: VueWrapper[] = [];
+type DialogWrapper = VueWrapper<InstanceType<typeof ConfirmDialog>>;
+
+const mounted: DialogWrapper[] = [];
 
 const mountOpen = () => {
-  const wrapper: VueWrapper = mount(ConfirmDialog, {
+  const wrapper: DialogWrapper = mount(ConfirmDialog, {
     props: {
       testId: 'delete',
       open: true,
-      'onUpdate:open': (open: boolean) => wrapper.setProps({ open }),
+      'onUpdate:open': (open?: boolean) => wrapper.setProps({ open }),
     },
     attachTo: document.body,
   });

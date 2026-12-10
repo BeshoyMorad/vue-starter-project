@@ -40,8 +40,7 @@
         // const key = `${props.nameKey || item.name || item.dataKey || "value"}`
         const itemConfig = props.config[key];
         const indicatorColor = (props.config[key]?.color ?? props.payload.fill) as
-          | string
-          | undefined;
+          string | undefined;
 
         return { key, value, itemConfig, indicatorColor };
       })

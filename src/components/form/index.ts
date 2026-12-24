@@ -1,4 +1,5 @@
 export * from './multi-step-form';
+export * from './emoji-picker';
 export * from './types';
 
 import { defineAsyncComponent } from 'vue';
@@ -11,6 +12,8 @@ import InputNumber from './input-number/InputNumber.vue';
 import InputPassword from './input-password/InputPassword.vue';
 import InputOtp from './input-otp/InputOtp.vue';
 import Switch from './switch/Switch.vue';
+import Slider from './slider/Slider.vue';
+import EmojiPicker from './emoji-picker/EmojiPicker.vue';
 import Checkbox from './checkbox/Checkbox.vue';
 import CheckboxGroup from './checkbox-group/CheckboxGroup.vue';
 import Radio from './radio/Radio.vue';
@@ -35,6 +38,8 @@ export const Field = {
   Password: InputPassword,
   Otp: InputOtp,
   Switch: Switch,
+  Slider: Slider,
+  EmojiPicker: EmojiPicker,
   Checkbox: Checkbox,
   CheckboxGroup: CheckboxGroup,
   Radio: Radio,

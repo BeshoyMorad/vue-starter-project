@@ -11,7 +11,7 @@
     inheritAttrs: false,
   });
 
-  const checkboxRowVariants = cva('inline-flex items-center', {
+  const checkboxRowVariants = cva('flex items-center', {
     variants: {
       size: {
         small: 'gap-2',

@@ -52,7 +52,7 @@
   });
 
   const emits = defineEmits<{
-    (e: 'selected', option: Option | undefined): void;
+    (e: 'selected', option: Option | Option[] | undefined): void;
   }>();
 
   const {

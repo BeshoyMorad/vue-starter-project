@@ -5,7 +5,9 @@ export const BUTTON_VARIANTS = [
     variant: 'default',
     nameKey: 'button.variants.default.name',
     descriptionKey: 'button.variants.default.description',
-    code: `<Button variant="default"> Default </Button>`,
+    code: `<Button variant="default">
+  Default
+</Button>`,
   },
   {
     variant: 'danger',
@@ -31,33 +33,27 @@ export const BUTTON_VARIANTS = [
   Warning
 </Button>`,
   },
-  {
-    variant: 'ghost',
-    nameKey: 'button.variants.ghost.name',
-    descriptionKey: 'button.variants.ghost.description',
-    code: `<Button variant="ghost">
-  Ghost
-</Button>`,
-  },
-  {
-    variant: 'link',
-    nameKey: 'button.variants.link.name',
-    descriptionKey: 'button.variants.link.description',
-    code: `<Button variant="link">
-  link
-</Button>`,
-  },
 ] as const;
 
-export const BUTTON_OUTLINE = {
-  variant: 'default',
-  outline: true,
-  nameKey: 'button.outline.title',
-  descriptionKey: 'button.outline.description',
-  descriptionKeyOutline: 'button.outline.default.description',
-  onKey: 'button.outline.on',
-  offKey: 'button.outline.off',
-  code: `<Button :outline="true">
-  Cancel
-</Button>`,
-} as const;
+export const BUTTON_KINDS = [
+  {
+    kind: 'fill',
+    nameKey: 'button.kinds.fill.name',
+    descriptionKey: 'button.kinds.fill.description',
+  },
+  {
+    kind: 'outline',
+    nameKey: 'button.kinds.outline.name',
+    descriptionKey: 'button.kinds.outline.description',
+  },
+  {
+    kind: 'ghost',
+    nameKey: 'button.kinds.ghost.name',
+    descriptionKey: 'button.kinds.ghost.description',
+  },
+  {
+    kind: 'link',
+    nameKey: 'button.kinds.link.name',
+    descriptionKey: 'button.kinds.link.description',
+  },
+] as const;

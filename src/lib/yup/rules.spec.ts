@@ -57,6 +57,17 @@ describe.each<[string, yup.Schema, unknown[], unknown[]]>([
   ['password', rules.password(), ['Abcdef1!'], ['abcdef1!', 'ABCDEF1!', 'Abcdefg!', 'Ab1!']],
   ['otp', rules.otp({ length: 4 }), ['1234'], ['123', '12345', '12a4']],
   ['number', rules.number({ min: 1, max: 5, integer: true }), [1, 5], [0, 6, 2.5]],
+  ['slider', rules.slider({ min: 0, max: 10, step: 2.5 }), [0, 2.5, 10], [-1, 11, 1]],
+  ['slider default bounds', rules.slider(), [0, 100, 33], [-1, 101]],
+  [
+    'range',
+    rules.range({ min: 0, max: 100, step: 5, minGap: 10 }),
+    [
+      [0, 10],
+      [20, 100],
+    ],
+    [[0, 5], [30, 20], [0, 7], [0, 101], [5], [1, 2, 3]],
+  ],
   ['positiveNumber', rules.positiveNumber(), [0, 3.5], [-1]],
   ['percentage', rules.percentage(), [0, 100], [-1, 101]],
   ['price', rules.price(), [0, 9.99, 10], [-1, 1.234]],

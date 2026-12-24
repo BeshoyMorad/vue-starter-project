@@ -2,9 +2,14 @@ export { default as Icon } from './icon/Icon.vue';
 export { default as Image } from './image/Image.vue';
 export { default as InfiniteScroll } from './infinite-scroll/InfiniteScroll.vue';
 export { default as ConfirmDialog } from './confirm-dialog/ConfirmDialog.vue';
+export { default as ConfirmSwitch } from './confirm-switch/ConfirmSwitch.vue';
+export type { ConfirmSwitchDialog, ConfirmSwitchProps } from './confirm-switch/types';
+export * from './image-viewer';
 export { default as FormDialog } from './form-dialog/FormDialog.vue';
 export { default as Table } from './data-table/Table.vue';
 export { default as InfiniteScrollTable } from './data-table/InfiniteScrollTable.vue';
+export { columns } from './data-table/columnsUtil';
+export type * from './data-table/columnsUtil.types';
 export { default as Tooltip } from './tooltip/Tooltip.vue';
 
 // Custom Components

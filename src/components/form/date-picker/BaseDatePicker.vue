@@ -92,7 +92,7 @@
         "
         :disabled="disabled"
         :test-id="testId"
-        variant="ghost"
+        kind="ghost"
       >
         <Icon icon="hugeicons--calendar-01" class="text-text-disabled me-2 size-5" />
 

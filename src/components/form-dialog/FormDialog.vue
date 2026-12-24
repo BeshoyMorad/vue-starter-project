@@ -92,7 +92,7 @@
         <DialogClose :as-child="true">
           <Button
             :test-id="`${testId}-cancel-button`"
-            variant="ghost"
+            kind="ghost"
             class="min-w-35.5"
             @click="emit('cancel')"
           >

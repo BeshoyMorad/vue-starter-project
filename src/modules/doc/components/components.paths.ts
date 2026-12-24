@@ -14,4 +14,6 @@ export const componentsPaths = {
   skeleton: 'skeleton',
   icon: 'icon',
   infiniteScroll: 'infinite-scroll',
+  imageViewer: 'image-viewer',
+  confirmSwitch: 'confirm-switch',
 };

@@ -14,3 +14,9 @@ export { useAuthRedirect } from './useAuthRedirect';
 export { useNetwork } from './useNetwork';
 export { useDialog } from './useDialog';
 export { useVirtualScroll } from './useVirtualScroll';
+export { useApiErrorState } from './useApiErrorState';
+export type {
+  ApiErrorDisplay,
+  HandleApiErrorOverrides,
+  UseApiErrorStateOptions,
+} from './useApiErrorState';

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { nextTick, ref } from 'vue';
 import { createContract } from '@/lib/table';
+import { decodeQueryState, encodeQueryState } from '@/lib/queryState';
 import { useTableState } from './useTableState';
 
 // Characterization specs: they pin the current behavior (including the wire format of
@@ -267,6 +268,188 @@ describe('useTableState', () => {
       expect(useTableState({ initialSearch: 'a' }).hasActiveFilters.value).toBe(true);
       expect(useTableState({ initialFilters: { a: 1 } }).hasActiveFilters.value).toBe(true);
       expect(useTableState({}).hasActiveFilters.value).toBe(false);
+    });
+  });
+
+  describe('urlState', () => {
+    const memoryAdapter = (initial = '') => {
+      let search = initial;
+      const listeners = new Set<() => void>();
+      return {
+        read: () => search,
+        write: vi.fn((next: string) => {
+          search = next;
+        }),
+        subscribe: (cb: () => void) => {
+          listeners.add(cb);
+          return () => listeners.delete(cb);
+        },
+        change: (next: string) => {
+          search = next;
+          listeners.forEach((cb) => cb());
+        },
+      };
+    };
+    const company = { id: 42, name: 'Acme', logo: 'https://cdn.test/acme.png' };
+
+    it('does nothing to the URL unless it is asked to', async () => {
+      const adapter = memoryAdapter();
+      const state = useTableState({});
+      state.page.value = 3;
+      await nextTick();
+      expect(adapter.write).not.toHaveBeenCalled();
+    });
+
+    it('starts from what a shared link says, over the initial options', () => {
+      const adapter = memoryAdapter(
+        encodeQueryState({
+          page: 4,
+          limit: 50,
+          search: 'ana',
+          sortKey: 'name',
+          order: 'DESC',
+          filters: { company: 42 },
+          selections: { company },
+        })
+      );
+      const state = useTableState({
+        urlState: { adapter },
+        limit: 10,
+        initialSearch: 'zed',
+        initialFilters: { status: 'active' },
+      });
+
+      expect(state.page.value).toBe(4);
+      expect(state.itemsPerPage.value).toBe(50);
+      expect(state.search.value).toBe('ana');
+      expect(state.sortKey.value).toBe('name');
+      expect(state.order.value).toBe('DESC');
+      expect(state.filters.value).toEqual({ status: 'active', company: 42 });
+      expect(state.selectionOf('company')).toEqual(company);
+      expect(state.baseParams.value).toMatchObject({ page: 4, limit: 50, search: 'ana' });
+    });
+
+    it('writes page, limit, sort and filters, and leaves the default state out', async () => {
+      const adapter = memoryAdapter('tab=billing');
+      const state = useTableState({ urlState: { adapter } });
+
+      state.page.value = 2;
+      await nextTick();
+      expect(adapter.read()).toBe('tab=billing&page=2');
+      state.itemsPerPage.value = 20;
+      state.sort({ sortKey: 'name', order: 'ASC' });
+      await nextTick();
+      const params = new URLSearchParams(adapter.read());
+      expect(params.get('tab')).toBe('billing');
+      expect(params.get('limit')).toBe('20');
+      expect(params.get('sortKey')).toBe('name');
+      // limit, sort and filters reset the page, which goes back to the clean default
+      expect(params.get('page')).toBeNull();
+    });
+
+    it('waits for the search debounce before writing it', async () => {
+      const adapter = memoryAdapter();
+      const state = useTableState({ urlState: { adapter }, searchDebounce: 300 });
+
+      state.search.value = 'ana';
+      await nextTick();
+      expect(adapter.read()).toBe('');
+      vi.advanceTimersByTime(300);
+      await nextTick();
+      expect(new URLSearchParams(adapter.read()).get('search')).toBe('ana');
+    });
+
+    it('saves the selected option with its filter and restores it from the link', async () => {
+      const adapter = memoryAdapter();
+      const state = useTableState({ urlState: { adapter } });
+
+      state.setFilters({ company: 42 });
+      state.setSelection('company', company);
+      await nextTick();
+
+      const link = adapter.read();
+      expect(decodeQueryState(link)).toMatchObject({
+        filters: { company: 42 },
+        selections: { company },
+      });
+
+      const opened = useTableState({ urlState: { adapter: memoryAdapter(link) } });
+      expect(opened.filters.value).toEqual({ company: 42 });
+      expect(opened.selectionOf('company')).toEqual(company);
+    });
+
+    it('drops a selection when its filter is cleared, and all of them with clearFilters', async () => {
+      const adapter = memoryAdapter();
+      const state = useTableState({ urlState: { adapter } });
+      state.setFilters({ company: 42, owner: 7 });
+      state.setSelection('company', company);
+      state.setSelection('owner', [{ id: 7, name: 'Ana' }]);
+      await nextTick();
+
+      state.setFilters({ company: undefined });
+      await nextTick();
+      expect(state.selections.value).toEqual({ owner: [{ id: 7, name: 'Ana' }] });
+
+      state.clearFilters();
+      await nextTick();
+      expect(state.selections.value).toEqual({});
+      expect(adapter.read()).toBe('');
+    });
+
+    it('removes a selection set to undefined or an empty list', () => {
+      const state = useTableState({});
+      state.setSelection('company', company);
+      state.setSelection('company', undefined);
+      state.setSelection('owners', []);
+      expect(state.selections.value).toEqual({});
+    });
+
+    it('ignores a broken link and starts from the defaults', () => {
+      const state = useTableState({
+        urlState: { adapter: memoryAdapter('page=-4&limit=zzz&f=%%%&s=nope&order=up') },
+      });
+      expect(state.page.value).toBe(1);
+      expect(state.itemsPerPage.value).toBe(10);
+      expect(state.filters.value).toEqual({});
+    });
+
+    it('keeps the page out of the URL when asked, and uses the cursor for cursor paging', async () => {
+      const noPage = memoryAdapter();
+      const a = useTableState({ urlState: { adapter: noPage, page: false } });
+      a.page.value = 3;
+      await nextTick();
+      expect(noPage.read()).toBe('');
+
+      const cursorAdapter = memoryAdapter();
+      const b = useTableState({ urlState: { adapter: cursorAdapter }, paginationType: 'cursor' });
+      b.cursor.value = 'abc';
+      await nextTick();
+      expect(new URLSearchParams(cursorAdapter.read()).get('cursor')).toBe('abc');
+      expect(new URLSearchParams(cursorAdapter.read()).get('page')).toBeNull();
+    });
+
+    it('prefixes the params so two tables on one page keep their own state', async () => {
+      const adapter = memoryAdapter();
+      const users = useTableState({ urlState: { adapter, prefix: 'u_' } });
+      const orders = useTableState({ urlState: { adapter, prefix: 'o_' } });
+      users.page.value = 2;
+      await nextTick();
+      orders.page.value = 5;
+      await nextTick();
+      expect(new URLSearchParams(adapter.read()).get('u_page')).toBe('2');
+      expect(new URLSearchParams(adapter.read()).get('o_page')).toBe('5');
+    });
+
+    it('follows the back button', async () => {
+      const adapter = memoryAdapter();
+      const state = useTableState({ urlState: { adapter }, initialFilters: { status: 'all' } });
+      state.setFilters({ status: 'active' });
+      await nextTick();
+
+      adapter.change(encodeQueryState({ page: 3, limit: 25 }));
+      await nextTick();
+      expect(state.itemsPerPage.value).toBe(25);
+      expect(state.filters.value).toEqual({ status: 'all' });
     });
   });
 });

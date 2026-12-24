@@ -12,3 +12,9 @@ export {
 export { iconForFile, isImagePreview, previewSrc, displayName } from './mediaDisplay';
 export { useObjectUrls } from './useObjectUrls';
 export { allowedTypesLabel } from './allowedTypesLabel';
+export { dragHasFiles, dragLooksAcceptable, intakeFiles } from './dropzone';
+export type { IntakeMessages, IntakeOptions, IntakeResult } from './dropzone';
+export { dropzoneVariants, dropzoneState } from './dropzoneStyles';
+export type { DropzoneState } from './dropzoneStyles';
+export { useDropzone } from './useDropzone';
+export { default as DropOverlay } from './DropOverlay.vue';

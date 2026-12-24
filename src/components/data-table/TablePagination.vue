@@ -96,7 +96,7 @@
     <div v-else-if="hasPages" class="flex items-center gap-2">
       <Button
         :test-id="TEST_IDS.table.pagination.previous"
-        variant="ghost"
+        kind="ghost"
         size="sm"
         :disabled="!pagination.hasPrev"
         @click="emit('prev')"
@@ -107,7 +107,7 @@
 
       <Button
         :test-id="TEST_IDS.table.pagination.next"
-        variant="ghost"
+        kind="ghost"
         size="sm"
         :disabled="!pagination.hasNext"
         @click="emit('next')"
@@ -123,7 +123,7 @@
         <DropdownMenuTrigger as-child>
           <Button
             :test-id="TEST_IDS.table.pagination.limit"
-            variant="ghost"
+            kind="ghost"
             size="sm"
             class="flex items-center gap-1"
           >

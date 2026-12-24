@@ -91,8 +91,7 @@
         <div class="flex items-center gap-2">
           <Button
             test-id="virtual-fit-tab"
-            :variant="'default'"
-            :outline="activeTab !== 'virtual-fit'"
+            :kind="activeTab === 'virtual-fit' ? 'fill' : 'outline'"
             size="sm"
             @click="activeTab = 'virtual-fit'"
           >
@@ -100,8 +99,7 @@
           </Button>
           <Button
             test-id="virtual-fixed-tab"
-            :variant="'default'"
-            :outline="activeTab !== 'virtual-fixed'"
+            :kind="activeTab === 'virtual-fixed' ? 'fill' : 'outline'"
             size="sm"
             @click="activeTab = 'virtual-fixed'"
           >
@@ -109,8 +107,7 @@
           </Button>
           <Button
             test-id="normal-tab"
-            :variant="'default'"
-            :outline="activeTab !== 'normal'"
+            :kind="activeTab === 'normal' ? 'fill' : 'outline'"
             size="sm"
             @click="activeTab = 'normal'"
           >
@@ -124,7 +121,7 @@
             Loaded: <strong class="text-text-default">{{ items.length }}</strong> /
             {{ totalLimit }} items
           </span>
-          <Button test-id="reset-data-btn" variant="ghost" size="sm" @click="resetData">
+          <Button test-id="reset-data-btn" kind="ghost" size="sm" @click="resetData">
             <Icon icon="hugeicons--rotate-left" class="mr-1 size-4" />
             Reset Data
           </Button>

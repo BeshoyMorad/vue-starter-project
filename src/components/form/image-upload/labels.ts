@@ -13,6 +13,10 @@ export interface ImageUploadLabels extends FileValidationMessages {
   allowedTypes: string;
   /** `{max}` is the size limit in MB. */
   maxSize: string;
+  /** Shown over the field while a file is dragged onto it. */
+  dropHere: string;
+  /** Shown when the dragged file is of a type the field does not take. */
+  dropRejected: string;
 }
 
 export const defaultImageUploadLabels: ImageUploadLabels = {
@@ -27,4 +31,6 @@ export const defaultImageUploadLabels: ImageUploadLabels = {
   allowedType: 'Allowed file type: {type}.',
   allowedTypes: 'Allowed file types: {others}, and {last}.',
   maxSize: 'Max {max}MB.',
+  dropHere: 'Drop the image here',
+  dropRejected: 'This file type is not allowed',
 };

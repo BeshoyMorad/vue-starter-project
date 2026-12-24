@@ -6,6 +6,8 @@ export const formsPaths = {
   password: 'password-input',
   numbers: 'numbers-input',
   switch: 'switch',
+  slider: 'slider',
+  emojiPicker: 'emoji-picker',
   checkbox: 'checkbox',
   checkboxGroup: 'checkbox-group',
   otp: 'otp',

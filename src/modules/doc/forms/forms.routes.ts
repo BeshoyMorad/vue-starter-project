@@ -64,6 +64,24 @@ export const formsRoutes = [
         },
       },
       {
+        path: 'slider',
+        name: formsPaths.slider,
+        component: () => import('@/modules/doc/forms/slider-field/pages/index.vue'),
+        meta: {
+          title: 'Slider',
+          sidebar: true,
+        },
+      },
+      {
+        path: 'emoji-picker',
+        name: formsPaths.emojiPicker,
+        component: () => import('@/modules/doc/forms/emoji-field/pages/index.vue'),
+        meta: {
+          title: 'Emoji Picker',
+          sidebar: true,
+        },
+      },
+      {
         path: 'checkbox',
         name: formsPaths.checkbox,
         component: () => import('@/modules/doc/forms/checkbox-field/pages/index.vue'),

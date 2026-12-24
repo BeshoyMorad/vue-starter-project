@@ -11,7 +11,7 @@
     inheritAttrs: false,
   });
 
-  const toggleRowVariants = cva('inline-flex items-center', {
+  const toggleRowVariants = cva('flex items-center', {
     variants: {
       size: {
         small: 'gap-2',

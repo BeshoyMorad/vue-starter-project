@@ -114,7 +114,7 @@
     <template #footer>
       <slot name="footer">
         <DialogClose :as-child="true">
-          <Button :test-id="`${testId}-cancel-button`" variant="ghost" class="min-w-35.5">
+          <Button :test-id="`${testId}-cancel-button`" kind="ghost" class="min-w-35.5">
             {{ cancelLabel }}
           </Button>
         </DialogClose>

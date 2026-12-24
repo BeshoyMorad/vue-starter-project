@@ -56,7 +56,7 @@
           </div>
         </div>
 
-        <Button test-id="" variant="ghost" size="icon" class="shrink-0" @click="toggleDark()">
+        <Button test-id="" kind="ghost" size="icon" class="shrink-0" @click="toggleDark()">
           <Icon icon="hugeicons--dark-mode" class="size-7" />
         </Button>
       </header>

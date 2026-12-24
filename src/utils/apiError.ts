@@ -4,23 +4,35 @@ export interface ApiErrorBody {
   errors?: Record<string, string | string[]>;
 }
 
-const DEFAULT_MESSAGE = 'Something went wrong. Please try again.';
+export const DEFAULT_MESSAGE = 'Something went wrong. Please try again.';
 
 /**
  * Reads the backend's error body out of whatever the HTTP client throws. Return `undefined` when
  * the error is not an HTTP error at all, and `{ body: undefined }` when it is but has no body
  * (a network failure). Replace it with `setApiErrorReader` for a client the default does not know.
  */
-export type ApiErrorReader = (err: unknown) => { body: ApiErrorBody | undefined } | undefined;
+export type ApiErrorReader = (
+  err: unknown
+) => { body: ApiErrorBody | undefined; status?: number } | undefined;
 
 /** Axios (`err.response.data`) and ofetch or $fetch (`err.data` with a `statusCode`). */
 const defaultReader: ApiErrorReader = (err) => {
   if (typeof err !== 'object' || err === null) return undefined;
-  const error = err as { isAxiosError?: boolean; response?: { data?: unknown }; data?: unknown };
+  const error = err as {
+    isAxiosError?: boolean;
+    response?: { data?: unknown; status?: unknown };
+    data?: unknown;
+    statusCode?: unknown;
+  };
+  const numeric = (value: unknown) => (typeof value === 'number' ? value : undefined);
 
-  if (error.isAxiosError) return { body: error.response?.data as ApiErrorBody | undefined };
+  if (error.isAxiosError)
+    return {
+      body: error.response?.data as ApiErrorBody | undefined,
+      status: numeric(error.response?.status),
+    };
   if ('statusCode' in error && 'data' in error)
-    return { body: error.data as ApiErrorBody | undefined };
+    return { body: error.data as ApiErrorBody | undefined, status: numeric(error.statusCode) };
   return undefined;
 };
 
@@ -37,6 +49,18 @@ export function resetApiErrorReader(): void {
 
 export function getApiError(err: unknown) {
   return readError(err)?.body;
+}
+
+/** The HTTP status of a failed request, when the client reports one (`undefined` for a network failure). */
+export function getApiErrorStatus(err: unknown): number | undefined {
+  return readError(err)?.status;
+}
+
+/** A request the app cancelled on purpose (an aborted fetch, an Axios cancel): not worth showing. */
+export function isCancelledError(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false;
+  const { name, code } = err as { name?: unknown; code?: unknown };
+  return name === 'AbortError' || name === 'CanceledError' || code === 'ERR_CANCELED';
 }
 
 export function getApiErrorMessage(err: unknown, fallback = DEFAULT_MESSAGE): string {
@@ -62,8 +86,79 @@ export function getApiFieldErrors(err: unknown): Record<string, string> | undefi
   return Object.keys(flattened).length > 0 ? flattened : undefined;
 }
 
+/** "wallets.0.publicAddress" / "wallets[0].publicAddress" -> "wallets" */
+function getRootField(path: string): string {
+  return path.split(/[.[]/)[0] ?? path;
+}
+
 /**
- * Applies a backend error to a vee-validate form: field-level validation errors
+ * Keeps only the field errors whose root field matches one of the form's fields, so errors
+ * aren't set on fields nobody can see. `formFields` may be root names or nested paths
+ * (e.g. `wallets[0].address`); both sides are compared by their root field.
+ */
+export function pickFormFieldErrors(
+  fieldErrors: Record<string, string> | undefined,
+  formFields: string[]
+): Record<string, string> | undefined {
+  if (!fieldErrors) {
+    return undefined;
+  }
+
+  const known = new Set(formFields.map(getRootField));
+  const matched = Object.fromEntries(
+    Object.entries(fieldErrors).filter(([path]) => known.has(getRootField(path)))
+  );
+  return Object.keys(matched).length > 0 ? matched : undefined;
+}
+
+export interface ResolveApiErrorOptions {
+  /**
+   * Names (or nested paths) of the fields the form shows. Field errors for other names are
+   * dropped, so nobody gets an error they cannot see. Leave it out to keep every field error.
+   */
+  fields?: string[];
+  /** Used when the error carries no message of its own. */
+  fallbackMessage?: string;
+  /** Messages by HTTP status, used when the backend sent no message: `{ 403: 'Not allowed' }`. */
+  statusMessages?: Record<number, string>;
+}
+
+export interface ApiErrorResolution {
+  /** The error is a cancelled request: show nothing. */
+  cancelled: boolean;
+  status: number | undefined;
+  /** What to tell the user when there is no field to put it on. Always set. */
+  message: string;
+  /** Errors that belong to the form's fields (flat paths, first message each), when there are any. */
+  fieldErrors: Record<string, string> | undefined;
+}
+
+/**
+ * Reads everything a screen needs from a failed request in one go: whether to ignore it, its
+ * status, a message to show, and the errors that belong to the form. Where they are shown (an
+ * alert, a toast, the fields) is the caller's choice; `useApiErrorState` does it for you.
+ */
+export function resolveApiError(
+  err: unknown,
+  options: ResolveApiErrorOptions = {}
+): ApiErrorResolution {
+  const status = getApiErrorStatus(err);
+  const fallback = options.fallbackMessage ?? DEFAULT_MESSAGE;
+  const backendMessage = readError(err)?.body?.message;
+  const byStatus = status === undefined ? undefined : options.statusMessages?.[status];
+  const fields = options.fields?.length ? options.fields : undefined;
+  const fieldErrors = getApiFieldErrors(err);
+
+  return {
+    cancelled: isCancelledError(err),
+    status,
+    message: backendMessage ?? byStatus ?? getApiErrorMessage(err, fallback),
+    fieldErrors: fields ? pickFormFieldErrors(fieldErrors, fields) : fieldErrors,
+  };
+}
+
+/**
+ * Applies a backend error to a form (vee-validate's `setErrors`, or a loop over react-hook-form's `setError`): field-level validation errors
  * are set on their matching inputs, and generic/non-field errors (e.g. "Invalid
  * email or password") fall back to `fallbackField` so they're still surfaced
  * under a related input instead of a toast.

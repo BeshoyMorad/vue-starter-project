@@ -120,7 +120,7 @@ describe('BaseImageUpload', () => {
     const wrapper = mount({ disabled: true });
 
     await wrapper.find('[data-test-id="iu-remove"]').trigger('click');
-    await wrapper.trigger('drop', { dataTransfer: { files: [png()] } });
+    await wrapper.trigger('drop', { dataTransfer: { types: ['Files'], files: [png()] } });
 
     expect(emitted(wrapper)).toEqual([]);
   });
@@ -129,8 +129,56 @@ describe('BaseImageUpload', () => {
     const wrapper = mount();
     const file = png('dropped.png');
 
-    await wrapper.trigger('drop', { dataTransfer: { files: [file] } });
+    await wrapper.trigger('drop', { dataTransfer: { types: ['Files'], files: [file] } });
 
     expect(emitted(wrapper)[0]).toMatchObject({ file, fileName: 'dropped.png', wasRemoved: true });
+  });
+
+  describe('dropzone', () => {
+    const dt = (files: File[], types = ['Files'], items: unknown[] = []) => ({
+      dataTransfer: { types, files, items, dropEffect: 'none' },
+    });
+
+    it('takes a dropped file like a picked one', async () => {
+      const wrapper = mount();
+      const file = png('dropped.png');
+      await wrapper.trigger('drop', dt([file]));
+      expect(emitted(wrapper)).toHaveLength(1);
+      expect(emitted(wrapper)[0]?.fileName).toBe('dropped.png');
+    });
+
+    it('shows the active state while dragging and clears it on leave', async () => {
+      const wrapper = mount();
+      await wrapper.trigger('dragenter', dt([]));
+      expect(wrapper.attributes('data-drop-state')).toBe('active');
+      expect(wrapper.find('[data-slot="drop-overlay"]').exists()).toBe(true);
+      await wrapper.trigger('dragleave', dt([]));
+      expect(wrapper.attributes('data-drop-state')).toBe('idle');
+      expect(wrapper.find('[data-slot="drop-overlay"]').exists()).toBe(false);
+    });
+
+    it('shows reject for a type the field does not take', async () => {
+      const wrapper = mount();
+      await wrapper.trigger(
+        'dragenter',
+        dt([], ['Files'], [{ kind: 'file', type: 'application/pdf' }])
+      );
+      expect(wrapper.attributes('data-drop-state')).toBe('reject');
+    });
+
+    it('ignores drag and drop when disabled', async () => {
+      const wrapper = mount({ disabled: true });
+      await wrapper.trigger('dragenter', dt([]));
+      expect(wrapper.attributes('data-drop-state')).toBe('idle');
+      await wrapper.trigger('drop', dt([png()]));
+      expect(emitted(wrapper)).toHaveLength(0);
+    });
+
+    it('reports a dropped file that is not allowed and keeps the value', async () => {
+      const wrapper = mount();
+      await wrapper.trigger('drop', dt([new File(['x'], 'a.pdf', { type: 'application/pdf' })]));
+      expect(emitted(wrapper)).toHaveLength(0);
+      expect(messages).toHaveLength(1);
+    });
   });
 });

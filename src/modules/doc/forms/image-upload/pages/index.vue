@@ -16,12 +16,18 @@
     IMAGE_UPLOAD_DISABLED_CODE,
     IMAGE_UPLOAD_V_MODEL_CODE,
     IMAGE_UPLOAD_DOC,
+    IMAGE_UPLOAD_DROPZONE_CODE,
+    IMAGE_UPLOAD_DROPZONE_CUSTOM_CODE,
+    IMAGE_UPLOAD_DROP_DOC,
   } from '../constants/constants';
 
   const directMedia = ref<MediaValue | null>(null);
   const directMediaCropped = ref<MediaValue | null>(null);
   const customCropMedia = ref<MediaValue | null>(null);
   const restrictedMedia = ref<MediaValue | null>(null);
+  const dropAvatar = ref<MediaValue | null>(null);
+  const dropBanner = ref<MediaValue | null>(null);
+  const dropFiles = ref<MediaValue[]>([]);
 </script>
 
 <template>
@@ -207,6 +213,39 @@
             </div>
           </template>
         </Card>
+
+        <!-- Dropzone -->
+        <Card
+          :title="IMAGE_UPLOAD_DROP_DOC.title"
+          :description="IMAGE_UPLOAD_DROP_DOC.description"
+          :how-to-use="IMAGE_UPLOAD_DROP_DOC.howToUse"
+          :code="IMAGE_UPLOAD_DROPZONE_CODE"
+          :usage-label="IMAGE_UPLOAD_DOC.howToUseTitle"
+        >
+          <template #preview>
+            <div class="flex w-full flex-col items-start gap-6">
+              <Field.ImageUpload
+                v-model="dropAvatar"
+                size-preset="avatar"
+                test-id="doc-drop-avatar"
+              />
+              <Field.ImageUpload v-model="dropBanner" test-id="doc-drop-banner" />
+              <Field.FileUpload
+                v-model="dropFiles"
+                :allowed-types="['application/pdf']"
+                :max-files="3"
+                test-id="doc-drop-files"
+              />
+            </div>
+          </template>
+        </Card>
+
+        <Card
+          :title="IMAGE_UPLOAD_DROP_DOC.customTitle"
+          :description="IMAGE_UPLOAD_DROP_DOC.customDescription"
+          :code="IMAGE_UPLOAD_DROPZONE_CUSTOM_CODE"
+          :show-preview="false"
+        />
       </div>
     </section>
   </div>

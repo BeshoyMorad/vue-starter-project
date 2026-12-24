@@ -130,7 +130,7 @@
   <div class="space-y-4">
     <div class="flex items-center gap-3">
       {{ $t('common.back') }}
-      <Button test-id="" outline @click="toggleDark()">Toggle Dark Mode</Button>
+      <Button kind="outline" test-id="" @click="toggleDark()">Toggle Dark Mode</Button>
       <RouterLink
         :to="{ name: paths.dashboard.multiStepForm }"
         class="bg-bg-primary-default text-text-base hover:bg-bg-primary-default/90 inline-flex h-9 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-all"
@@ -162,8 +162,8 @@
       <Button test-id="" variant="danger">danger</Button>
       <Button test-id="" variant="success">success</Button>
       <Button test-id="" variant="warning">warning</Button>
-      <Button test-id="" variant="ghost">ghost</Button>
-      <Button test-id="" variant="link">link</Button>
+      <Button test-id="" kind="ghost">ghost</Button>
+      <Button test-id="" kind="link">link</Button>
     </div>
 
     <Button test-id="dashboard-tooltip-button">

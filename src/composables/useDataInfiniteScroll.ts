@@ -25,7 +25,11 @@ export function useDataInfiniteScroll<
 ): UseDataInfiniteScrollReturn<TData, TFilters, TError> {
   const contract = resolveTableContract(options.contract);
   const fetcher = resolveTableFetcher(options.fetcher);
-  const state = useTableState<TFilters>({ ...options, contract });
+  // An infinite list has no page to share: the rest of the state is saved in the URL.
+  const urlState = options.urlState
+    ? { ...(options.urlState === true ? {} : options.urlState), page: false }
+    : undefined;
+  const state = useTableState<TFilters>({ ...options, contract, urlState });
   const kind = options.paginationType === 'cursor' ? 'cursor' : 'offset';
 
   const dynamicQueryKey = computed(() => [

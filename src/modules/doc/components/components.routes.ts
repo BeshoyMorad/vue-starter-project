@@ -28,6 +28,24 @@ export const componentsRoutes = [
         },
       },
       {
+        path: 'image-viewer',
+        name: componentsPaths.imageViewer,
+        component: () => import('@/modules/doc/components/image-viewer/pages/index.vue'),
+        meta: {
+          title: 'Image Viewer',
+          sidebar: true,
+        },
+      },
+      {
+        path: 'confirm-switch',
+        name: componentsPaths.confirmSwitch,
+        component: () => import('@/modules/doc/components/confirm-switch/pages/index.vue'),
+        meta: {
+          title: 'Confirm Switch',
+          sidebar: true,
+        },
+      },
+      {
         path: 'avatar',
         name: componentsPaths.avatar,
         component: () => import('@/modules/doc/components/avatar/pages/index.vue'),

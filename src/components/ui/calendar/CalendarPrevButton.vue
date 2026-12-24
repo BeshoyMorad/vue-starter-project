@@ -19,7 +19,7 @@
     data-slot="calendar-prev-button"
     :class="
       cn(
-        buttonVariants({ variant: 'ghost', outline: true }),
+        buttonVariants({ kind: 'outline' }),
         'size-7 bg-transparent p-0 opacity-50 hover:opacity-100',
         props.class
       )

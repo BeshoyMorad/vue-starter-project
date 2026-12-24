@@ -20,7 +20,7 @@ export interface SelectedChip {
 export function useComboboxSelection<Option extends Record<string, unknown>>(
   props: SelectionProps<Option>,
   modelValue: Ref<unknown>,
-  onSelected: (option: Option | undefined) => void
+  onSelected: (option: Option | Option[] | undefined) => void
 ) {
   const getOptionValue = (option: Option): unknown =>
     typeof props.optionValue === 'function'
@@ -52,8 +52,6 @@ export function useComboboxSelection<Option extends Record<string, unknown>>(
     return props.multiple || !val ? undefined : findOption(val);
   });
 
-  watch(selectedOption, (option) => onSelected(option), { immediate: true });
-
   const selectedChips = computed<SelectedChip[]>(() => {
     if (!props.multiple || !Array.isArray(modelValue.value)) return [];
     return modelValue.value.map((val) => {
@@ -61,6 +59,16 @@ export function useComboboxSelection<Option extends Record<string, unknown>>(
       return { value: val, label: option ? getOptionLabel(option) : String(val), data: option };
     });
   });
+
+  // One option for a single select, the list of options for `multiple`.
+  const selectedValue = computed<Option | Option[] | undefined>(() =>
+    props.multiple
+      ? selectedChips.value
+          .map((chip) => chip.data as Option | undefined)
+          .filter((o): o is Option => !!o)
+      : selectedOption.value
+  );
+  watch(selectedValue, (value) => onSelected(value), { immediate: true });
 
   const hasValue = computed(() =>
     props.multiple

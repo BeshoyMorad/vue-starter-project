@@ -13,7 +13,7 @@ Follow the existing pattern of a nearby module. Do not create a second HTTP clie
 4. **Service.** Add a small `async` function in ``src/modules/<feature>/services/index.ts``. It uses the shared `api` instance from `@/lib/api/client` and returns a typed payload. No toasts, no `try/catch`: the client handles errors.
 5. **Composable.** Wrap it in ``src/modules/<feature>/composables/`` with `useQuery`, `useMutation`, or `useInfiniteQuery`.
    - Lists and tables: use `useDataTable` or `useDataInfiniteScroll` instead of writing pagination.
-   - Mutations: invalidate with `queryClient.invalidateQueries({ queryKey: queryKeys.<feature>._def })` and show success with the toast helper. Map field errors with `applyApiErrorToForm`.
+   - Mutations: invalidate with `queryClient.invalidateQueries({ queryKey: queryKeys.<feature>._def })` and show success with the toast helper. Show failures with `useApiErrorState` from `@/composables` in the component (`{ setErrors, fallbackField }`, then `onError: handleApiError`): field errors, an alert message or a toast, chosen in one place. Do not write a `catch` or a manual `errorToast`; use `applyApiErrorToForm` only when the mutation hook itself receives `setErrors`.
 6. **Test.** Add a spec next to the composable or service using the MSW `server` from `tests/setup.ts`.
 7. Nothing SSR-specific: this is a Vite SPA.
 

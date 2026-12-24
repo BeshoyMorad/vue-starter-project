@@ -1,5 +1,11 @@
 <script setup lang="ts">
-  import { allowedTypesLabel, validateFile, useObjectUrls } from '@/components/form/shared';
+  import {
+    allowedTypesLabel,
+    intakeFiles,
+    useDropzone,
+    useObjectUrls,
+    DropOverlay,
+  } from '@/components/form/shared';
   import type { MediaValue } from '@/types/media';
   import { ref, computed, watch } from 'vue';
   import { createMediaValue } from '@/utils/media';
@@ -41,7 +47,6 @@
 
   // DOM References
   const fileInputRef = ref<HTMLInputElement | null>(null);
-  const isDragging = ref(false);
 
   // Internal Media State
   const localMedia = ref<MediaValue>(createMediaValue(null));
@@ -144,13 +149,13 @@
   const processFile = (file: File) => {
     if (props.disabled) return;
 
-    const validationError = validateFile(file, {
+    const { accepted, errors } = intakeFiles([file], {
       maxSizeMb: props.maxSizeMb,
       allowedTypes: props.allowedTypes || DEFAULT_ALLOWED_IMAGE_TYPES,
       messages: text.value,
     });
-    if (validationError) {
-      error(validationError);
+    if (!accepted.length) {
+      errors.forEach((message) => error(message));
       return;
     }
 
@@ -179,24 +184,13 @@
     target.value = '';
   };
 
-  const handleDrop = (event: DragEvent) => {
-    isDragging.value = false;
-    if (props.disabled) return;
-    const file = event.dataTransfer?.files?.[0];
-    if (file) {
-      processFile(file);
-    }
-  };
-
-  const handleDragOver = (event: DragEvent) => {
-    if (props.disabled) return;
-    event.preventDefault();
-    isDragging.value = true;
-  };
-
-  const handleDragLeave = () => {
-    isDragging.value = false;
-  };
+  const dropzone = useDropzone({
+    disabled: () => props.disabled,
+    allowedTypes: () => props.allowedTypes || DEFAULT_ALLOWED_IMAGE_TYPES,
+    maxPerDrop: 1,
+    onDrop: ([file]) => file && processFile(file),
+  });
+  const { isDragging, state: dropState } = dropzone;
 
   const handleCrop = (blob: Blob) => {
     if (!selectedFileMeta.value) return;
@@ -233,13 +227,18 @@
 
 <template>
   <div
-    v-bind="$attrs"
-    class="w-fit"
+    class="relative w-fit"
     :data-test-id="testId"
-    @dragover="handleDragOver"
-    @dragleave="handleDragLeave"
-    @drop.prevent="handleDrop"
+    :data-drop-state="dropState"
+    v-bind="{ ...$attrs, ...dropzone.bindings }"
   >
+    <DropOverlay
+      :state="dropState"
+      :drop-here="text.dropHere"
+      :drop-rejected="text.dropRejected"
+      :compact="props.sizePreset === 'avatar' || props.sizePreset === 'smallLogo'"
+      :rounded-class="props.sizePreset === 'avatar' ? 'rounded-full' : 'rounded-lg'"
+    />
     <!-- Hidden input -->
     <input
       ref="fileInputRef"
@@ -259,7 +258,7 @@
       :is-dragging="isDragging"
       :trigger-file-input="triggerFileInput"
       :process-file="processFile"
-      :handle-drop="handleDrop"
+      :drop-state="dropState"
       :clear-media="clearMedia"
     >
       <ImageUploadHorizontal

@@ -79,8 +79,7 @@
           <template #trigger>
             <Button
               type="button"
-              :variant="item.isActive?.() ? 'default' : 'ghost'"
-              :outline="!!item.isActive?.()"
+              :kind="item.isActive?.() ? 'outline' : 'ghost'"
               size="icon-sm"
               :disabled="disabled || (item.disabled ? item.disabled() : false)"
               :test-id="`${testId}-${item.id}-btn`"
@@ -112,8 +111,7 @@
               <template #trigger>
                 <Button
                   type="button"
-                  :variant="editor.isActive('link') ? 'default' : 'ghost'"
-                  :outline="editor.isActive('link')"
+                  :kind="editor.isActive('link') ? 'outline' : 'ghost'"
                   size="icon-sm"
                   :disabled="disabled"
                   :test-id="`${testId}-link-btn`"
@@ -146,9 +144,9 @@
             <div class="flex items-center justify-end gap-2">
               <Button
                 v-if="editor?.isActive('link')"
+                kind="outline"
                 type="button"
                 variant="danger"
-                outline
                 size="sm"
                 :test-id="`${testId}-link-remove-btn`"
                 class="h-7 px-2 text-xs"
@@ -175,7 +173,7 @@
         <template #trigger>
           <Button
             type="button"
-            variant="ghost"
+            kind="ghost"
             size="icon-sm"
             :disabled="disabled"
             :test-id="`${testId}-clear-formatting-btn`"

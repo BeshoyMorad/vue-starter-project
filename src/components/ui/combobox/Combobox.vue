@@ -66,7 +66,7 @@
   });
 
   const emits = defineEmits<{
-    selected: [value: Option | undefined];
+    selected: [value: Option | Option[] | undefined];
   }>();
 
   const delegatedProps = reactiveOmit(

@@ -1,26 +1,20 @@
 <script setup lang="ts">
   import { Button } from '@/components';
   import Codeblock from '@/components/codeblock/codeblock.vue';
-  import { BUTTON_IMPORT_CODE, BUTTON_VARIANTS, BUTTON_OUTLINE } from '../constants/constants';
+  import { BUTTON_IMPORT_CODE, BUTTON_VARIANTS, BUTTON_KINDS } from '../constants/constants';
   import Card from '@/components/card/ExampleCard.vue';
   import { useI18n } from 'vue-i18n';
   import { ref } from 'vue';
 
   type ButtonVariant = (typeof BUTTON_VARIANTS)[number]['variant'];
+  type ButtonKind = (typeof BUTTON_KINDS)[number]['kind'];
   const { t } = useI18n();
-  const isOutline = ref(true);
+  const selectedKind = ref<ButtonKind>('outline');
   const selectedVariant = ref<ButtonVariant>(BUTTON_VARIANTS[0].variant);
-  const getButtonCode = (outline: boolean, label: string, variant?: string) => {
-    const outlineProp = outline ? 'outline' : '';
-    const variantProp = variant ? `variant="${variant}"` : '';
-    return `<Button ${outlineProp} ${variantProp}>
+  const getButtonCode = (kind: ButtonKind, label: string, variant: ButtonVariant) =>
+    `<Button variant="${variant}" kind="${kind}">
   ${label}
 </Button>`;
-  };
-
-  function toggleOutline() {
-    isOutline.value = !isOutline.value;
-  }
 </script>
 <template>
   <div class="mx-auto w-full space-y-8 px-4 sm:px-6 lg:px-8">
@@ -73,32 +67,31 @@
         </Card>
       </div>
     </section>
+    <!-- Kinds -->
     <section class="space-y-4">
       <div>
         <h2 class="text-text-primary text-xl font-semibold">
-          {{ t(BUTTON_OUTLINE.nameKey) }}
+          {{ t('button.kinds.title') }}
         </h2>
 
         <p class="text-text-secondary mt-1 text-sm">
-          {{ t(BUTTON_OUTLINE.descriptionKey) }}
+          {{ t('button.kinds.description') }}
         </p>
       </div>
       <div
         class="border-border-base bg-surface-primary overflow-hidden rounded-xl border shadow-xs"
       >
-        <div class="flex items-center justify-between px-6 py-4">
-          <div>
-            <h3 class="text-text-primary font-semibold">
-              {{ t(BUTTON_OUTLINE.nameKey) }}
-            </h3>
-
-            <p class="text-text-secondary mt-1 text-sm">
-              {{ t(BUTTON_OUTLINE.descriptionKeyOutline) }}
-            </p>
-          </div>
-          <Button test-id="" @click="toggleOutline">{{
-            isOutline ? t(BUTTON_OUTLINE.offKey) : t(BUTTON_OUTLINE.onKey)
-          }}</Button>
+        <div class="flex flex-wrap items-center gap-2 px-6 py-4">
+          <Button
+            v-for="item in BUTTON_KINDS"
+            :key="item.kind"
+            :test-id="`button-doc-kind-${item.kind}`"
+            size="sm"
+            :kind="selectedKind === item.kind ? 'fill' : 'outline'"
+            @click="selectedKind = item.kind"
+          >
+            {{ t(item.nameKey) }}
+          </Button>
         </div>
 
         <div class="space-y-3 px-6">
@@ -109,16 +102,16 @@
           <div
             class="bg-surface-secondary flex min-h-24 flex-wrap items-center justify-around gap-4 rounded-lg border p-6"
           >
-            <div v-for="item in BUTTON_VARIANTS" :key="item.variant">
-              <Button
-                test-id=""
-                :variant="item.variant"
-                :outline="isOutline"
-                @click="selectedVariant = item.variant"
-              >
-                {{ t(item.nameKey) }}
-              </Button>
-            </div>
+            <Button
+              v-for="item in BUTTON_VARIANTS"
+              :key="item.variant"
+              :test-id="`button-doc-${selectedKind}-${item.variant}`"
+              :variant="item.variant"
+              :kind="selectedKind"
+              @click="selectedVariant = item.variant"
+            >
+              {{ t(item.nameKey) }}
+            </Button>
           </div>
         </div>
 
@@ -132,14 +125,16 @@
               {{ t('button.howToUse.description') }}
             </p>
           </div>
-          <div>
-            <div>
-              <Codeblock
-                :code="getButtonCode(isOutline, t(BUTTON_OUTLINE.nameKey), selectedVariant)"
-                :header="t('button.howToUse.codeHeader')"
-              />
-            </div>
-          </div>
+          <Codeblock
+            :code="
+              getButtonCode(
+                selectedKind,
+                t(`button.variants.${selectedVariant}.name`),
+                selectedVariant
+              )
+            "
+            :header="t('button.howToUse.codeHeader')"
+          />
         </div>
       </div>
     </section>

@@ -2,6 +2,8 @@ import { refDebounced } from '@vueuse/core';
 import { computed, ref, toValue, watch, type Ref } from 'vue';
 import { resolveTableContract, type TableParams, type TableQueryState } from '@/lib/table';
 import type { TableSort, TableStateOptions, TableStateReturn } from './types';
+import { readQueryState, resolveQueryState } from '@/lib/queryState';
+import { useTableUrlSync } from './useTableUrlSync';
 
 // eslint-disable-next-line max-lines-per-function
 export function useTableState<TFilters extends object>(
@@ -17,18 +19,40 @@ export function useTableState<TFilters extends object>(
     paginationType = 'offset',
   } = options;
   const contract = resolveTableContract(options.contract);
+  // What a shared link says beats the initial options.
+  const url = resolveQueryState(options.urlState);
+  const saved = readQueryState(url);
 
-  const search = ref(initialSearch);
+  const search = ref(saved.search ?? initialSearch);
   const debouncedSearch = refDebounced(search, searchDebounce);
   const isDebouncing = computed(() => search.value !== debouncedSearch.value);
 
   const filters = ref<TFilters>({
     ...initialFilters,
+    ...saved.filters,
   } as TFilters);
+
+  // The options behind filter values (see `TableStateReturn.selections`).
+  const selections = ref<Record<string, unknown>>({ ...saved.selections });
+  const setSelection = (key: string, option: unknown) => {
+    const empty =
+      option === undefined || option === null || (Array.isArray(option) && !option.length);
+    if (empty) {
+      if (!(key in selections.value)) return;
+      selections.value = Object.fromEntries(
+        Object.entries(selections.value).filter(([name]) => name !== key)
+      );
+    } else {
+      selections.value = { ...selections.value, [key]: option };
+    }
+  };
+  const selectionOf = <TOption = Record<string, unknown>>(key: string) =>
+    selections.value[key] as TOption | TOption[] | undefined;
 
   const setFilters = (newFilters: Partial<TFilters>) => {
     if (Object.keys(newFilters).length === 0) {
       filters.value = {} as TFilters;
+      selections.value = {};
     } else {
       filters.value = { ...filters.value, ...newFilters } as TFilters;
     }
@@ -36,12 +60,32 @@ export function useTableState<TFilters extends object>(
 
   const clearFilters = () => {
     filters.value = {} as TFilters;
+    selections.value = {};
   };
 
-  const itemsPerPage = ref(limit);
+  // A selection only makes sense while its filter has a value.
+  watch(
+    filters,
+    (current) => {
+      for (const key of Object.keys(selections.value)) {
+        const value = (current as Record<string, unknown>)[key];
+        if (
+          value === undefined ||
+          value === null ||
+          value === '' ||
+          (Array.isArray(value) && !value.length)
+        ) {
+          setSelection(key, undefined);
+        }
+      }
+    },
+    { deep: true }
+  );
 
-  const sortKey = ref<string | undefined>(initialSort.sortKey);
-  const order = ref<'ASC' | 'DESC' | undefined>(initialSort.order);
+  const itemsPerPage = ref(saved.limit ?? limit);
+
+  const sortKey = ref<string | undefined>(saved.sortKey ?? initialSort.sortKey);
+  const order = ref<'ASC' | 'DESC' | undefined>(saved.order ?? initialSort.order);
 
   const sort = (sorting: TableSort) => {
     sortKey.value = sorting.sortKey;
@@ -49,8 +93,10 @@ export function useTableState<TFilters extends object>(
   };
 
   // Pagination states
-  const page = ref(1);
-  const cursor = ref<string | null>(null);
+  const page = ref(paginationType === 'offset' && url?.page ? (saved.page ?? 1) : 1);
+  const cursor = ref<string | null>(
+    paginationType === 'cursor' && url?.page ? (saved.cursor ?? null) : null
+  );
 
   // Reset pagination when search, filters, itemsPerPage, or sorting change
   watch(
@@ -61,6 +107,15 @@ export function useTableState<TFilters extends object>(
     },
     { deep: true }
   );
+
+  if (url) {
+    useTableUrlSync(
+      url,
+      { search, debouncedSearch, itemsPerPage, sortKey, order, page, cursor, filters, selections },
+      { limit, search: initialSearch, filters: initialFilters, ...initialSort },
+      paginationType
+    );
+  }
 
   const snapshot = (): TableQueryState => ({
     search: debouncedSearch.value || undefined,
@@ -102,6 +157,9 @@ export function useTableState<TFilters extends object>(
     filters: filters as Ref<TFilters>,
     setFilters,
     clearFilters,
+    selections,
+    setSelection,
+    selectionOf,
     hasSearch,
     hasFilters,
     hasActiveFilters,

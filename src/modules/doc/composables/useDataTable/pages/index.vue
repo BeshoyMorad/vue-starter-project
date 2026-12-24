@@ -20,6 +20,12 @@
   import { getMockOffsetUsers, getMockCursorUsers } from '../constants/mockApi';
   import { type MockUser, type UserFilters } from '../constants/data';
   import { useTableLabels } from '@/composables/useTableLabels';
+  import {
+    URL_STATE_BASIC_CODE,
+    URL_STATE_FORMAT_CODE,
+    URL_STATE_OPTIONS_CODE,
+    URL_STATE_SELECTION_CODE,
+  } from '@/modules/doc/composables/urlStateCode';
 
   const tableLabels = useTableLabels();
   const {
@@ -366,6 +372,45 @@
           </div>
         </template>
       </Card>
+    </section>
+
+    <section class="space-y-6">
+      <div class="space-y-2">
+        <h2 class="text-text-primary text-xl font-semibold">
+          Share the table in a link (urlState)
+        </h2>
+        <p class="text-text-secondary text-sm">
+          Turn on urlState and the table keeps its page, limit, search, sort and filters in the URL.
+          Reload the page or send the link and the same results open.
+        </p>
+      </div>
+      <Card
+        title="Turn it on"
+        description="One option. The URL wins over initialPage, initialLimit and the other initial values."
+        how-to-use="Pass urlState: true. It uses the History API, so it works with any router."
+        :code="URL_STATE_BASIC_CODE"
+        :show-preview="false"
+      />
+      <Card
+        title="Options"
+        description="A prefix for several tables on one page, a limit ceiling and an adapter for a router."
+        how-to-use="urlState also takes { prefix, maxLimit, adapter }."
+        :code="URL_STATE_OPTIONS_CODE"
+        :show-preview="false"
+      />
+      <Card
+        title="Filters that pick a record"
+        description="Filter by a company, a user or a tag from a paginated endpoint and the link still fills the select."
+        how-to-use="Save the chosen option with setSelection and give selectionOf to initial-options."
+        :code="URL_STATE_SELECTION_CODE"
+        :show-preview="false"
+      />
+      <Card
+        title="What the link holds"
+        description="Plain params for the simple values, compressed JSON for filters and chosen records."
+        :code="URL_STATE_FORMAT_CODE"
+        :show-preview="false"
+      />
     </section>
   </div>
 </template>

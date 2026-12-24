@@ -55,7 +55,7 @@ const makeFiles = (count: number) =>
 
 /** The file input is disabled at the limit, so the limit message is reached by dropping files. */
 const dropFiles = (wrapper: ReturnType<typeof mount>, count: number) =>
-  wrapper.trigger('drop', { dataTransfer: { files: makeFiles(count) } });
+  wrapper.trigger('drop', { dataTransfer: { types: ['Files'], files: makeFiles(count) } });
 
 const pickFiles = async (wrapper: ReturnType<typeof mount>, count: number) => {
   const input = wrapper.find('input[type="file"]');
@@ -106,7 +106,7 @@ describe('validation messages reach the toast', () => {
       labels: { invalidType: 'نوع غير مقبول {name}' },
     });
     const bad = new File(['x'], 'a.bin', { type: 'application/x-unknown' });
-    await wrapper.trigger('drop', { dataTransfer: { files: [bad] } });
+    await wrapper.trigger('drop', { dataTransfer: { types: ['Files'], files: [bad] } });
     expect(messages).toEqual(['نوع غير مقبول a.bin']);
   });
 });
@@ -118,7 +118,7 @@ describe('BaseImageUpload validation messages', () => {
       labels: { invalidType: 'نوع غير مقبول {name}' },
     });
     const bad = new File(['x'], 'a.bin', { type: 'application/x-unknown' });
-    await wrapper.trigger('drop', { dataTransfer: { files: [bad] } });
+    await wrapper.trigger('drop', { dataTransfer: { types: ['Files'], files: [bad] } });
     expect(messages).toEqual(['نوع غير مقبول a.bin']);
   });
 });

@@ -74,6 +74,9 @@ export const defaultYupMessages = {
     accepted: '{path} must be accepted',
     color: '{path} must be a color like #1A2B3C',
     media: '{path} is invalid',
+    step: '{path} must be a multiple of {step}',
+    range: '{path} must be a range with the start before the end',
+    rangeGap: '{path} must span at least {gap}',
   },
 } satisfies YupMessages;
 

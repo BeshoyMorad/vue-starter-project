@@ -15,3 +15,4 @@ paths:
   ```
 
 - Merge classes with `cn()` from `@/utils`. Build variants with `class-variance-authority`, following `components/ui/button`.
+- Button: `variant` is the colour (`default`, `danger`, `success`, `warning`) and `kind` is the shape (`fill`, `outline`, `ghost`, `link`). There is no `outline` boolean and no `ghost` or `link` variant: `<Button variant="danger" kind="outline">`.

@@ -80,7 +80,7 @@
         <DialogClose v-if="!props.hideCloseIcon" as-child>
           <Button
             test-id="dialog-close-button"
-            variant="ghost"
+            kind="ghost"
             size="icon"
             :aria-label="props.closeLabel"
           >

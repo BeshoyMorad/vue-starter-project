@@ -17,4 +17,4 @@ The fields, rules and binding are in `kit/forms.md`. In this app:
   ```
 
 - Pass `label` with the translated field name (`t('...')`). `setupI18n()` already calls `setupYupLocale`, so yup messages come from the `yup` namespace. A new rule message goes in `defaultYupMessages` (`src/lib/yup/messages.ts`) and in `src/locales/{en,ar}/yup.json`; a spec keeps the English JSON equal to the defaults.
-- Match the wiring of the nearby form in the same module. `useLoginMutation` shows server errors mapped with `applyApiErrorToForm`.
+- Match the wiring of the nearby form in the same module. `useLoginMutation` maps server errors with `applyApiErrorToForm` because the mutation hook owns the form context; a form that owns its mutation call uses `useApiErrorState` (`kit/forms.md`).

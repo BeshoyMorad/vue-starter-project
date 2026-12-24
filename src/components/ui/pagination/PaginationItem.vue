@@ -31,8 +31,7 @@
     :class="
       cn(
         buttonVariants({
-          variant: isActive ? 'default' : 'ghost',
-          outline: isActive,
+          kind: isActive ? 'outline' : 'ghost',
           size,
         }),
         props.class

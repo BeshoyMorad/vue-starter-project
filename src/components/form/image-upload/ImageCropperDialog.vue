@@ -70,9 +70,8 @@
     <template #footer>
       <div class="flex items-center justify-end gap-3">
         <Button
+          kind="outline"
           :test-id="TEST_IDS.imageCropperDialog.cancelButton"
-          variant="ghost"
-          outline
           class="min-w-28 rounded-lg"
           type="button"
           @click="handleCancel"

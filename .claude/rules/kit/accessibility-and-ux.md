@@ -20,4 +20,4 @@ paths:
 - Destructive actions use `ConfirmDialog` and name the affected item.
 - Correct input types and `autocomplete`/`inputmode`; errors in plain language next to the field.
 - One primary button per view, verb labels, the same word for the same concept. Layouts handle long text and RTL.
-- Debounce search and keep search, filters and page in the URL when users expect to share or reload them.
+- Debounce search and keep search, filters and page in the URL (`urlState` of the table hooks) when users expect to share or reload them.

@@ -22,6 +22,10 @@ const OVERVIEW_ITEMS = [
   { name: 'useDarkTheme', description: 'Theme choice with device fallback. See its page.' },
   { name: 'useDialog', description: 'Open / close boolean for dialogs.' },
   { name: 'useAuthRedirect', description: 'Remember the page to return to after login.' },
+  {
+    name: 'useApiErrorState',
+    description: 'One handler for a failed request: alert message, toast or form field errors.',
+  },
   { name: 'useNetwork', description: 'Connection state with onOffline and onOnline hooks.' },
   { name: 'useVirtualScroll', description: 'Render only the visible rows of a very long list.' },
 ] as const;
@@ -62,6 +66,27 @@ import { tryAgain } from '@/router/offline';
 
 // useNetwork itself only keeps isOnline and calls your callbacks. The no-internet page flow
 // lives in src/router/offline.ts, which is yours to edit or delete.`;
+
+const API_ERROR_CODE = `import { useApiErrorState } from '@/composables';
+
+const { setErrors, handleSubmit } = useForm({ validationSchema: schema });
+const { errorMessage, handleApiError, clearError } = useApiErrorState({
+  setErrors,                       // vee-validate: field errors go on the fields
+  fallbackField: 'email',          // a message with no field ("Wrong password") goes here
+});
+
+const login = handleSubmit((values) => mutate(values, { onError: handleApiError }));
+// <Alert v-if="errorMessage">{{ errorMessage }}</Alert>
+
+// 1. a cancelled request is ignored
+// 2. backend field errors the form shows -> on those fields (and the first one is focused)
+// 3. anything else is a message: display 'alert' (errorMessage), 'toast', or 'field' (fallbackField)
+handleApiError(err, { display: 'toast' });          // per call
+handleApiError(err, 'Could not save the user');     // a string is the fallback message
+
+// Options: fields | schema (which fields the form shows), statusMessages ({ 403: '...' }),
+// fallbackMessage, focus, onFieldErrors, onMessage, ignoreCancelled.
+// Also returns fieldErrors, status, hasError. Pure version for other uses: resolveApiError(err).`;
 
 const VIRTUAL_CODE = `const container = ref<HTMLElement | null>(null);
 
@@ -117,6 +142,13 @@ const SECTIONS: readonly DocSection[] = [
     description: 'Return the user to where they were after login.',
     code: AUTH_CODE,
     header: 'useAuthRedirect',
+  },
+  {
+    title: 'useApiErrorState',
+    description:
+      'One place to handle a backend error: field errors on the form, a message in an alert, or a toast.',
+    code: API_ERROR_CODE,
+    header: 'useApiErrorState',
   },
   {
     title: 'useNetwork',

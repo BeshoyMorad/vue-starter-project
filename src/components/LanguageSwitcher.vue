@@ -26,7 +26,7 @@
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button outline size="sm" test-id="language-switcher-trigger">
+      <Button kind="outline" size="sm" test-id="language-switcher-trigger">
         <span class="text-base leading-none">{{ currentLocaleMeta.flag }}</span>
         <span>{{ currentLocaleMeta.nativeLabel }}</span>
         <span class="text-text-disabled text-xs uppercase"

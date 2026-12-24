@@ -5,6 +5,7 @@
   import TableDefinitionSection from '../components/TableDefinitionSection.vue';
   import TableOffsitePaginationSection from '../components/TableOffsitePaginationSection.vue';
   import TableCursorPaginationSection from '../components/TableCursorPaginationSection.vue';
+  import TableColumnHelpers from '../components/TableColumnHelpers.vue';
   import TablePropsSection from '../components/TablePropsSection.vue';
   import TableEventsSection from '../components/TableEventsSection.vue';
   import TablePaginationFacts from '../components/TablePaginationFacts.vue';
@@ -27,6 +28,7 @@
 
     <TableImportSection />
     <TableDefinitionSection />
+    <TableColumnHelpers />
     <TableOffsitePaginationSection />
     <TableCursorPaginationSection />
     <TablePaginationFacts />

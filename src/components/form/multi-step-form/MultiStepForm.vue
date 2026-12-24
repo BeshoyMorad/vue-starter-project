@@ -166,7 +166,7 @@
         <Button
           :test-id="`${testId}-back-button`"
           type="button"
-          variant="ghost"
+          kind="ghost"
           class="min-w-28"
           :class="{ invisible: isFirstStep }"
           @click="onBack"

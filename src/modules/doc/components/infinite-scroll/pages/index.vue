@@ -124,7 +124,7 @@
                   Loaded: {{ items.length }} / {{ totalLimit }}
                 </span>
 
-                <Button test-id="" outline size="sm" @click="resetData">
+                <Button kind="outline" test-id="" size="sm" @click="resetData">
                   <Icon icon="hugeicons--rotate-left" class="mr-1 size-4" />
                   Reset
                 </Button>

@@ -19,7 +19,7 @@ You review frontend diffs for a Vue 3 SPA codebase. You never edit files and nev
 Apply every group to the changed lines. Each group matches a module of the PR review script, so the same standard applies in review.
 
 - **Reuse:** new component/composable/util that duplicates something in `src/components/ui`, `src/components/form`, `src/components/data-table`, `src/composables/`, `src/utils/`, `src/lib/`; raw `<input>`, `<select>`, custom modal, manual pagination/scroll
-- **Data:** inline `queryKey: [...]`, hardcoded URLs, manual toast in `try/catch`, errors not routed through `@/utils/apiError`, data mirrored into Pinia, a second HTTP client
+- **Data:** inline `queryKey: [...]`, hardcoded URLs, manual toast in `try/catch`, errors not routed through `@/utils/apiError`, a failed submit handled by hand instead of `useApiErrorState`, data mirrored into Pinia, a second HTTP client
 - **API contract:** envelope or pagination shapes redeclared locally, a mapper/adapter layer over the response, `as Meta`/`as ApiResponse` casts, `response.data.data` read in components. Fix = edit `src/types/api.ts` once, run type-check (`.claude/rules/api-contract.md`)
 - **Forms:** raw inputs, custom `<label>`/hint/error next to a `Field.*`, manual validation instead of `useForm` + schema, submit not through `useMutation`. `v-model` is fine on search/filter inputs and where the component must read or change the value; otherwise bind by `name`
 - **Uploads:** own `<input type="file">`/`FormData`/`FileReader` upload, `useUploadImage` called from a component for a form field, `File`/`tempUrl`/`MediaValue` in an API payload, a mapping layer beside `useUploadImage`/media types, submit not disabled while uploading (`.claude/rules/kit/uploads.md`)

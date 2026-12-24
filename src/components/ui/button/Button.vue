@@ -13,7 +13,8 @@
     variant?: ButtonVariants['variant'];
     size?: ButtonVariants['size'];
     class?: HTMLAttributes['class'];
-    outline?: boolean;
+    /** The shape: fill, outline, ghost or link. `variant` is the colour. */
+    kind?: ButtonVariants['kind'];
     disabled?: boolean;
     loading?: boolean;
 
@@ -30,7 +31,7 @@
     variant: 'default',
     size: 'default',
     class: undefined,
-    outline: false,
+    kind: 'fill',
     disabled: false,
     loading: false,
     icon: undefined,
@@ -52,10 +53,11 @@
     :disabled="resolvedDisabled"
     :data-test-id="testId ?? undefined"
     :data-variant="variant"
+    :data-kind="kind"
     :data-size="size"
     :as-child="asChild"
     :aria-busy="loading ? 'true' : undefined"
-    :class="cn(buttonVariants({ variant, size, iconPosition, outline }), props.class)"
+    :class="cn(buttonVariants({ variant, kind, size, iconPosition }), props.class)"
   >
     <Icon
       v-if="loading"

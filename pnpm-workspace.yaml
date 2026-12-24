@@ -1,3 +1,11 @@
 allowBuilds:
   msw: true
   vue-demi: true
+
+# Security fixes for dev-only transitive dependencies with no upstream release yet:
+# @iconify/tailwind4 > svgo (domutils, css-what) and @vue/test-utils > js-beautify (glob, minimatch).
+overrides:
+  domutils: ^4.1.0
+  css-what: ^8.1.0
+  glob: ^14.0.6
+  minimatch: ^11.0.8

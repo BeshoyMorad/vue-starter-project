@@ -5,7 +5,11 @@ import {
   applyApiErrorToForm,
   getApiError,
   getApiErrorMessage,
+  getApiErrorStatus,
   getApiFieldErrors,
+  isCancelledError,
+  resolveApiError,
+  pickFormFieldErrors,
   resetApiErrorReader,
   setApiErrorReader,
   flattenErrors,
@@ -253,5 +257,64 @@ describe('flattenErrors', () => {
     it('imports nothing (no HTTP client, form or UI library)', () => {
       expect(Object.values(sources)[0]?.match(/^\s*import\s/gm)).toBeNull();
     });
+  });
+});
+
+describe('getApiErrorStatus and isCancelledError', () => {
+  it('reads the status from Axios and from fetch-style errors', () => {
+    expect(getApiErrorStatus(axiosError({}, 404))).toBe(404);
+    expect(getApiErrorStatus({ statusCode: 500, data: {} })).toBe(500);
+    expect(getApiErrorStatus(new Error('x'))).toBeUndefined();
+  });
+
+  it('knows aborted and cancelled requests', () => {
+    expect(isCancelledError(new DOMException('x', 'AbortError'))).toBe(true);
+    expect(isCancelledError({ code: 'ERR_CANCELED' })).toBe(true);
+    expect(isCancelledError(axiosError({}))).toBe(false);
+    expect(isCancelledError('x')).toBe(false);
+  });
+});
+
+describe('pickFormFieldErrors', () => {
+  it('keeps errors whose root field is shown, nested paths included', () => {
+    expect(pickFormFieldErrors({ 'wallets[0].address': 'bad', other: 'x' }, ['wallets'])).toEqual({
+      'wallets[0].address': 'bad',
+    });
+    expect(pickFormFieldErrors({ other: 'x' }, ['email'])).toBeUndefined();
+  });
+});
+
+describe('resolveApiError', () => {
+  it('gives the message, status and field errors in one go', () => {
+    const result = resolveApiError(axiosError({ message: 'Invalid', errors: { email: 'Taken' } }));
+    expect(result).toEqual({
+      cancelled: false,
+      status: 422,
+      message: 'Invalid',
+      fieldErrors: { email: 'Taken' },
+    });
+  });
+
+  it('drops field errors for fields the form does not show; an empty list keeps all', () => {
+    const error = axiosError({ errors: { email: 'Taken', hidden: 'x' } });
+    expect(resolveApiError(error, { fields: ['email'] }).fieldErrors).toEqual({ email: 'Taken' });
+    expect(resolveApiError(error, { fields: ['other'] }).fieldErrors).toBeUndefined();
+    expect(resolveApiError(error, { fields: [] }).fieldErrors).toEqual({
+      email: 'Taken',
+      hidden: 'x',
+    });
+  });
+
+  it('picks the message: backend, then status, then fallback, then a plain Error', () => {
+    const options = { statusMessages: { 403: 'Not allowed' }, fallbackMessage: 'Fallback' };
+    expect(resolveApiError(axiosError({ message: 'Own' }, 403), options).message).toBe('Own');
+    expect(resolveApiError(axiosError({}, 403), options).message).toBe('Not allowed');
+    expect(resolveApiError(axiosError({}, 500), options).message).toBe('Fallback');
+    expect(resolveApiError(new Error('Offline'), options).message).toBe('Offline');
+    expect(resolveApiError('weird').message).toBe(DEFAULT_MESSAGE);
+  });
+
+  it('flags a cancelled request', () => {
+    expect(resolveApiError({ code: 'ERR_CANCELED' }).cancelled).toBe(true);
   });
 });

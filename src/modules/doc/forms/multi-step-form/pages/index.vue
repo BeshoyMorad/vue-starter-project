@@ -150,7 +150,7 @@
                     class="bg-bg-success-default/10 border-border-success mt-4 overflow-x-auto rounded-lg border p-4 font-mono text-xs"
                     >{{ JSON.stringify(submittedValues, null, 2) }}</pre>
                   <div class="flex justify-end">
-                    <Button test-id="" variant="success" outline @click="resetForm">
+                    <Button kind="outline" test-id="" variant="success" @click="resetForm">
                       Fill Again
                     </Button>
                   </div>

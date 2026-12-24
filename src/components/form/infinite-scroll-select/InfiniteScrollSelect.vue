@@ -49,7 +49,7 @@
 
   const emits = defineEmits<{
     (e: 'update:modelValue', value: IsMultiple extends true ? Value[] : Value): void;
-    (e: 'selected', option: Option | undefined): void;
+    (e: 'selected', option: Option | Option[] | undefined): void;
   }>();
 
   const { value: modelValue, bindings } = useFieldModel(props, emits);

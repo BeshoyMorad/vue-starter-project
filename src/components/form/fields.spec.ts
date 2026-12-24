@@ -108,6 +108,17 @@ const cases: Record<string, FieldCase> = {
     shown: states('switch'),
     shownPushed: ['checked'],
   },
+  Slider: {
+    field: Field.Slider,
+    props: { label: 'Volume' },
+    schema: yup.number().required(),
+    empty: 0,
+    act: async (w) => w.find('[role="slider"]').trigger('keydown', { key: 'ArrowRight' }),
+    typed: 1,
+    pushed: 40,
+    shown: (w) => w.find('[role="slider"]').attributes('aria-valuenow'),
+    shownPushed: '40',
+  },
   CheckboxGroup: {
     field: Field.CheckboxGroup,
     props: { options },

@@ -8,6 +8,16 @@
   import UseInfiniteScrollSearch from './useInfiniteScrollSearch.vue';
   import UseInfiniteScrollVirtual from './useInfiniteScrollVirtual.vue';
   import UseInfiniteScrollTable from './useInfiniteScrollTable.vue';
+  import Card from '@/components/card/ExampleCard.vue';
+  import {
+    URL_STATE_BASIC_CODE,
+    URL_STATE_SELECTION_CODE,
+  } from '@/modules/doc/composables/urlStateCode';
+
+  const INFINITE_URL_STATE_CODE = URL_STATE_BASIC_CODE.replace(
+    'useDataTable',
+    'useDataInfiniteScroll'
+  );
 </script>
 
 <template>
@@ -55,5 +65,29 @@
 
     <!-- InfiniteScrollTable -->
     <UseInfiniteScrollTable />
+
+    <!-- URL state -->
+    <section class="space-y-6">
+      <div class="space-y-2">
+        <h2 class="text-text-primary text-xl font-semibold">Share the list in a link (urlState)</h2>
+        <p class="text-text-secondary text-sm">
+          The same option as useDataTable, without the page: search, sort, filters and the chosen
+          records of filters are kept in the URL. Opening the link starts the list from the top with
+          those filters.
+        </p>
+      </div>
+      <Card
+        title="Turn it on"
+        description="A list has no page, so the page is never written."
+        :code="INFINITE_URL_STATE_CODE"
+        :show-preview="false"
+      />
+      <Card
+        title="Filters that pick a record"
+        description="setSelection and selectionOf work the same as in useDataTable."
+        :code="URL_STATE_SELECTION_CODE.replace('useDataTable', 'useDataInfiniteScroll')"
+        :show-preview="false"
+      />
+    </section>
   </div>
 </template>

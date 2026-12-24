@@ -190,13 +190,17 @@
               </span>
 
               <div class="flex items-center gap-2">
-                <Button test-id="dec-apples" outline size="sm" @click="decrementApples"> - </Button>
+                <Button kind="outline" test-id="dec-apples" size="sm" @click="decrementApples">
+                  -
+                </Button>
 
                 <span class="text-text-primary min-w-8 text-center font-bold">
                   {{ appleCount }}
                 </span>
 
-                <Button test-id="inc-apples" outline size="sm" @click="incrementApples"> + </Button>
+                <Button kind="outline" test-id="inc-apples" size="sm" @click="incrementApples">
+                  +
+                </Button>
               </div>
             </div>
 

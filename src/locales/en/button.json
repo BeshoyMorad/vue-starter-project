@@ -24,25 +24,28 @@
     "warning": {
       "name": "Warning",
       "description": "Use when the user should pay attention before continuing."
+    }
+  },
+  "kinds": {
+    "title": "Kinds",
+    "description": "`variant` sets the colour, `kind` sets the shape. Every colour works with every kind.",
+    "fill": {
+      "name": "Fill",
+      "description": "Solid background. Use for the main action."
+    },
+    "outline": {
+      "name": "Outline",
+      "description": "Tinted background with a border. Use for secondary actions."
     },
     "ghost": {
       "name": "Ghost",
-      "description": "Use for low-emphasis actions."
+      "description": "No background until hovered. Use for low-emphasis actions."
     },
     "link": {
       "name": "Link",
-      "description": "Use when the action should visually behave like a link."
-    }
-  },
-  "outline": {
-    "title": "Outline",
-    "description": "Applies an outlined style for secondary or less prominent actions.",
-    "default": {
-      "name": "false",
-      "description": "Pass the outline prop as a boolean value (true or false). When true, it applies an outlined style for secondary."
+      "description": "Looks like a link. Use for inline actions."
     },
-    "on": "Active",
-    "off": "Inactive"
+    "selected": "Selected kind"
   },
   "preview": "Preview",
   "howToUse": {

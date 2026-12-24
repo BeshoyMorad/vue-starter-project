@@ -1,5 +1,11 @@
 <script setup lang="ts">
-  import { allowedTypesLabel, validateFile, useObjectUrls } from '@/components/form/shared';
+  import {
+    allowedTypesLabel,
+    intakeFiles,
+    useDropzone,
+    useObjectUrls,
+    DropOverlay,
+  } from '@/components/form/shared';
   import type { MediaValue } from '@/types/media';
   import { ref, computed, watch } from 'vue';
   import { Button } from '@/components';
@@ -36,7 +42,6 @@
 
   // DOM References
   const fileInputRef = ref<HTMLInputElement | null>(null);
-  const isDragging = ref(false);
 
   // Internal Media State - full list including "wasRemoved" placeholders that still
   // need to be reported to the API as removed (mirrors single BaseImageUpload behavior)
@@ -72,14 +77,6 @@
     props.maxFiles ? visibleFiles.value.length >= props.maxFiles : false
   );
 
-  // Helpers
-  const validate = (file: File) =>
-    validateFile(file, {
-      maxSizeMb: props.maxSizeMb,
-      allowedTypes: props.allowedTypes || DEFAULT_ALLOWED_FILE_TYPES,
-      messages: text.value,
-    });
-
   // Handlers
   const triggerFileInput = () => {
     if (props.disabled || isAtMax.value) return;
@@ -89,38 +86,24 @@
   const processFiles = (selectedFiles: File[]) => {
     if (props.disabled || !selectedFiles.length) return;
 
-    const remainingSlots = props.maxFiles
-      ? props.maxFiles - visibleFiles.value.length
-      : selectedFiles.length;
+    const { accepted, errors } = intakeFiles(selectedFiles, {
+      maxSizeMb: props.maxSizeMb,
+      allowedTypes: props.allowedTypes || DEFAULT_ALLOWED_FILE_TYPES,
+      messages: text.value,
+      existing: visibleFiles.value.length,
+      maxFiles: props.maxFiles,
+    });
+    errors.forEach((message) => error(message));
 
-    if (remainingSlots <= 0) {
-      error(fillLabel(text.value.maxFiles, { max: props.maxFiles ?? 0 }));
-      return;
-    }
-
-    const filesToProcess = selectedFiles.slice(0, remainingSlots);
-    if (selectedFiles.length > filesToProcess.length) {
-      error(fillLabel(text.value.remainingSlots, { count: remainingSlots }));
-    }
-
-    const newItems: MediaValue[] = [];
-    for (const file of filesToProcess) {
-      const validationError = validate(file);
-      if (validationError) {
-        error(validationError);
-        continue;
-      }
-
-      newItems.push({
-        file,
-        tempUrl: isImageMimeType(file.type) ? objectUrls.create(file) : '',
-        mediaId: null,
-        initialUrl: null,
-        isChanged: true,
-        wasRemoved: false,
-        fileName: file.name,
-      });
-    }
+    const newItems: MediaValue[] = accepted.map((file) => ({
+      file,
+      tempUrl: isImageMimeType(file.type) ? objectUrls.create(file) : '',
+      mediaId: null,
+      initialUrl: null,
+      isChanged: true,
+      wasRemoved: false,
+      fileName: file.name,
+    }));
 
     if (newItems.length) {
       localFiles.value = [...localFiles.value, ...newItems];
@@ -139,24 +122,16 @@
     target.value = '';
   };
 
-  const handleDrop = (event: DragEvent) => {
-    isDragging.value = false;
-    if (props.disabled) return;
-    const files = Array.from(event.dataTransfer?.files || []);
-    if (files.length) {
-      processFiles(files);
-    }
-  };
-
-  const handleDragOver = (event: DragEvent) => {
-    if (props.disabled) return;
-    event.preventDefault();
-    isDragging.value = true;
-  };
-
-  const handleDragLeave = () => {
-    isDragging.value = false;
-  };
+  const dropzone = useDropzone({
+    disabled: () => props.disabled,
+    allowedTypes: () => props.allowedTypes || DEFAULT_ALLOWED_FILE_TYPES,
+    onDrop: processFiles,
+  });
+  const { isDragging } = dropzone;
+  // A full field still takes the drop (to explain why it did not), but shows it as rejected.
+  const dropState = computed(() =>
+    isAtMax.value && dropzone.state.value === 'active' ? 'reject' : dropzone.state.value
+  );
 
   const removeFile = (index: number) => {
     if (props.disabled) return;
@@ -191,13 +166,12 @@
 
 <template>
   <div
-    v-bind="$attrs"
-    class="w-full"
+    class="relative w-full"
     :data-test-id="testId"
-    @dragover="handleDragOver"
-    @dragleave="handleDragLeave"
-    @drop.prevent="handleDrop"
+    :data-drop-state="dropState"
+    v-bind="{ ...$attrs, ...dropzone.bindings }"
   >
+    <DropOverlay :state="dropState" :drop-here="text.dropHere" :drop-rejected="text.dropRejected" />
     <!-- Hidden input -->
     <input
       ref="fileInputRef"
@@ -217,13 +191,13 @@
       :display-hint="displayHint"
       :trigger-file-input="triggerFileInput"
       :process-files="processFiles"
-      :handle-drop="handleDrop"
+      :drop-state="dropState"
       :remove-file="removeFile"
     >
       <div class="flex flex-col items-start gap-3">
         <Button
           type="button"
-          variant="ghost"
+          kind="ghost"
           :disabled="disabled || isAtMax"
           icon="hugeicons--upload-01"
           icon-size="sm"

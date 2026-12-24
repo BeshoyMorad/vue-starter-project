@@ -39,6 +39,12 @@ function finish<TSchema extends yup.Schema>(schema: TSchema, options: RuleOption
 
 const isEmpty = (value: unknown) => value === undefined || value === null || value === '';
 
+/** Whether `value` sits on the grid of `step` that starts at `min` (decimals included). */
+const onStep = (value: number, min: number, step: number) => {
+  const steps = (value - min) / step;
+  return Math.abs(steps - Math.round(steps)) < 1e-9;
+};
+
 const PASSWORD_STRENGTH = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
@@ -122,6 +128,44 @@ export const rules = {
     if (options.integer) schema = schema.integer();
     if (options.min !== undefined) schema = schema.min(options.min);
     if (options.max !== undefined) schema = schema.max(options.max);
+    return finish(schema, options);
+  },
+
+  /**
+   * A `Field.Slider` with one thumb. `min` and `max` default to the slider's 0 to 100; `step` is
+   * counted from `min`.
+   */
+  slider(options: RuleOptions & { min?: number; max?: number; step?: number } = {}) {
+    const { min = 0, max = 100, step } = options;
+    let schema = yup.number().min(min).max(max);
+    if (step) {
+      schema = schema.test('step', ownMessage('step', options, { step }), (value) =>
+        isEmpty(value) ? true : onStep(Number(value), min, step)
+      );
+    }
+    return finish(schema, options);
+  },
+
+  /**
+   * A `Field.Slider` with two thumbs: `[from, to]`. Both inside `min` and `max`, the start not after
+   * the end, at least `minGap` apart, and on the `step` grid.
+   */
+  range(
+    options: RuleOptions & { min?: number; max?: number; step?: number; minGap?: number } = {}
+  ) {
+    const { min = 0, max = 100, step, minGap = 0 } = options;
+    const schema = yup
+      .array()
+      .of(yup.number().min(min).max(max).required())
+      .test('range', ownMessage('range', options), (value) =>
+        !value?.length ? true : value.length === 2 && Number(value[0]) <= Number(value[1])
+      )
+      .test('rangeGap', ownMessage('rangeGap', options, { gap: minGap }), (value) =>
+        !minGap || value?.length !== 2 ? true : Number(value[1]) - Number(value[0]) >= minGap
+      )
+      .test('step', ownMessage('step', options, { step }), (value) =>
+        !step || !value ? true : value.every((entry) => onStep(Number(entry), min, step))
+      );
     return finish(schema, options);
   },
 

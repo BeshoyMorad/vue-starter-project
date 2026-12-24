@@ -62,6 +62,36 @@ const media = ref<MediaValue | null>(null);
   />
 </template>`;
 
+export const IMAGE_UPLOAD_DROPZONE_CODE = `<!-- Both uploaders take dropped files. While a file is dragged over, the field shows a dashed
+     overlay: blue for a file it takes, red for one it will not (wrong type, or the field is full). -->
+<Field.ImageUpload v-model="avatar" size-preset="avatar" test-id="avatar" />
+<Field.ImageUpload v-model="banner" test-id="banner" />
+<Field.FileUpload v-model="files" :allowed-types="['application/pdf']" :max-files="3" test-id="files" />`;
+
+export const IMAGE_UPLOAD_DROPZONE_CUSTOM_CODE = `// Your own layout (the default slot) gets dropState: 'idle' | 'active' | 'reject'.
+// The pieces behind it are shared by both uploaders:
+import { useDropzone, intakeFiles, DropOverlay } from '@/components/form/shared';
+
+const dropzone = useDropzone({
+  disabled: () => props.disabled,
+  allowedTypes: ['image/png'],
+  onDrop: (files) => {
+    const { accepted, errors } = intakeFiles(files, { maxSizeMb: 5, allowedTypes: ['image/png'] });
+    errors.forEach((message) => error(message));
+    // use accepted...
+  },
+});
+// <div v-bind="dropzone.bindings" :data-drop-state="dropzone.state.value"> ... </div>`;
+
+export const IMAGE_UPLOAD_DROP_DOC = {
+  title: 'Drop files',
+  description:
+    'Image and file uploaders take dropped files. The drag state is shown on every layout, and a dropped file goes through the same checks (type, size, count) and the same cropper as a picked one.',
+  howToUse: 'Nothing to turn on. Drag a file over the examples below.',
+  customTitle: 'Custom layout',
+  customDescription: 'The drag logic is one hook and one pure function, shared by both uploaders.',
+};
+
 export const IMAGE_UPLOAD_DOC = {
   title: 'Image Upload',
 
